@@ -3,7 +3,7 @@ import { LayeredDrawableDescriptor } from '@kit.ArkUI';
 import { image } from '@kit.ImageKit';
 import { hdsDrawable } from '@kit.UIDesignKit';
 import { AppFontSize, AppFontWeight, AppRadius, AppSpacing, DesignToken, Logger } from '@quizzyjoy/foundation';
-import { BreakpointManager, WindowAdapter } from '@quizzyjoy/platform';
+import { BreakpointManager, UiMetrics, WindowAdapter } from '@quizzyjoy/platform';
 
 const DOMAIN: string = '0xD001';
 const TAG: string = 'IconKitView';
@@ -48,6 +48,16 @@ export struct IconKitView {
   @Local bordereds: IconRenderItem[] = [];
   @Local failure: string = '';
   @Local bundleName: string = '';
+  /**
+   * 批量合成结果（`getHdsLayeredIcons` + `Options.parallelNumber`）。
+   *
+   * 与上面逐张合成的 `plains` / `bordereds` 是同一能力的两种调用方式：
+   * 单张用同步的 `getHdsLayeredIcon`，成批用 Promise 版 `getHdsLayeredIcons` 并给并发上限，
+   * 图标数量一多（应用列表、最近任务）就必须走批量版，否则每张一次同步调用会卡主线程。
+   */
+  @Local batch: IconRenderItem[] = [];
+  @Local batchMs: number = -1;
+  @Local parallel: number = 4;
 
   private bp(): string {
     return `${this.breakpoint.breakpoint}`;
@@ -55,6 +65,7 @@ export struct IconKitView {
 
   aboutToAppear(): void {
     this.buildIcons();
+    this.buildBatch();
   }
 
   /** 取分层图标描述符 → 按三种尺寸 × 描边开关各合成一张。 */
@@ -96,6 +107,52 @@ export struct IconKitView {
     }
   }
 
+  /**
+   * 批量合成：`getHdsLayeredIcons(icons, Options)` —— 官方推荐的多图标用法。
+   *
+   * `Options.parallelNumber` 是**并发上限**（不传则内部自定），这里给 4 并故意合成 8 张，
+   * 用来演示「一次调用处理一批、并发生成」的差异；单张同步版在上面两块。
+   */
+  private buildBatch(): void {
+    if (!this.supported) {
+      return;
+    }
+    const host = this.getUIContext().getHostContext();
+    if (host === undefined) {
+      return;
+    }
+    try {
+      const descriptor = host.resourceManager.getDrawableDescriptor($r('app.media.layered_image').id);
+      const layered = descriptor as LayeredDrawableDescriptor;
+      const icons: hdsDrawable.LayeredIcon[] = [];
+      for (let i = 0; i < 8; i++) {
+        icons.push({ bundleName: `${this.bundleName}-${i}`, layeredDrawableDescriptor: layered });
+      }
+      const options: hdsDrawable.Options = {
+        size: 56,
+        hasBorder: true,
+        parallelNumber: this.parallel
+      };
+      const started: number = Date.now();
+      hdsDrawable.getHdsLayeredIcons(icons, options)
+        .then((list: hdsDrawable.ProcessedIcon[]) => {
+          const items: IconRenderItem[] = [];
+          for (let i = 0; i < list.length; i++) {
+            items.push(new IconRenderItem(`batch-${i}`, 56, true, list[i].pixelMap));
+          }
+          this.batch = items;
+          this.batchMs = Date.now() - started;
+          Logger.info(DOMAIN, TAG, `getHdsLayeredIcons: ${items.length} in ${this.batchMs}ms`);
+        })
+        .catch((err: BusinessError) => {
+          Logger.warn(DOMAIN, TAG, `getHdsLayeredIcons failed: ${err.code} ${err.message}`);
+        });
+    } catch (err) {
+      const e = err as BusinessError;
+      Logger.warn(DOMAIN, TAG, `buildBatch failed: ${e.code} ${e.message}`);
+    }
+  }
+
   build() {
     Scroll() {
       Column({ space: DesignToken.sectionSpacing() }) {
@@ -113,6 +170,35 @@ export struct IconKitView {
         }
         .width('100%')
         .alignItems(HorizontalAlign.Start)
+
+        // ── 批量合成（getHdsLayeredIcons + parallelNumber）──
+        if (this.batch.length > 0) {
+          Column({ space: AppSpacing.XS }) {
+            Text('批量：getHdsLayeredIcons（8 张一次合成，parallelNumber = 4）')
+              .fontSize(AppFontSize.CAPTION)
+              .fontColor($r('app.color.app_text_tertiary'))
+              .width('100%')
+            Text(this.batchMs >= 0 ? `耗时 ${this.batchMs}ms · 返回 ${this.batch.length} 张` : `返回 ${this.batch.length} 张`)
+              .fontSize(AppFontSize.CAPTION)
+              .fontColor($r('app.color.qj_brand'))
+              .width('100%')
+            Flex({ wrap: FlexWrap.Wrap, space: UiMetrics.uniformFlexSpace(AppSpacing.SM) }) {
+              ForEach(this.batch, (item: IconRenderItem) => {
+                Image(item.pixel)
+                  .width(56)
+                  .height(56)
+                  .borderRadius(AppRadius.MD)
+                  .interpolation(ImageInterpolation.High)
+              }, (item: IconRenderItem): string => item.id)
+            }
+            .width('100%')
+          }
+          .width('100%')
+          .alignItems(HorizontalAlign.Start)
+          .padding(AppSpacing.MD)
+          .borderRadius(AppRadius.LG)
+          .backgroundColor($r('app.color.app_bg_card'))
+        }
 
         if (this.plains.length > 0) {
           // —— 官方 API 结果：两行（无描边 / 带描边），每行 48 / 72 / 96 ——
