@@ -18,16 +18,22 @@ export class PrivacyLinks {
   /**
    * 托管协议地址（真实地址，2026-10-21 由产品侧提供）。
    *
-   * 形如 `.../index.html?lang=zh&agreementId=<id>`：
-   * - `lang=zh` 中文；如需英文版可替换为 `lang=en`；
+   * 参数形态**对齐应用市场下发的官方链接**（v3.83 校正）：
+   * `.../index.html?ver=2&lang=zh-Hans-CN&agreementId=<id>`
+   * - `ver=2`：托管页版式版本，缺省时可能落到旧版式；
+   * - `lang=zh-Hans-CN` / `lang=en-US`：语言；
    * - `agreementId` 与协议正文绑定，不能跨应用复用。
+   *
+   * 正常路径（设备已装市场 + 应用已接入托管）不会走到这里：
+   * `getAppPrivacyMgmtInfo().privacyInfo[]` 里筛 `PRIVACY_STATEMENT_LINK`
+   * 且 `url.length > 0` 拿官方地址，本常量只是"未接入/未上架"时的兜底。
    */
   private static readonly HOSTED_URL: string =
-    'https://agreement-drcn.hispace.dbankcloud.cn/index.html?lang=zh&agreementId=2065909374747958976';
+    'https://agreement-drcn.hispace.dbankcloud.cn/index.html?ver=2&lang=zh-Hans-CN&agreementId=2065909374747958976';
 
   /** 托管页的英文版（同 agreementId，仅语言参数不同）。 */
   private static readonly HOSTED_URL_EN: string =
-    'https://agreement-drcn.hispace.dbankcloud.cn/index.html?lang=en&agreementId=2065909374747958976';
+    'https://agreement-drcn.hispace.dbankcloud.cn/index.html?ver=2&lang=en-US&agreementId=2065909374747958976';
 
   /**
    * 取某一类协议的托管地址（常量兜底）。
