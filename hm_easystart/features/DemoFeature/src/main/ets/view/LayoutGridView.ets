@@ -21,6 +21,11 @@ export struct LayoutGridView {
   @Local windowAdapter: WindowAdapter = WindowAdapter.getInstance();
   /** 列数（2 / 3 / 4） */
   @Local cols: number = 2;
+  /**
+   * 不等宽列（官方示例写法）：'1fr 2fr 1fr' —— 中间列占两倍宽。
+   * 与等宽列是两种模板写法，切这个开关能直观看到「列宽可以不等」。
+   */
+  @Local uneven: boolean = false;
   /** true = 同时设行列（定死不可滚）；false = 只设列（可滚） */
   @Local fixedRows: boolean = true;
   /** true = 开启跨行跨列（需要 rowsTemplate） */
@@ -50,13 +55,12 @@ export struct LayoutGridView {
     return this.fixedRows ? this.cols * this.visibleRows : 24;
   }
 
-  /** 列模板 */
+  /** 列模板（官方文档：'1fr 2fr 1fr' 是把父宽分 4 份，三列各占 1/2/1 份） */
   private colTemplate(): string {
-    const parts: string[] = [];
-    for (let i = 0; i < this.cols; i++) {
-      parts.push('1fr');
+    if (this.uneven) {
+      return '1fr 2fr 1fr';
     }
-    return parts.join(' ');
+    return '1fr '.repeat(this.cols);
   }
 
   /** 行模板（仅支跨格时必须给） */
@@ -158,6 +162,13 @@ export struct LayoutGridView {
             }
           })
           CommonButton({
+            text: this.uneven ? '不等宽 1fr 2fr 1fr' : '等宽列',
+            variant: this.uneven ? ButtonVariant.PRIMARY : ButtonVariant.SECONDARY,
+            onAction: (): void => {
+              this.uneven = !this.uneven;
+            }
+          })
+          CommonButton({
             text: this.spanMode ? '跨格：开' : '跨格：关',
             variant: this.spanMode ? ButtonVariant.PRIMARY : ButtonVariant.SECONDARY,
             disabled: !this.fixedRows,
@@ -168,7 +179,7 @@ export struct LayoutGridView {
         }
         .width('100%')
 
-        Text(`当前 ${this.cols} 列 · ${this.fixedRows ? '行列都设（不可滚）' : '只设列（可滚）'} · 跨格${this.spanMode ? '开' : '关'} · 共 ${this.cellCount()} 格`)
+        Text(`当前 ${this.uneven ? '不等宽 3 列（1fr 2fr 1fr）' : `${this.cols} 列等宽`} · ${this.fixedRows ? '行列都设（不可滚）' : '只设列（可滚）'} · 跨格${this.spanMode ? '开' : '关'} · 共 ${this.cellCount()} 格`)
           .fontSize(AppFontSize.CAPTION)
           .fontColor($r('app.color.app_text_tertiary'))
           .width('100%')

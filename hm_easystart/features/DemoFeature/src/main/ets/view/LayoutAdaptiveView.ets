@@ -26,6 +26,8 @@ export struct LayoutAdaptiveView {
   @Local aspectOn: boolean = false;
   @Local scrollOn: boolean = false;
   @Local priorityOn: boolean = false;
+  /** ⑥ 隐藏块的容器宽度百分比：displayPriority 只有空间不足时才触发，必须能把容器收窄 */
+  @Local hideWidthPct: number = 100;
   @Local wrapOn: boolean = true;
 
   private bp(): string {
@@ -214,16 +216,27 @@ export struct LayoutAdaptiveView {
             .fontColor($r('app.color.app_text_tertiary'))
             .displayPriority(this.priorityOn ? 3 : 1)
         }
-        .width('100%')
+        // 容器宽度可调：displayPriority 只有在「空间不足」时才隐藏，容器满宽时永远看不出效果
+        .width(`${this.hideWidthPct}%`)
         .padding(AppSpacing.MD)
         .borderRadius(AppRadius.MD)
         .backgroundColor($r('app.color.app_bg_card'))
+
         Row({ space: AppSpacing.SM }) {
           this.chip(this.priorityOn ? '按优先级砍级：开' : '关', this.priorityOn, (): void => {
             this.priorityOn = !this.priorityOn;
           })
+          this.chip('容器 100%', this.hideWidthPct === 100, (): void => {
+            this.hideWidthPct = 100;
+          })
+          this.chip('容器 60%', this.hideWidthPct === 60, (): void => {
+            this.hideWidthPct = 60;
+          })
+          this.chip('容器 35%', this.hideWidthPct === 35, (): void => {
+            this.hideWidthPct = 35;
+          })
         }
-        this.tip('displayPriority 只在 Row/Column/Flex 父容器内生效：空间不够时数字大的先消失（需窄容器才看得出来）。')
+        this.tip('displayPriority 只在 Row/Column/Flex 父容器内生效：空间不够时数字大的先消失。把容器收到 35% 就能看到「最次要」先消失、「主信息」最后消失。')
 
         // ⑦ 折行：FlexWrap.Wrap
         this.sectionTitle('⑦ 折行（FlexWrap）')
