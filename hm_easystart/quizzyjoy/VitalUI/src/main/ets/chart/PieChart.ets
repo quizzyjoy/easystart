@@ -121,7 +121,7 @@ export struct PieChart {
     }
 
     if (this.showText && this.progress >= 1) {
-      ctx.font = ChartStyle.fontPx(center * 0.085);
+      ctx.font = ChartStyle.fontPx(ChartStyle.LABEL_VP);
       ctx.fillStyle = '#FFFFFF';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -133,11 +133,13 @@ export struct PieChart {
           const textX: number = center + Math.cos(centerAngle) * radius * 0.62;
           const textY: number = center + Math.sin(centerAngle) * radius * 0.62;
           if (this.showDot) {
+            // 用实测文字宽度定位圆点：原来按「字符数 × 平均字宽」估算，
+            // 中英文/数字混排时误差很大（字号固定后更明显）。
+            const dotW: number = ctx.measureText(entries[i].text).width;
             ctx.beginPath();
-            ctx.arc(textX - entries[i].text.length * center * 0.045 - 5, textY, 3, 0, Math.PI * 2);
+            ctx.arc(textX - dotW / 2 - 6, textY, 3, 0, Math.PI * 2);
             ctx.fillStyle = '#FFFFFF';
             ctx.fill();
-            ctx.fillStyle = '#FFFFFF';
           }
           ctx.fillText(entries[i].text, textX, textY);
         }

@@ -131,7 +131,7 @@ export struct QuarterRoseChart {
     }
 
     if (this.showText) {
-      ctx.font = ChartStyle.fontPx(radius * 0.075);
+      ctx.font = ChartStyle.fontPx(ChartStyle.LABEL_VP);
       ctx.fillStyle = ChartStyle.textColor(this.isDark);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';

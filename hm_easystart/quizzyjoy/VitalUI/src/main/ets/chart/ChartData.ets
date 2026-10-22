@@ -98,10 +98,31 @@ export class ChartStyle {
 
   static readonly FONT_FAMILY: string = 'sans-serif';
 
-  /** 构造 Canvas font 字符串。 */
-  static fontPx(sizePx: number): string {
-    const clamped: number = Math.max(9, Math.round(sizePx));
-    return `${clamped}px ${ChartStyle.FONT_FAMILY}`;
+  /**
+   * 图表标签的统一设计尺寸（vp）。
+   *
+   * 改造前：各图表的字号靠 `center * 0.075 ~ 0.09` 现算（center 是 **px**），
+   * 结果① 四个图表的比例互不一致；② 小屏上算出来只有 10vp 出头；③ 下限写死 9px，
+   * 在 3x 屏上等于 3vp，标签基本不可读。
+   */
+  static readonly LABEL_VP: number = 12;
+
+  /** 副标签（坐标轴刻度、百分比等）设计尺寸（vp）。 */
+  static readonly SUB_LABEL_VP: number = 10;
+
+  /**
+   * 构造 Canvas font 字符串。
+   *
+   * **入参是设计尺寸（vp），不是 px** —— Canvas 的 `font` 只接受 px，
+   * 所以这里统一用 `vp2px` 换算，让字号与设备密度解耦：
+   * 同一份设计值在 2x / 3x 屏上都得到相同的**物理观感**。
+   *
+   * 下限取 10px（≈ 3.3vp @3x）只用于兜住极端入参，正常调用不会触到。
+   */
+  static fontPx(sizeVp: number): string {
+    const px: number = Math.max(10, Math.round(vp2px(sizeVp)));
+    // 600 字重：纯填充文字在彩色扇区上对比度偏弱，加半粗更清楚
+    return `600 ${px}px ${ChartStyle.FONT_FAMILY}`;
   }
 
   /** ease-out cubic 缓动。 */

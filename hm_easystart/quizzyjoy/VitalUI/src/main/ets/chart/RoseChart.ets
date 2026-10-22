@@ -133,7 +133,7 @@ export struct RoseChart {
     }
 
     if (this.showText) {
-      ctx.font = ChartStyle.fontPx(center * 0.09);
+      ctx.font = ChartStyle.fontPx(ChartStyle.LABEL_VP);
       ctx.fillStyle = ChartStyle.textColor(this.isDark);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
