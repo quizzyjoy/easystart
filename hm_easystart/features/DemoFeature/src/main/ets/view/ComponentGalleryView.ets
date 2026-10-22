@@ -513,28 +513,16 @@ export struct ComponentGalleryView {
 
   }
 
-  /** 反馈与容器（v3.69）：轻提示 / 失败提示 / 确认对话框 + ActionCard。 */
+  /**
+   * 容器 · ActionCard（v3.86 起只剩卡片：原「轻提示 / 失败提示 / 确认对话框」三按钮已删除）。
+   *
+   * 删除理由：那三块与 `groupApp()` 里的「应用级组件」完全同功能——
+   * 后者是 `CommonToast` 四档（成功/警示/错误/信息）+ `AppDialog` 两语义（确认/危险），
+   * 覆盖更全；同一页里留两套轻提示与对话框只会让读者分不清该用哪个。
+   */
   @Builder
   groupFeedback() {
-        this.sectionTitle('4 · 反馈 · 轻提示与确认')
-        Text('语义由触发方式决定：info 用于结果告知、warning 用于失败提示、对话框用于需要用户决策的确认。')
-          .fontSize(AppFontSize.CAPTION)
-          .fontColor($r('app.color.app_text_tertiary'))
-          .width('100%')
-        Flex({ wrap: FlexWrap.Wrap, space: UiMetrics.uniformFlexSpace(AppSpacing.SM) }) {
-          CommonButton({ text: '轻提示', variant: ButtonVariant.SECONDARY, onAction: () => {
-            this.showToast();
-          } })
-          CommonButton({ text: '失败提示', variant: ButtonVariant.SECONDARY, onAction: () => {
-            this.showToastWarn();
-          } })
-          CommonButton({ text: '确认对话框', variant: ButtonVariant.SECONDARY, onAction: () => {
-            this.openDialog();
-          } })
-        }
-        .width('100%')
-
-        this.sectionTitle('5 · 容器 · 卡片 ActionCard')
+        this.sectionTitle('4 · 容器 · 卡片 ActionCard')
         Text('按压缩放反馈，标题/副标题两行排版，强调色跟随主题；列表与看板的通用容器。')
           .fontSize(AppFontSize.CAPTION)
           .fontColor($r('app.color.app_text_tertiary'))
@@ -1836,7 +1824,7 @@ export struct ComponentGalleryView {
     this.groupAct()
     this.groupSectionHeader('输入与检索', '搜索栏受控 + 300ms 防抖')
     this.groupInput()
-    this.groupSectionHeader('反馈与容器', '轻提示 / 失败提示 / 确认对话框 + ActionCard')
+    this.groupSectionHeader('容器', 'ActionCard：按压缩放反馈 + 强调色注入')
     this.groupFeedback()
     this.groupSectionHeader('弹层与选择器', '四类选择器 + Sheet（统一走 UIContext）')
     this.groupOverlay()

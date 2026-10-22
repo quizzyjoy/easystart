@@ -20,9 +20,7 @@ export enum HomeTarget {
   /** 详情页范式（push 本项**对象**，示例「列表 → 详情」链路） */
   DETAIL,
   /** 账号登录页范式（v3.40 从设置域迁出，push 独立页） */
-  ACCOUNT_SAMPLE,
-  /** 设备能力（入口切换到底部「开发工具」Tab，不 push） */
-  DEVICE
+  ACCOUNT_SAMPLE
 }
 
 /**

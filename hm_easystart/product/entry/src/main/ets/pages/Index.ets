@@ -351,9 +351,6 @@ struct Index {
       case HomeTarget.ACCOUNT_SAMPLE:
         RouterManager.getInstance().push(AppRoute.ACCOUNT_SAMPLE);
         break;
-      case HomeTarget.DEVICE:
-        this.tabController.changeIndex(2);
-        break;
       case HomeTarget.DETAIL:
         RouterManager.getInstance().push(AppRoute.HOME_DETAIL, item);
         break;
