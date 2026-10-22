@@ -84,3 +84,11 @@ replay_pid*
 /Profile/签名/hm/material/
 # 证书签名请求（含公钥，无入库必要）
 *.csr
+
+# ===== AGC / API 凭证（开源仓零容忍，入库=公开密钥）=====
+.env
+.env.*
+!.env.example
+*_private.json
+.connect-api-cli-token.json
+.certs/
