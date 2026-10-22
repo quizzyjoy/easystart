@@ -273,22 +273,26 @@ export struct RtlSampleView {
           'Direction 决定字符顺序，TextAlign 决定整块文本在容器里的落位；textAlign=Start 时 LTR 靠左、RTL 靠右。')
 
         Column({ space: AppSpacing.XS }) {
+          // 关键：textAlign 的落位按**文本组件自身**的 direction 解析。
+          // 原来把 direction 挂在外层 Column 上（官方明确 Column 不生效），
+          // 所以两种模式下 Start 都按系统 LTR 靠左，切换看不出区别。
           Text(`textAlign(Start) · 当前 ${this.dirLabel()}`)
             .fontSize(AppFontSize.BODY_SM)
             .fontColor($r('app.color.app_text_primary'))
             .width('100%')
             .textAlign(TextAlign.Start)
+            .direction(this.dir())
           Text('textAlign(End)')
             .fontSize(AppFontSize.BODY_SM)
             .fontColor($r('app.color.app_text_secondary'))
             .width('100%')
             .textAlign(TextAlign.End)
+            .direction(this.dir())
         }
         .width('100%')
         .padding(AppSpacing.MD)
         .borderRadius(AppRadius.LG)
         .backgroundColor($r('app.color.app_bg_card'))
-        .direction(this.dir())
         .alignItems(HorizontalAlign.Start)
 
         // ── 块 4：Unicode 双向算法 ────────────────────────────
@@ -296,11 +300,12 @@ export struct RtlSampleView {
           '强字符（中文 LTR / 阿拉伯 RTL）决定方向；弱字符（数字）不影响邻居；中性字符（标点空格）继承最近的强字符，附近没有才用全局方向。')
 
         Column({ space: AppSpacing.XS }) {
+          // 原来硬编码 Direction.Rtl，切换开关不会变；改成跟随 this.dir()
           Text($r('app.string.layout_rtl_bidi_sample'))
             .fontSize(AppFontSize.BODY)
             .fontColor($r('app.color.app_text_primary'))
             .width('100%')
-            .direction(Direction.Rtl)
+            .direction(this.dir())
             .textAlign(TextAlign.Start)
           Text($r('app.string.layout_rtl_bidi_hint'))
             .fontSize(AppFontSize.CAPTION)
