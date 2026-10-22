@@ -379,6 +379,30 @@
     {
       "name": "rdb_init_failed",
       "value": "数据库初始化失败"
+    },
+    {
+      "name": "layout_grid_heading",
+      "value": "网格布局 Grid"
+    },
+    {
+      "name": "layout_grid_intro",
+      "value": "Grid 出多列靠 columnsTemplate：切列数只改一行模板，网格自动重排。本页 24 格假数据，顶部切 2/3/4/5 列，另附官方的「不等宽列」写法 1fr 2fr 1fr。"
+    },
+    {
+      "name": "layout_grid_footer",
+      "value": "fork 提示：只设 columnsTemplate 时 Grid 可滚；同时设 rowsTemplate 就变成「定死不可滚」。跨格分两套互斥方案——只设一个模板时用 irregularIndexes + onGetIrregularSizeByIndex，两个模板都设时用 onGetRectByIndex。"
+    },
+    {
+      "name": "layout_list_heading",
+      "value": "列表布局 List"
+    },
+    {
+      "name": "layout_list_intro",
+      "value": "List 出多列靠 lanes(n)——不是 Grid。等宽等高的条目流优先用 List：它自带懒加载与滚动，比 Grid 省内存。本页 24 条假数据，顶部切 1/2/3 列。"
+    },
+    {
+      "name": "layout_list_footer",
+      "value": "fork 提示：列表「四态」（Loading / Empty / Error / Success）在「状态与列表」页已完整演示；分组吸顶用 ListItemGroup + sticky，侧滑用 swipeAction。本页只讲多设备布局，不重复那些内容。"
     }
   ]
 }

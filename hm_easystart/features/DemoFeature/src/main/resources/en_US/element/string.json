@@ -379,6 +379,30 @@
     {
       "name": "rdb_init_failed",
       "value": "Database initialization failed"
+    },
+    {
+      "name": "layout_grid_heading",
+      "value": "Grid layout"
+    },
+    {
+      "name": "layout_grid_intro",
+      "value": "Grid produces columns via columnsTemplate: switching column count only changes one template string and the grid re-lays out. This page shows 24 placeholder cells; switch between 2/3/4/5 columns at the top, plus the official uneven-column form 1fr 2fr 1fr."
+    },
+    {
+      "name": "layout_grid_footer",
+      "value": "Fork note: with only columnsTemplate the Grid scrolls; adding rowsTemplate freezes it. Spanning has two mutually exclusive options — irregularIndexes + onGetIrregularSizeByIndex when only one template is set, onGetRectByIndex when both are set."
+    },
+    {
+      "name": "layout_list_heading",
+      "value": "List layout"
+    },
+    {
+      "name": "layout_list_intro",
+      "value": "List produces columns via lanes(n) — not Grid. For uniform-height rows prefer List: it ships with lazy loading and scrolling and uses less memory than Grid. This page shows 24 placeholder rows; switch between 1/2/3 columns at the top."
+    },
+    {
+      "name": "layout_list_footer",
+      "value": "Fork note: the four list states (Loading / Empty / Error / Success) are demonstrated on the State & List page; grouping with sticky headers uses ListItemGroup + sticky, swipe uses swipeAction. This page covers multi-device layout only."
     }
   ]
 }

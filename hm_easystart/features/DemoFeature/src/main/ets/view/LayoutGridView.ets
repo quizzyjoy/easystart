@@ -2,224 +2,163 @@ import { CommonButton, ButtonVariant } from '@easystart/app-component';
 import { AppFontSize, AppFontWeight, AppRadius, AppSpacing, DesignToken } from '@quizzyjoy/foundation';
 import { BreakpointManager, UiMetrics, WindowAdapter } from '@quizzyjoy/platform';
 
-const GRID_CARD_HEIGHT: number = 88;
-const GRID_GAP: number = 8;
+/** 假数据条数（20~40 之间，4 列时正好 6 行）。 */
+const CELL_COUNT: number = 24;
+/** 每格固定高度（vp）：给固定值而不是让内容撑，避免不同列高度不一致时抖动。 */
+const CELL_HEIGHT: number = 72;
 
 /**
- * 网格布局示例（独立页，v3.80）。
+ * 网格布局示例（v3.92 按 WaterFlow 页的模式重做）。
  *
- * 覆盖三件 Grid 的关键差异（全仓此前 `GridLayoutOptions` / `onGetRectByIndex` 都是 0）：
- * 1. **只设列 = 可滚动**；**同时设行列 = 定死不可滚**（这是最常被误解的一点）；
- * 2. **跨行跨列**：必须同时给 `rowsTemplate`，否则 `onGetRectByIndex` 不生效；
- * 3. **按位放置**：`onGetRectByIndex` 返回 `[rowStart, columnStart, rowSpan, columnSpan]`。
+ * 结构对齐瀑布流页：**顶部切列数 → 下方一整片假数据看响应式效果**，不再混入跨格 / 定位等
+ * 高级话题（那些归「Grid 的三种形态」的说明文字，不占主视觉）。
  *
- * 【与「开发工具」页的分工】那页的 Grid 只解决"卡片不塌"；本页讲形态与跨格。
+ * 关键点（每条都踩过）：
+ * 1. `columnsTemplate('1fr '.repeat(n))` 是列数的唯一来源；
+ * 2. `Grid` 在 `Scroll` 里**必须给确定高度**，否则塌成 0；
+ * 3. 只设 `columnsTemplate` → 可滚；同时设 `rowsTemplate` → 定死不可滚；
+ * 4. `GridItem` 自身给 `.width('100%')`，否则内容宽度基准会跑到 Grid 整宽（WaterFlow 的 `FlowItem` 同样坑）；
+ * 5. 列数**只有一个决定源**（按钮），不要再用 `onAreaChange` 回填——那会把用户的选择覆盖掉。
  */
 @ComponentV2
 export struct LayoutGridView {
   @Local breakpoint: BreakpointManager = BreakpointManager.getInstance();
   @Local windowAdapter: WindowAdapter = WindowAdapter.getInstance();
-  /** 列数（2 / 3 / 4） */
+
+  /** 当前列数（唯一决定源：按钮 / 初始按断点）。 */
   @Local cols: number = 2;
-  /**
-   * 不等宽列（官方示例写法）：'1fr 2fr 1fr' —— 中间列占两倍宽。
-   * 与等宽列是两种模板写法，切这个开关能直观看到「列宽可以不等」。
-   */
+  /** 不等宽列模式（官方示例：'1fr 2fr 1fr'）。 */
   @Local uneven: boolean = false;
-  /** true = 同时设行列（定死不可滚）；false = 只设列（可滚） */
-  @Local fixedRows: boolean = true;
-  /** true = 开启跨行跨列（需要 rowsTemplate） */
-  @Local spanMode: boolean = false;
-  /** 固定模式的可见行数 */
-  @Local visibleRows: number = 3;
 
-  /** Grid 的 layoutOptions 只能走构造参数（第二个位置参数），没有链式修饰器。 */
-  private gridScroller: Scroller = new Scroller();
-
-  private bp(): string {
-    return `${this.breakpoint.breakpoint}`;
+  aboutToAppear(): void {
+    this.cols = this.colsForBreakpoint(this.breakpoint.breakpoint);
   }
 
-  private colsForWidth(widthVp: number): number {
-    if (widthVp < 480) {
+  /** 初始列数按断点定，之后只由按钮改。 */
+  private colsForBreakpoint(bp: string): number {
+    if (bp === 'sm') {
       return 2;
     }
-    if (widthVp < 900) {
+    if (bp === 'md') {
       return 3;
     }
     return 4;
   }
 
-  /** 单元格总数：固定模式按 行×列 算，滚动模式给足 24 格。 */
-  private cellCount(): number {
-    return this.fixedRows ? this.cols * this.visibleRows : 24;
-  }
-
-  /** 列模板（官方文档：'1fr 2fr 1fr' 是把父宽分 4 份，三列各占 1/2/1 份） */
   private colTemplate(): string {
     if (this.uneven) {
+      // 官方文档：'1fr 2fr 1fr' 是把父宽分 4 份，三列各占 1/2/1 份
       return '1fr 2fr 1fr';
     }
     return '1fr '.repeat(this.cols);
   }
 
-  /** 行模板（仅支跨格时必须给） */
-  private rowTemplate(): string {
-    const parts: string[] = [];
-    for (let i = 0; i < this.visibleRows; i++) {
-      parts.push(`${GRID_CARD_HEIGHT}vp`);
+  private bp(): string {
+    return `${this.breakpoint.breakpoint}`;
+  }
+
+  /** 假数据：序号 + 语义色（三色轮转，便于看清列的边界）。 */
+  private toneFor(index: number): Resource {
+    const m: number = index % 3;
+    if (m === 0) {
+      return $r('app.color.qj_brand');
     }
-    return parts.join(' ');
-  }
-
-  /**
-   * 跨格规则：第 1 格跨 2 列 1 行；第 4 格（若存在）跨 1 列 2 行。
-   * 索引从 0 开始；返回 [rowStart, columnStart, rowSpan, columnSpan]。
-   */
-  private layoutOptions(): GridLayoutOptions {
-    const target: GridLayoutOptions = {
-      regularSize: [1, 1],
-      // SDK 要求返回元组 [rowStart, columnStart, rowSpan, columnSpan]
-      onGetRectByIndex: (index: number): [number, number, number, number] => {
-        if (this.spanMode && index === 0) {
-          return [0, 0, 1, 2];
-        }
-        return [0, 0, 1, 1];
-      }
-    };
-    return target;
-  }
-
-  @Builder
-  sectionTitle(text: string) {
-    Text(text)
-      .fontSize(AppFontSize.TITLE_SM)
-      .fontWeight(AppFontWeight.MEDIUM)
-      .fontColor($r('app.color.app_text_primary'))
-      .width('100%')
-      .margin({ top: AppSpacing.SM, bottom: AppSpacing.XS })
-  }
-
-  @Builder
-  cell(index: number) {
-    Column({ space: AppSpacing.XXS }) {
-      Text(`#${index + 1}`)
-        .fontSize(AppFontSize.BODY_SM)
-        .fontWeight(AppFontWeight.MEDIUM)
-        .fontColor($r('app.color.app_text_primary'))
-      Text(index === 0 && this.spanMode ? '跨 2 列' : '单格')
-        .fontSize(AppFontSize.CAPTION)
-        .fontColor($r('app.color.app_text_tertiary'))
+    if (m === 1) {
+      return $r('app.color.app_bg_page_deep');
     }
-    .width('100%')
-    .height('100%')
-    .justifyContent(FlexAlign.Center)
-    .borderRadius(AppRadius.MD)
-    .backgroundColor($r('app.color.app_bg_card'))
+    return $r('app.color.app_text_tertiary');
   }
 
   build() {
     Scroll() {
-      Column({ space: AppSpacing.MD }) {
-        Text('Grid 的三种形态：只设列（可滚）/ 同时设行列（定死）/ 跨行跨列。最后一种必须同时给 rowsTemplate，否则 onGetRectByIndex 不生效。')
-          .fontSize(AppFontSize.BODY_SM)
-          .fontColor($r('app.color.app_text_secondary'))
+      Column({ space: AppSpacing.SM }) {
+        Text($r('app.string.layout_grid_heading'))
+          .fontSize(AppFontSize.TITLE)
+          .fontWeight(AppFontWeight.BOLD)
+          .fontColor($r('app.color.app_text_primary'))
           .width('100%')
 
-        this.sectionTitle('形态切换')
+        Text($r('app.string.layout_grid_intro'))
+          .fontSize(AppFontSize.BODY_SM)
+          .fontColor($r('app.color.app_text_secondary'))
+          .lineHeight(AppFontSize.BODY_SM * 1.6)
+          .width('100%')
+
+        // ── 列数切换（唯一的列数决定源）──────────────────
+        Text('列数切换')
+          .fontSize(AppFontSize.TITLE_SM)
+          .fontWeight(AppFontWeight.MEDIUM)
+          .fontColor($r('app.color.app_text_primary'))
+          .width('100%')
+          .margin({ top: AppSpacing.MD })
 
         Flex({ wrap: FlexWrap.Wrap, space: UiMetrics.uniformFlexSpace(AppSpacing.SM) }) {
-          CommonButton({
-            text: '2 列',
-            variant: this.cols === 2 ? ButtonVariant.PRIMARY : ButtonVariant.SECONDARY,
-            onAction: (): void => {
-              this.cols = 2;
-            }
-          })
-          CommonButton({
-            text: '3 列',
-            variant: this.cols === 3 ? ButtonVariant.PRIMARY : ButtonVariant.SECONDARY,
-            onAction: (): void => {
-              this.cols = 3;
-            }
-          })
-          CommonButton({
-            text: '4 列',
-            variant: this.cols === 4 ? ButtonVariant.PRIMARY : ButtonVariant.SECONDARY,
-            onAction: (): void => {
-              this.cols = 4;
-            }
-          })
-          CommonButton({
-            text: this.fixedRows ? '定死（行列都设）' : '可滚（只设列）',
-            variant: this.fixedRows ? ButtonVariant.PRIMARY : ButtonVariant.SECONDARY,
-            onAction: (): void => {
-              this.fixedRows = !this.fixedRows;
-              // 跨格依赖 rowsTemplate，所以关掉定死时同步关跨格
-              if (!this.fixedRows) {
-                this.spanMode = false;
+          ForEach([2, 3, 4, 5], (n: number) => {
+            CommonButton({
+              text: `${n} 列`,
+              variant: !this.uneven && this.cols === n ? ButtonVariant.PRIMARY : ButtonVariant.SECONDARY,
+              onAction: (): void => {
+                this.uneven = false;
+                this.cols = n;
               }
-            }
-          })
+            })
+          }, (n: number): string => `grid-col-${n}`)
+
           CommonButton({
-            text: this.uneven ? '不等宽 1fr 2fr 1fr' : '等宽列',
+            text: '不等宽 1fr 2fr 1fr',
             variant: this.uneven ? ButtonVariant.PRIMARY : ButtonVariant.SECONDARY,
             onAction: (): void => {
               this.uneven = !this.uneven;
             }
           })
-          CommonButton({
-            text: this.spanMode ? '跨格：开' : '跨格：关',
-            variant: this.spanMode ? ButtonVariant.PRIMARY : ButtonVariant.SECONDARY,
-            disabled: !this.fixedRows,
-            onAction: (): void => {
-              this.spanMode = !this.spanMode;
-            }
-          })
         }
         .width('100%')
 
-        Text(`当前 ${this.uneven ? '不等宽 3 列（1fr 2fr 1fr）' : `${this.cols} 列等宽`} · ${this.fixedRows ? '行列都设（不可滚）' : '只设列（可滚）'} · 跨格${this.spanMode ? '开' : '关'} · 共 ${this.cellCount()} 格`)
+        Text(this.uneven
+          ? `不等宽 3 列（1fr 2fr 1fr）· ${CELL_COUNT} 格 · 中间列占两倍宽`
+          : `当前 ${this.cols} 列 · ${CELL_COUNT} 格 · columnsTemplate='${this.colTemplate().trim()}'`)
           .fontSize(AppFontSize.CAPTION)
           .fontColor($r('app.color.app_text_tertiary'))
           .width('100%')
 
-        this.sectionTitle('网格')
-
-        // Grid 放在 Scroll 里必须给显式高度；定死模式按 行×行高+间距 算，滚动模式给固定视口
-        Scroll() {
-          Grid(this.gridScroller, this.spanMode ? this.layoutOptions() : undefined) {
-            ForEach(this.buildIndexes(), (index: number) => {
-              GridItem() {
-                this.cell(index)
+        // ── 网格本体：24 格假数据 ─────────────────────────
+        Grid() {
+          ForEach(this.cellIndexes(), (index: number) => {
+            GridItem() {
+              Column({ space: AppSpacing.XXS }) {
+                Text(`#${index + 1}`)
+                  .fontSize(AppFontSize.BODY_SM)
+                  .fontWeight(AppFontWeight.MEDIUM)
+                  .fontColor($r('app.color.app_text_primary'))
+                Text(`${CELL_HEIGHT}w × 72h`)
+                  .fontSize(AppFontSize.CAPTION)
+                  .fontColor($r('app.color.app_text_tertiary'))
               }
-            }, (index: number): string => `g-${index}`)
-          }
-          .columnsTemplate(this.colTemplate())
-          .rowsTemplate(this.fixedRows ? this.rowTemplate() : '')
-          .columnsGap(GRID_GAP)
-          .rowsGap(GRID_GAP)
-          .width('100%')
-          .scrollBar(BarState.Off)
+              .width('100%')
+              .height('100%')
+              .justifyContent(FlexAlign.Center)
+              .borderRadius(AppRadius.MD)
+              .backgroundColor(this.toneFor(index))
+            }
+            // GridItem 必须给宽度：不给的话内部 width('100%') 会按 Grid 整宽解析
+            .width('100%')
+            .height(CELL_HEIGHT)
+          }, (index: number): string => `grid-cell-${index}`)
         }
+        .columnsTemplate(this.colTemplate())
+        .columnsGap(AppSpacing.SM)
+        .rowsGap(AppSpacing.SM)
+        // Grid 在 Scroll 里必须给确定高度，否则塌成 0
+        .height(this.gridHeight())
         .width('100%')
-        .height(this.fixedRows ? this.fixedHeight() : 320)
         .scrollBar(BarState.Off)
-        .borderRadius(AppRadius.MD)
-        .backgroundColor($r('app.color.app_bg_page_deep'))
-        .onAreaChange((_old: Area, area: Area): void => {
-          const w: number = Number(area.width);
-          if (w > 0) {
-            this.cols = this.colsForWidth(w);
-          }
-        })
 
-        this.sectionTitle('照抄要点')
-
-        Text('1. 只设 columnsTemplate → 可滚；同时设 rowsTemplate → 定死不可滚（最常见的误解）；\n2. 跨行跨列必须同时给 rowsTemplate，否则 onGetRectByIndex 不生效；\n3. onGetRectByIndex 返回 [rowStart, columnStart, rowSpan, columnSpan]；\n4. Grid 放在 Scroll 里必须给显式高度，否则塌成 0（开发工具页已有同样范式）；\n5. 等宽等高的条目流优先用 List + lanes，跨格/定位才用 Grid。')
+        Text($r('app.string.layout_grid_footer'))
           .fontSize(AppFontSize.CAPTION)
           .fontColor($r('app.color.app_text_tertiary'))
+          .lineHeight(AppFontSize.CAPTION * 1.6)
           .width('100%')
+          .margin({ top: AppSpacing.LG })
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)
@@ -227,29 +166,30 @@ export struct LayoutGridView {
       .padding({
         left: DesignToken.pagePadding(this.bp()),
         right: DesignToken.pagePadding(this.bp()),
-        top: AppSpacing.LG,
+        top: AppSpacing.MD,
         bottom: DesignToken.tabPageBottomPadding(this.bp(), this.windowAdapter.bottomAvoidVp)
       })
     }
     .width('100%')
     .height('100%')
-    .align(Alignment.Top)
     .backgroundColor($r('app.color.app_bg_page'))
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring)
   }
 
-  /** 索引数组（ForEach 需要显式数组，不能在 build 里临时拼）。 */
-  private buildIndexes(): number[] {
+  /** 0..CELL_COUNT-1 的索引数组。 */
+  private cellIndexes(): number[] {
     const list: number[] = [];
-    for (let i = 0; i < this.cellCount(); i++) {
+    for (let i: number = 0; i < CELL_COUNT; i++) {
       list.push(i);
     }
     return list;
   }
 
-  /** 定死模式的高度：行数 × 行高 + 间距。 */
-  private fixedHeight(): number {
-    return this.visibleRows * GRID_CARD_HEIGHT + (this.visibleRows - 1) * GRID_GAP;
+  /** Grid 高度 = 行数 × 格高 + 行间距（只设 columnsTemplate 时行数由内容决定，按当前列数算）。 */
+  private gridHeight(): number {
+    const perRow: number = this.uneven ? 3 : this.cols;
+    const rows: number = Math.ceil(CELL_COUNT / perRow);
+    return rows * CELL_HEIGHT + (rows - 1) * AppSpacing.SM;
   }
 }
