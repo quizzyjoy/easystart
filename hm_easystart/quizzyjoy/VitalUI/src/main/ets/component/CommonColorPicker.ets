@@ -407,17 +407,45 @@ export struct CommonColorPicker {
       this.blockW = Number(newArea.width);
       this.blockH = Number(newArea.height);
     })
-    .onTouch((event: TouchEvent) => {
-      if (event.type === TouchType.Down || event.type === TouchType.Move) {
-        if (this.blockW > 0 && this.blockH > 0) {
-          const rx: number = ColorMath.clamp(event.touches[0].x / this.blockW, 0, 1);
-          const ry: number = ColorMath.clamp(event.touches[0].y / this.blockH, 0, 1);
-          this.hue = Math.round(rx * 360);
-          this.sat = Math.round(ry * 100);
-          this.onColorSelected(this.currentHex());
+    // ① 用 PanGesture 而不是 onTouch：onTouch 不参与手势竞争，
+    //    祖先 Scroll 的内置滚动会直接把事件拿走，表现为「拖光谱时页面也跟着滚」。
+    .gesture(
+      PanGesture({ direction: PanDirection.All })
+        .onActionStart((e: GestureEvent) => {
+          this.pickAt(e.fingerList[0].localX, e.fingerList[0].localY);
+        })
+        .onActionUpdate((e: GestureEvent) => {
+          this.pickAt(e.fingerList[0].localX, e.fingerList[0].localY);
+        })
+    )
+    // ② 判定阶段主动禁掉同一触摸链上的其他识别器（含祖先 Scroll 的内置滚动），
+    //    不依赖「子组件优先」这条规则的具体实现，更稳。
+    .onGestureRecognizerJudgeBegin(
+      (event: BaseGestureEvent, current: GestureRecognizer, others: Array<GestureRecognizer>) => {
+        for (let i: number = 0; i < others.length; i++) {
+          others[i].setEnabled(false);
         }
+        return GestureJudgeResult.CONTINUE;
       }
-    })
+    )
+  }
+
+  /**
+   * 按触摸点在光谱区内的归一化位置取色。
+   *
+   * 从原来的 `onTouch` 内联逻辑抽出：`PanGesture` 的 `onActionStart/Update` 都要用，
+   * 且 `GestureEvent.fingerList[0].localX/localY` 与 `TouchEvent.touches[0].x/y` 语义一致
+   * （相对本组件左上角）。
+   */
+  private pickAt(x: number, y: number): void {
+    if (this.blockW <= 0 || this.blockH <= 0) {
+      return;
+    }
+    const rx: number = ColorMath.clamp(x / this.blockW, 0, 1);
+    const ry: number = ColorMath.clamp(y / this.blockH, 0, 1);
+    this.hue = Math.round(rx * 360);
+    this.sat = Math.round(ry * 100);
+    this.onColorSelected(this.currentHex());
   }
 
   /** 滑杆页签：HSB 三滑杆（色相 / 饱和 / 明度），维度语义对齐原生 SLIDERS。 */
