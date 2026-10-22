@@ -119,13 +119,13 @@ export class DesignToken {
   /**
    * Tab 子页底部内边距（v3.11 新增）。
    * 底部悬浮页签栏（barOverlap 沉浸，内容延伸至栏下）的遮挡 = 栏底距 + 栏高 + 呼吸间距；
-   * 宽屏（lg/xl）页签栏在侧边、无底部遮挡，保持常规底距 XL。
+   * 宽屏（lg/xl）**同样有底部页签**：入口 `tabArea` 明确「页签恒在底部，宽屏走 Split 时落在左栏底部」
+   * （Pura X Max 实测：切 BarPosition.Start 会让页签飞到左栏顶部夹在标题与列表之间）。
+   * 因此 v3.88 起 lg/xl 不再返回 XL —— 那会让 L1 列表最后一张卡被浮动页签压住半截。
+   * 统一按「有页签」计算；右栏详情会多留约一个页签高度，属可接受的保守留白。
    * bottomAvoidVp 由调用方从 WindowAdapter 注入（本层不依赖 platform，string/number 解耦）。
    */
   static tabPageBottomPadding(breakpoint: string, bottomAvoidVp: number): number {
-    if (breakpoint === 'lg' || breakpoint === 'xl') {
-      return AppSpacing.XL;
-    }
     const barBottom: number = Math.max(bottomAvoidVp, TAB_BAR_BOTTOM_FALLBACK_VP);
     return barBottom + TAB_BAR_HEIGHT_VP + AppSpacing.LG;
   }
