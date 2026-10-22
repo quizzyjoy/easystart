@@ -38,6 +38,8 @@ export { LayoutListView } from './src/main/ets/view/LayoutListView';
 export { LayoutGridView } from './src/main/ets/view/LayoutGridView';
 export { LayoutAdaptiveView } from './src/main/ets/view/LayoutAdaptiveView';
 export { RtlSampleView } from './src/main/ets/view/RtlSampleView';
+export { GestureSampleView } from './src/main/ets/view/GestureSampleView';
+export { RdbSampleView } from './src/main/ets/view/RdbSampleView';
 export { SectionNavView } from './src/main/ets/view/SectionNavView';
 export { TemplateAboutView } from './src/main/ets/view/TemplateAboutView';
 export { LearnView } from './src/main/ets/view/LearnView';

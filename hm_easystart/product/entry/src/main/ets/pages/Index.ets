@@ -23,6 +23,8 @@ import {
   LayoutGridView,
   LayoutAdaptiveView,
   RtlSampleView,
+  GestureSampleView,
+  RdbSampleView,
   SectionNavView,
   DemoSample,
   DesignTokensView,
@@ -258,6 +260,12 @@ struct Index {
       case DemoSample.LAYOUT_RTL:
         RouterManager.getInstance().push(AppRoute.DEMO_LAYOUT_RTL);
         break;
+      case DemoSample.GESTURE:
+        RouterManager.getInstance().push(AppRoute.DEMO_GESTURE);
+        break;
+      case DemoSample.RDB:
+        RouterManager.getInstance().push(AppRoute.DEMO_RDB);
+        break;
       default:
         break;
     }
@@ -290,6 +298,10 @@ struct Index {
       sample = DemoSample.LAYOUT_WATERFLOW;
     } else if (sceneId === 'grid') {
       sample = DemoSample.LAYOUT_GRID;
+    } else if (sceneId === 'rdb') {
+      sample = DemoSample.RDB;
+    } else if (sceneId === 'gesture') {
+      sample = DemoSample.GESTURE;
     } else if (sceneId === 'rtl') {
       sample = DemoSample.LAYOUT_RTL;
     } else if (sceneId === 'adaptive') {
@@ -736,6 +748,10 @@ struct Index {
         enableComponentSafeArea: true
       })
       .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
+    } else if (name === AppRoute.DEMO_RDB) {
+      RdbSampleView()
+    } else if (name === AppRoute.DEMO_GESTURE) {
+      GestureSampleView()
     } else if (name === AppRoute.DEMO_LAYOUT_RTL) {
       RtlSampleView()
     } else if (name === AppRoute.DEMO_LAYOUT_ADAPTIVE) {

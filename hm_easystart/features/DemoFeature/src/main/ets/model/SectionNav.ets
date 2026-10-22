@@ -40,6 +40,8 @@ export const SCENE_NAV_ROWS: SectionNavRow[] = [
  * 因此各自独立成页；本文件只负责把它们注册进二级导航，与场景示例同构。
  */
 export const ENGINEERING_NAV_ROWS: SectionNavRow[] = [
+  new SectionNavRow('gesture', $r('app.string.gesture_title'), $r('app.string.gesture_desc')),
+  new SectionNavRow('rdb', $r('app.string.rdb_title'), $r('app.string.rdb_desc')),
   new SectionNavRow('permission', $r('app.string.engineering_permission_title'),
     $r('app.string.engineering_permission_desc')),
   new SectionNavRow('network', $r('app.string.engineering_network_title'),
@@ -96,7 +98,7 @@ export function sectionNavDesc(sectionId: string): string {
     return '可整体复制的页面范式：选一个场景进入完整示例页。';
   }
   if (sectionId === 'engineering') {
-    return '工程横切能力：权限 / 网络 / 长列表 / 无障碍，每项一个独立页，含真实设备实测结论。';
+    return '工程横切能力：手势 / 数据库 / 权限 / 网络 / 长列表 / 无障碍，每项一个独立页，含真实设备实测结论。';
   }
   if (sectionId === 'layout') {
     return '一多布局范式：瀑布流 / 列表分组 / 网格跨格 / 自适应七能力，每项一个独立页。';

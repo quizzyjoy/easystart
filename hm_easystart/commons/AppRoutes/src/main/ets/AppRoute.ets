@@ -40,6 +40,10 @@ export class AppRoute {
   static readonly DEMO_LAYOUT_ADAPTIVE: string = 'demoLayoutAdaptive';
   /** 布局示例·RTL 与双向文本（v3.86 补缺口 A6） */
   static readonly DEMO_LAYOUT_RTL: string = 'demoLayoutRtl';
+  /** 工程能力·手势与拖拽（v3.87 补缺口 A1） */
+  static readonly DEMO_GESTURE: string = 'demoGesture';
+  /** 工程能力·关系型数据库 RDB（v3.87 补缺口 A2） */
+  static readonly DEMO_RDB: string = 'demoRdb';
   /** 设置页（v3.12，独立子页；入口为首页 titleBar 齿轮，pageMap 注册名） */
   /** 示例·组件示例分组页（v3.37，pageMap 注册名；param = basic/visual/platform/app） */
   static readonly GALLERY_GROUP: string = 'GALLERY_GROUP';

@@ -335,6 +335,50 @@
     {
       "name": "layout_rtl_footer",
       "value": "fork 后接阿拉伯语：把 AppBootstrap 里根容器的 direction 从 Ltr 改成 Rtl，并补 ar-EG / ar-SA 资源目录；本页的局部 RTL 写法可整段删掉。"
+    },
+    {
+      "name": "gesture_title",
+      "value": "手势与拖拽"
+    },
+    {
+      "name": "gesture_desc",
+      "value": "拖拽排序 / 捏合缩放 / 组合手势（Exclusive）"
+    },
+    {
+      "name": "gesture_heading",
+      "value": "手势与拖拽"
+    },
+    {
+      "name": "gesture_intro",
+      "value": "手势不是「加了就能用」的装饰：拖拽要自己管状态迁移、捏合要区分基准与增量、双击与长按同元素时必须显式声明互斥模式。本页三块各是一类真实写法的完整闭环。"
+    },
+    {
+      "name": "gesture_footer",
+      "value": "fork 提示：拖拽排序若需要跨容器（列表之间搬条目），要把 onDragStart 的返回值改成 CustomBuilder 并配合 onDrop 的 extraParams 传来源标识；本页演示的是同一容器内重排。"
+    },
+    {
+      "name": "rdb_title",
+      "value": "关系型数据库 RDB"
+    },
+    {
+      "name": "rdb_desc",
+      "value": "建表 / 增删改查 / RdbPredicates 条件 / 写后回查"
+    },
+    {
+      "name": "rdb_heading",
+      "value": "关系型数据库 RDB"
+    },
+    {
+      "name": "rdb_intro",
+      "value": "演示一条完整的持久化链路：进页面开库建表 → 增 → 写后重新查询 → 改 → 删。所有写操作完成都重新 query，因为 RDB 是外部真相，本地缓存一旦不同步就会出现「删了又回来」这种最难查的问题。"
+    },
+    {
+      "name": "rdb_footer",
+      "value": "fork 提示：单表 CRUD 只够演示。真实业务要按 version 递增写迁移（ALTER TABLE），列表改成分页查询 + 局部刷新，敏感字段用 SQLCipher 加密库（StoreConfig.encrypt）。"
+    },
+    {
+      "name": "rdb_init_failed",
+      "value": "数据库初始化失败"
     }
   ]
 }

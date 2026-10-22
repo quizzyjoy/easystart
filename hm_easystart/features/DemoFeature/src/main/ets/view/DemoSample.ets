@@ -36,5 +36,7 @@ export enum DemoSample {
   LAYOUT_GRID,
   /** 自适应七能力（v3.80 独立页） */
   LAYOUT_ADAPTIVE,
-  LAYOUT_RTL
+  LAYOUT_RTL,
+  GESTURE,
+  RDB
 }

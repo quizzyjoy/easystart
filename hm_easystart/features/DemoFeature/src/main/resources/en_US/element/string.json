@@ -335,6 +335,50 @@
     {
       "name": "layout_rtl_footer",
       "value": "To add Arabic after forking: switch the root container direction in AppBootstrap from Ltr to Rtl and add ar-EG / ar-SA resource folders; the local RTL demos here can then be removed."
+    },
+    {
+      "name": "gesture_title",
+      "value": "Gestures & drag"
+    },
+    {
+      "name": "gesture_desc",
+      "value": "Drag reorder / pinch zoom / gesture group (Exclusive)"
+    },
+    {
+      "name": "gesture_heading",
+      "value": "Gestures & drag"
+    },
+    {
+      "name": "gesture_intro",
+      "value": "Gestures are not decoration: drag needs explicit state migration, pinch must distinguish base from delta, and double-tap plus long-press on one element requires an explicit exclusive mode. Each block below is a complete, real implementation loop."
+    },
+    {
+      "name": "gesture_footer",
+      "value": "Fork note: for cross-container dragging (moving items between lists), return a CustomBuilder from onDragStart and pass the source identity through onDrop's extraParams; this page demonstrates reordering within one container."
+    },
+    {
+      "name": "rdb_title",
+      "value": "Relational database (RDB)"
+    },
+    {
+      "name": "rdb_desc",
+      "value": "Create table / CRUD / RdbPredicates / re-query after writes"
+    },
+    {
+      "name": "rdb_heading",
+      "value": "Relational database (RDB)"
+    },
+    {
+      "name": "rdb_intro",
+      "value": "A complete persistence loop: open the database and create the table on entry → insert → re-query after the write → update → delete. Every write is followed by a fresh query because the database is the external source of truth; a stale local cache produces the hardest class of bug—deleted rows coming back."
+    },
+    {
+      "name": "rdb_footer",
+      "value": "Fork note: single-table CRUD is only a demo. Real apps need version-incremented migrations (ALTER TABLE), paged queries with partial refresh for lists, and an encrypted store (StoreConfig.encrypt) for sensitive fields."
+    },
+    {
+      "name": "rdb_init_failed",
+      "value": "Database initialization failed"
     }
   ]
 }

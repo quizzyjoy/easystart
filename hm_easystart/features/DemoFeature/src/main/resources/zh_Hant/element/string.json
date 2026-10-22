@@ -335,6 +335,50 @@
     {
       "name": "layout_rtl_footer",
       "value": "fork 後接阿拉伯語：把 AppBootstrap 裡根容器的 direction 從 Ltr 改成 Rtl，並補 ar-EG / ar-SA 資源目錄；本頁的局部 RTL 寫法可整段刪掉。"
+    },
+    {
+      "name": "gesture_title",
+      "value": "手勢與拖曳"
+    },
+    {
+      "name": "gesture_desc",
+      "value": "拖曳排序 / 捏合縮放 / 組合手勢（Exclusive）"
+    },
+    {
+      "name": "gesture_heading",
+      "value": "手勢與拖曳"
+    },
+    {
+      "name": "gesture_intro",
+      "value": "手勢不是「加了就能用」的裝飾：拖曳要自己管狀態遷移、捏合要區分基準與增量、雙擊與長按同元素時必須顯式宣告互斥模式。本頁三塊各是一類真實寫法的完整閉環。"
+    },
+    {
+      "name": "gesture_footer",
+      "value": "fork 提示：拖曳排序若需要跨容器（列表之間搬條目），要把 onDragStart 的回傳值改成 CustomBuilder 並配合 onDrop 的 extraParams 傳來源標識；本頁演示的是同一容器內重排。"
+    },
+    {
+      "name": "rdb_title",
+      "value": "關聯式資料庫 RDB"
+    },
+    {
+      "name": "rdb_desc",
+      "value": "建表 / 增刪改查 / RdbPredicates 條件 / 寫後回查"
+    },
+    {
+      "name": "rdb_heading",
+      "value": "關聯式資料庫 RDB"
+    },
+    {
+      "name": "rdb_intro",
+      "value": "演示一條完整的持久化鏈路：進頁面開庫建表 → 增 → 寫後重新查詢 → 改 → 刪。所有寫操作完成都重新 query，因為 RDB 是外部真相，本地快取一旦不同步就會出現「刪了又回來」這種最難查的問題。"
+    },
+    {
+      "name": "rdb_footer",
+      "value": "fork 提示：單表 CRUD 只夠演示。真實業務要按 version 遞增寫遷移（ALTER TABLE），列表改成分頁查詢 + 局部刷新，敏感欄位用 SQLCipher 加密庫（StoreConfig.encrypt）。"
+    },
+    {
+      "name": "rdb_init_failed",
+      "value": "資料庫初始化失敗"
     }
   ]
 }
