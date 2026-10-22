@@ -5,6 +5,7 @@ import { AppEmptyState, CommonToast } from '@easystart/app-component';
 import { FeedbackChannels } from '../model/SettingsContentModels';
 import { RawFileTextLoader } from '../util/RawFileTextLoader';
 import { ClipboardUtil } from '../util/ClipboardUtil';
+import { MarketHelper } from '@quizzyjoy/platform';
 
 const RAWFILE_NAME: string = 'help_feedback.json';
 
@@ -17,7 +18,7 @@ const RAWFILE_NAME: string = 'help_feedback.json';
  */
 @ComponentV2
 export struct HelpFeedbackView {
-  @Local channels: FeedbackChannels = new FeedbackChannels('', '', '');
+  @Local channels: FeedbackChannels = new FeedbackChannels('', '', '', '');
   @Local emptyText: string = '';
 
   aboutToAppear(): void {
@@ -36,7 +37,7 @@ export struct HelpFeedbackView {
       const text: string = await RawFileTextLoader.load(ctx, RAWFILE_NAME);
       this.channels = FeedbackChannels.parse(text);
     } catch (err) {
-      this.channels = new FeedbackChannels('', '', '');
+      this.channels = new FeedbackChannels('', '', '', '');
     }
   }
 
@@ -51,6 +52,17 @@ export struct HelpFeedbackView {
         ? $r('app.string.settings_feedback_qq_fallback')
         : $r('app.string.settings_feedback_copy_ok'));
     });
+  }
+
+  /** 打开公司官网（浏览器；失败给 toast，不让行变成"死键"）。 */
+  private async openWebsite(): Promise<void> {
+    if (this.channels.website.length === 0) {
+      return;
+    }
+    const opened: boolean = await MarketHelper.getInstance().openInBrowser(this.channels.website);
+    if (!opened) {
+      CommonToast.info($r('app.string.settings_help_feedback_website_failed'));
+    }
   }
 
   private bp(): string {
@@ -95,6 +107,18 @@ export struct HelpFeedbackView {
               icon: $r('sys.symbol.message'),
               onRowClick: (): void => {
                 this.copyWithToast(this.channels.qqGroup, true);
+              }
+            })
+          }
+
+          // 公司官网：点击直接跳转（不是复制文本），失败给 toast
+          if (this.channels.website.length > 0) {
+            SettingsRow({
+              title: $r('app.string.settings_help_feedback_website'),
+              subtitle: this.channels.website,
+              icon: $r('sys.symbol.link'),
+              onRowClick: (): void => {
+                this.openWebsite();
               }
             })
           }

@@ -835,6 +835,14 @@
     {
       "name": "apps_status_beta",
       "value": "In beta test"
+    },
+    {
+      "name": "settings_help_feedback_website",
+      "value": "Company website"
+    },
+    {
+      "name": "settings_help_feedback_website_failed",
+      "value": "Could not open a browser, try again later"
     }
   ]
 }

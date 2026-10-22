@@ -835,6 +835,14 @@
     {
       "name": "apps_status_beta",
       "value": "内测中"
+    },
+    {
+      "name": "settings_help_feedback_website",
+      "value": "公司官网"
+    },
+    {
+      "name": "settings_help_feedback_website_failed",
+      "value": "无法打开浏览器，请稍后重试"
     }
   ]
 }

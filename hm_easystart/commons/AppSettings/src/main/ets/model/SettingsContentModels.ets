@@ -96,16 +96,20 @@ export class FeedbackChannels {
   readonly email: string;
   readonly personalEmail: string;
   readonly qqGroup: string;
+  /** 公司官网（点击跳转，不复制）。 */
+  readonly website: string;
 
-  constructor(email: string, personalEmail: string, qqGroup: string) {
+  constructor(email: string, personalEmail: string, qqGroup: string, website: string) {
     this.email = email;
     this.personalEmail = personalEmail;
     this.qqGroup = qqGroup;
+    this.website = website;
   }
 
-  /** 两渠道均未配置（空态判定）。 */
+  /** 所有渠道均未配置（空态判定）。 */
   isEmpty(): boolean {
-    return this.email.length === 0 && this.personalEmail.length === 0 && this.qqGroup.length === 0;
+    return this.email.length === 0 && this.personalEmail.length === 0
+      && this.qqGroup.length === 0 && this.website.length === 0;
   }
 
   /** 解析 help_feedback.json；结构不符返回空渠道（子页渲染空态）。 */
@@ -114,10 +118,12 @@ export class FeedbackChannels {
     const email: Object = root['email'];
     const personalEmail: Object = root['personalEmail'];
     const qqGroup: Object = root['qqGroup'];
+    const website: Object = root['website'];
     return new FeedbackChannels(
       typeof email === 'string' ? email : '',
       typeof personalEmail === 'string' ? personalEmail : '',
-      typeof qqGroup === 'string' ? qqGroup : ''
+      typeof qqGroup === 'string' ? qqGroup : '',
+      typeof website === 'string' ? website : ''
     );
   }
 }
