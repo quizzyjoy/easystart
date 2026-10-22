@@ -58,6 +58,14 @@ export struct IconKitView {
   @Local batch: IconRenderItem[] = [];
   @Local batchMs: number = -1;
   @Local parallel: number = 4;
+  /**
+   * 异步单张结果（`getHdsLayeredIconAsync`）。
+   *
+   * 与同步的 `getHdsLayeredIcon` 产物相同，区别只在调度：异步版返回 Promise，
+   * 不阻塞调用线程、能放进 async 流程里 await；同步版适合「一次就一两张」的即时场景。
+   */
+  @Local asyncItem: IconRenderItem[] = [];
+  @Local asyncMs: number = -1;
 
   private bp(): string {
     return `${this.breakpoint.breakpoint}`;
@@ -66,6 +74,7 @@ export struct IconKitView {
   aboutToAppear(): void {
     this.buildIcons();
     this.buildBatch();
+    this.buildAsync();
   }
 
   /** 取分层图标描述符 → 按三种尺寸 × 描边开关各合成一张。 */
@@ -104,6 +113,39 @@ export struct IconKitView {
       Logger.warn(DOMAIN, TAG, `getHdsLayeredIcon failed: ${e.code} ${e.message}`);
       this.plains = [];
       this.bordereds = [];
+    }
+  }
+
+  /**
+   * 异步单张：`getHdsLayeredIconAsync(...)` —— 与同步版同样的产物，返回 Promise。
+   *
+   * 适合放进已有的 async 流程（例如图标要等网络/数据库回来后再合成），
+   * 不必像同步版那样担心阻塞调用线程。这里合成一张 96vp 带描边的，并计时对比。
+   */
+  private buildAsync(): void {
+    if (!this.supported) {
+      return;
+    }
+    const host = this.getUIContext().getHostContext();
+    if (host === undefined) {
+      return;
+    }
+    try {
+      const descriptor = host.resourceManager.getDrawableDescriptor($r('app.media.layered_image').id);
+      const layered = descriptor as LayeredDrawableDescriptor;
+      const started: number = Date.now();
+      hdsDrawable.getHdsLayeredIconAsync(this.bundleName, layered, 96, true)
+        .then((pixel: image.PixelMap) => {
+          this.asyncItem = [new IconRenderItem('async-96', 96, true, pixel)];
+          this.asyncMs = Date.now() - started;
+          Logger.info(DOMAIN, TAG, `getHdsLayeredIconAsync: ${this.asyncMs}ms`);
+        })
+        .catch((err: BusinessError) => {
+          Logger.warn(DOMAIN, TAG, `getHdsLayeredIconAsync failed: ${err.code} ${err.message}`);
+        });
+    } catch (err) {
+      const e = err as BusinessError;
+      Logger.warn(DOMAIN, TAG, `buildAsync failed: ${e.code} ${e.message}`);
     }
   }
 
@@ -192,6 +234,32 @@ export struct IconKitView {
               }, (item: IconRenderItem): string => item.id)
             }
             .width('100%')
+          }
+          .width('100%')
+          .alignItems(HorizontalAlign.Start)
+          .padding(AppSpacing.MD)
+          .borderRadius(AppRadius.LG)
+          .backgroundColor($r('app.color.app_bg_card'))
+        }
+
+        // ── 异步单张（getHdsLayeredIconAsync）──
+        if (this.asyncItem.length > 0) {
+          Column({ space: AppSpacing.XS }) {
+            Text('异步单张：getHdsLayeredIconAsync（96vp 带描边，返回 Promise）')
+              .fontSize(AppFontSize.CAPTION)
+              .fontColor($r('app.color.app_text_tertiary'))
+              .width('100%')
+            Text(this.asyncMs >= 0 ? `耗时 ${this.asyncMs}ms` : '合成中…')
+              .fontSize(AppFontSize.CAPTION)
+              .fontColor($r('app.color.qj_brand'))
+              .width('100%')
+            ForEach(this.asyncItem, (item: IconRenderItem) => {
+              Image(item.pixel)
+                .width(96)
+                .height(96)
+                .borderRadius(AppRadius.LG)
+                .interpolation(ImageInterpolation.High)
+            }, (item: IconRenderItem): string => item.id)
           }
           .width('100%')
           .alignItems(HorizontalAlign.Start)
