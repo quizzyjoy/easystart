@@ -35,5 +35,6 @@ export enum DemoSample {
   /** 网格布局（v3.80 独立页） */
   LAYOUT_GRID,
   /** 自适应七能力（v3.80 独立页） */
-  LAYOUT_ADAPTIVE
+  LAYOUT_ADAPTIVE,
+  LAYOUT_RTL
 }

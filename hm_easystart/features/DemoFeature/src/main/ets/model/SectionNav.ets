@@ -60,7 +60,8 @@ export const LAYOUT_NAV_ROWS: SectionNavRow[] = [
   new SectionNavRow('waterflow', $r('app.string.layout_waterflow_title'), $r('app.string.layout_waterflow_desc')),
   new SectionNavRow('list', $r('app.string.layout_list_title'), $r('app.string.layout_list_desc')),
   new SectionNavRow('grid', $r('app.string.layout_grid_title'), $r('app.string.layout_grid_desc')),
-  new SectionNavRow('adaptive', $r('app.string.layout_adaptive_title'), $r('app.string.layout_adaptive_desc'))
+  new SectionNavRow('adaptive', $r('app.string.layout_adaptive_title'), $r('app.string.layout_adaptive_desc')),
+  new SectionNavRow('rtl', $r('app.string.layout_rtl_title'), $r('app.string.layout_rtl_desc'))
 ];
 
 /** 二级页标题（未知 id 回落「示例」）。 */

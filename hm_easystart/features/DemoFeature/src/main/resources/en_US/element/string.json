@@ -307,6 +307,34 @@
     {
       "name": "layout_adaptive_desc",
       "value": "Stretch, even spacing, weight, aspect ratio, overflow, priority, wrap"
+    },
+    {
+      "name": "layout_rtl_title",
+      "value": "RTL & bidirectional text"
+    },
+    {
+      "name": "layout_rtl_desc",
+      "value": "Direction.Rtl mirroring / Arabic bidi text / icon mirroring / localized numbers"
+    },
+    {
+      "name": "layout_rtl_heading",
+      "value": "RTL & bidirectional text"
+    },
+    {
+      "name": "layout_rtl_intro",
+      "value": "RTL languages such as Arabic do not need a second layout: set the root container's direction to Direction.Rtl and Row order, start/end padding, and direction-sensitive icons all mirror automatically. The four blocks below can be toggled for comparison."
+    },
+    {
+      "name": "layout_rtl_bidi_sample",
+      "value": "مرحبا بالعالم — Hello world: Arabic runs right-to-left and Chinese left-to-right in the same line; punctuation follows each run."
+    },
+    {
+      "name": "layout_rtl_bidi_hint",
+      "value": "Implementation note: wrap mixed-direction runs with U+2067 RLI / U+2069 PDI so neutral punctuation such as ':' does not jump to the wrong side."
+    },
+    {
+      "name": "layout_rtl_footer",
+      "value": "To add Arabic after forking: switch the root container direction in AppBootstrap from Ltr to Rtl and add ar-EG / ar-SA resource folders; the local RTL demos here can then be removed."
     }
   ]
 }

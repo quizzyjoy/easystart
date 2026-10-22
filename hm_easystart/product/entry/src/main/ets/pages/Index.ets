@@ -22,6 +22,7 @@ import {
   LayoutListView,
   LayoutGridView,
   LayoutAdaptiveView,
+  RtlSampleView,
   SectionNavView,
   DemoSample,
   DesignTokensView,
@@ -254,6 +255,9 @@ struct Index {
       case DemoSample.LAYOUT_ADAPTIVE:
         RouterManager.getInstance().push(AppRoute.DEMO_LAYOUT_ADAPTIVE);
         break;
+      case DemoSample.LAYOUT_RTL:
+        RouterManager.getInstance().push(AppRoute.DEMO_LAYOUT_RTL);
+        break;
       default:
         break;
     }
@@ -286,6 +290,8 @@ struct Index {
       sample = DemoSample.LAYOUT_WATERFLOW;
     } else if (sceneId === 'grid') {
       sample = DemoSample.LAYOUT_GRID;
+    } else if (sceneId === 'rtl') {
+      sample = DemoSample.LAYOUT_RTL;
     } else if (sceneId === 'adaptive') {
       sample = DemoSample.LAYOUT_ADAPTIVE;
     }
@@ -733,6 +739,8 @@ struct Index {
         enableComponentSafeArea: true
       })
       .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
+    } else if (name === AppRoute.DEMO_LAYOUT_RTL) {
+      RtlSampleView()
     } else if (name === AppRoute.DEMO_LAYOUT_ADAPTIVE) {
       HdsNavDestination() {
         LayoutAdaptiveView()

@@ -307,6 +307,34 @@
     {
       "name": "demo_account_delete_desc",
       "value": "註銷後帳號数据將被刪除"
+    },
+    {
+      "name": "layout_rtl_title",
+      "value": "RTL 與雙向文字"
+    },
+    {
+      "name": "layout_rtl_desc",
+      "value": "Direction.Rtl 鏡像 / 阿拉伯文混排 / 圖示鏡像 / 數字在地化"
+    },
+    {
+      "name": "layout_rtl_heading",
+      "value": "RTL 與雙向文字"
+    },
+    {
+      "name": "layout_rtl_intro",
+      "value": "阿拉伯語等 RTL 語言不需要寫第二套佈局：把根容器方向改成 Direction.Rtl，Row 主軸順序、start/end 內邊距、方向敏感圖示都會自動鏡像。本頁四塊可逐個開關對照。"
+    },
+    {
+      "name": "layout_rtl_bidi_sample",
+      "value": "مرحبا بالعالم — 你好世界：同一行裡阿拉伯文從右往左、中文從左往右，標點跟隨各自語段。"
+    },
+    {
+      "name": "layout_rtl_bidi_hint",
+      "value": "實作要點：混合方向文字用 U+2067 RLI / U+2069 PDI 包住，避免「：」這類中性標點跳到錯誤一側。"
+    },
+    {
+      "name": "layout_rtl_footer",
+      "value": "fork 後接阿拉伯語：把 AppBootstrap 裡根容器的 direction 從 Ltr 改成 Rtl，並補 ar-EG / ar-SA 資源目錄；本頁的局部 RTL 寫法可整段刪掉。"
     }
   ]
 }
