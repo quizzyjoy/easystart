@@ -831,6 +831,10 @@
     {
       "name": "settings_privacy_browser_failed",
       "value": "Could not open a browser, try again later"
+    },
+    {
+      "name": "apps_status_beta",
+      "value": "In beta test"
     }
   ]
 }

@@ -17,6 +17,7 @@
  * 应用状态只决定"**打不开时**去哪"（真机已安装时一律先直接打开，见 AppsView.handleOpen）：
  * - SELF：本应用 → 打开产品官网；
  * - PUBLISHED：应用内详情页 → 应用市场 → 介绍弹窗；
+ * - BETA：内测中（未上架但有邀请测试）→ 直接弹介绍弹窗，同 UNPUBLISHED；
  * - UNPUBLISHED：直接弹介绍弹窗。
  */
 export enum AppEntryStatus {
@@ -25,7 +26,9 @@ export enum AppEntryStatus {
   /** 已上架应用市场。 */
   PUBLISHED = 'published',
   /** 未上架（点击弹介绍弹窗）。 */
-  UNPUBLISHED = 'unpublished'
+  UNPUBLISHED = 'unpublished',
+  /** 内测中：未上架，但已开邀请测试（矩阵里有 inviteTestUrl）。 */
+  BETA = 'beta'
 }
 
 /** 应用矩阵中的一条。 */
@@ -145,8 +148,8 @@ export class AppMatrix {
       desc: $r('app.string.apps_vibestereo_desc'),
       bundleName: 'com.quizzyjoy.vibestereo',
       icon: $r('app.media.app_vibestereo'),
-      status: AppEntryStatus.UNPUBLISHED,
-      statusLabel: $r('app.string.apps_status_unpublished'),
+      status: AppEntryStatus.BETA,
+      statusLabel: $r('app.string.apps_status_beta'),
       siteUrl: 'https://quizzyjoy.com/products/easymusic',
       introLines: [
         '让音乐被看见：克拉德尼波场、粒子海浪、核反应堆三大主视觉，把声音的频率与能量实时画进画面。',
@@ -175,8 +178,8 @@ export class AppMatrix {
       desc: $r('app.string.apps_easytools_desc'),
       bundleName: 'com.quizzyjoy.easytools',
       icon: $r('app.media.app_easytools'),
-      status: AppEntryStatus.UNPUBLISHED,
-      statusLabel: $r('app.string.apps_status_unpublished'),
+      status: AppEntryStatus.BETA,
+      statusLabel: $r('app.string.apps_status_beta'),
       siteUrl: 'https://quizzyjoy.com/products/easytools',
       introLines: [
         '从《随易》进化的效率工具箱：56 项工具覆盖随机决策、计算编码、生活效率、传感工具四大域，首页搜索直达，即点即用。',

@@ -74,8 +74,8 @@ export struct AppsView {
     }
     const context: common.UIAbilityContext =
       this.getUIContext().getHostContext() as common.UIAbilityContext;
-    // ② 未上架 → 直接弹介绍（分段展示简介 / 交流群 / 详情）
-    if (entry.status === AppEntryStatus.UNPUBLISHED) {
+    // ② 未上架 / 内测中 → 直接弹介绍（分段展示简介 / 交流群 / 详情）
+    if (entry.status === AppEntryStatus.UNPUBLISHED || entry.status === AppEntryStatus.BETA) {
       this.showIntro(entry);
       return;
     }
