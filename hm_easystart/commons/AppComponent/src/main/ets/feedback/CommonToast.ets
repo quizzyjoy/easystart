@@ -47,7 +47,8 @@ export class CommonToast {
     try {
       shower(message, duration);
     } catch (err) {
-      // 轻提示失败不应影响业务流程
+      // 轻提示失败不中断业务，但必须留痕（否则界面「点了没反应」无处可查）
+      Logger.warn(DOMAIN, TAG, `showToast failed: ${JSON.stringify(err)}`);
     }
   }
 

@@ -26,6 +26,22 @@ const REPO_URL: string = 'https://github.com/quizzyjoy/easystart';
 export struct AboutView {
   @Local breakpoint: BreakpointManager = BreakpointManager.getInstance();
   @Local env: AppEnvSnapshot = AppEnvManager.get();
+  /** 失败反馈条（应用内可见，不依赖系统 Toast 浮层）。 */
+  @Local feedbackText: ResourceStr = '';
+  private feedbackTimer: number = -1;
+
+  /** 统一失败反馈：应用内反馈条（3.2s）+ 系统 Toast 双通道，避免「点了没反应」。 */
+  private notifyFailure(res: ResourceStr): void {
+    this.feedbackText = res;
+    if (this.feedbackTimer >= 0) {
+      clearTimeout(this.feedbackTimer);
+    }
+    this.feedbackTimer = setTimeout((): void => {
+      this.feedbackText = '';
+      this.feedbackTimer = -1;
+    }, 3200);
+    CommonToast.warn(res);
+  }
 
   private bp(): string {
     return `${this.breakpoint.breakpoint}`;
@@ -146,6 +162,15 @@ export struct AboutView {
               this.rateApp();
             }
           })
+          if (``.length > 0) {
+            Text(this.feedbackText)
+              .fontSize(AppFontSize.CAPTION)
+              .fontColor($r('app.color.app_warning'))
+              .width('100%')
+              .padding(AppSpacing.SM)
+              .borderRadius(AppRadius.MD)
+              .backgroundColor($r('app.color.app_warning_container'))
+          }
           CommonButton({
             text: $r('app.string.about_open_source_repo'),
             variant: ButtonVariant.SECONDARY,

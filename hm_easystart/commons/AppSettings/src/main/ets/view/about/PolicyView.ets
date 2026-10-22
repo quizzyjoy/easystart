@@ -38,6 +38,9 @@ export struct PolicyView {
   @Local privacyAgreed: boolean = false;
   /** 操作进行中（防连点）。 */
   @Local privacyBusy: boolean = false;
+  /** 失败反馈条（应用内可见，不依赖系统 Toast 浮层）。 */
+  @Local feedbackText: ResourceStr = '';
+  private feedbackTimer: number = -1;
 
   @Local breakpoint: BreakpointManager = BreakpointManager.getInstance();
   @Local windowAdapter: WindowAdapter = WindowAdapter.getInstance();
@@ -75,12 +78,32 @@ export struct PolicyView {
     }
   }
 
+  /** 统一失败反馈：应用内反馈条（3.2s）+ 系统 Toast 双通道，避免「点了没反应」。 */
+  private notifyFailure(res: ResourceStr): void {
+    this.feedbackText = res;
+    if (this.feedbackTimer >= 0) {
+      clearTimeout(this.feedbackTimer);
+    }
+    this.feedbackTimer = setTimeout((): void => {
+      this.feedbackText = '';
+      this.feedbackTimer = -1;
+    }, 3200);
+    CommonToast.warn(res);
+  }
+
   private pad(v: number): string {
     return v < 10 ? `0${v}` : `${v}`;
   }
 
   aboutToAppear(): void {
     this.refreshPrivacyState();
+  }
+
+  aboutToDisappear(): void {
+    if (this.feedbackTimer >= 0) {
+      clearTimeout(this.feedbackTimer);
+      this.feedbackTimer = -1;
+    }
   }
 
   /**
@@ -150,7 +173,7 @@ export struct PolicyView {
     } else if (outcome === ConsentOutcome.NOT_SUBSCRIBED) {
       msg = $r('app.string.settings_privacy_dialog_not_subscribed');
     }
-    CommonToast.info(msg);
+    this.notifyFailure(msg);
   }
 
   /** 「查看在线版」：应用内 Web 弹窗渲染 AGC 托管协议（失败可在弹窗内重试或转浏览器）。 */
@@ -249,6 +272,16 @@ export struct PolicyView {
   privacyPanel() {
     Column({ space: AppSpacing.MD }) {
       this.statusCard()
+
+      if (``.length > 0) {
+        Text(this.feedbackText)
+          .fontSize(AppFontSize.CAPTION)
+          .fontColor($r('app.color.app_warning'))
+          .width('100%')
+          .padding(AppSpacing.SM)
+          .borderRadius(AppRadius.MD)
+          .backgroundColor($r('app.color.app_warning_container'))
+      }
 
       // ① 授权（系统标准化弹窗）
       CommonButton({
