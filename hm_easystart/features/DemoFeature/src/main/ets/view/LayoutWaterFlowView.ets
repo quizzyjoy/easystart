@@ -6,11 +6,18 @@ import { SimpleDataSource } from '../data/ListDataSource';
 /** 瀑布流卡片：高度按 index 造出「错落」效果（真数据里通常是图片原始比例）。 */
 class FlowCard {
   readonly title: string;
-  readonly ratio: number;
+  /**
+   * FlowItem 的主轴尺寸（纵向即高度，vp）。
+   *
+   * 用**固定高度**而不是 aspectRatio：官方文档明确「FlowItem 主轴大小在显示后发生变化时，
+   * WaterFlow 会清理受影响的布局信息并重算，表现为位置跳动」，并建议「保持 FlowItem 主轴大小稳定」。
+   * aspectRatio 会让高度随列宽变化，切列时必然跳。官方示例 1 就是 `.height(固定值)`。
+   */
+  readonly height: number;
 
-  constructor(title: string, ratio: number) {
+  constructor(title: string, height: number) {
     this.title = title;
-    this.ratio = ratio;
+    this.height = height;
   }
 }
 
@@ -65,9 +72,9 @@ export struct LayoutWaterFlowView {
     this.count = count;
     const next: FlowCard[] = [];
     // 用 3 档比例造错落：1:0.75 / 1:1 / 1:1.4
-    const ratios: number[] = [0.75, 1.0, 1.4];
+    const heights: number[] = [150, 110, 200];
     for (let i = 0; i < count; i++) {
-      next.push(new FlowCard(`卡片 ${i + 1}`, ratios[i % 3]));
+      next.push(new FlowCard(`卡片 ${i + 1}`, heights[i % 3]));
     }
     this.cards = next;
     this.source.reset(count, '卡片');
@@ -109,7 +116,7 @@ export struct LayoutWaterFlowView {
       // 占位块不再是一片灰：按 index 轮转 3 种强调色 + 居中显示比例，
       // 这样「三档不等高」在视觉上能立刻看出来（v3.89）。
       Stack() {
-        Text(`${this.cards.length > index ? this.cards[index].ratio.toFixed(2) : '1.00'}×`)
+        Text(`${this.cards.length > index ? this.cards[index].height : 150}h`)
           .fontSize(AppFontSize.CAPTION)
           .fontColor($r('app.color.app_text_on_brand'))
       }
@@ -205,8 +212,9 @@ export struct LayoutWaterFlowView {
             FlowItem() {
               this.flowItem(index)
             }
-            // 关键：高度由 aspectRatio 给定，不能交给内容撑
-            .aspectRatio(this.cards.length > index ? this.cards[index].ratio : 1)
+            // 关键（官方示例 1 同写法）：主轴尺寸用**固定 height**，不用 aspectRatio。
+            // aspectRatio 会随列宽变化导致高度变，切列时 WaterFlow 会重算并跳位。
+            .height(this.cards.length > index ? this.cards[index].height : 150)
           }, (item: string, index: number): string => `wf-${index}`)
         }
         .columnsTemplate(this.columnsTemplate())
@@ -223,7 +231,7 @@ export struct LayoutWaterFlowView {
 
         this.sectionTitle('照抄要点')
 
-        Text('1. WaterFlow 必须给确定高度（height 或 layoutWeight），否则塌成 0；\n2. FlowItem 必须给 aspectRatio 或 itemConstraintSize，交给内容撑会把相邻列拉垮；\n3. 列数用 columnsTemplate(\'repeat(N, 1fr)\')，N 随容器宽度变；\n4. 切列时不要重建数据源，配 layoutMode(SLIDING_WINDOW) 更顺；\n5. 数据源必须是 IDataSource（LazyForEach 契约），别传数组。')
+        Text('1. WaterFlow 必须给确定高度（height 或 layoutWeight），否则塌成 0；\n2. FlowItem 主轴尺寸用**固定 height**，不要用 aspectRatio——它随列宽变化会让切列时跳位（官方「保持主轴大小稳定」）；\n3. 列数用 columnsTemplate(\'1fr \'.repeat(N))，一个决定源；\n4. 切列时不要重建数据源，配 layoutMode(SLIDING_WINDOW) 更顺；\n5. 数据源必须是 IDataSource（LazyForEach 契约），别传数组；\n6. WaterFlow 不支持编辑模式与子元素拖动。')
           .fontSize(AppFontSize.CAPTION)
           .fontColor($r('app.color.app_text_tertiary'))
           .width('100%')
