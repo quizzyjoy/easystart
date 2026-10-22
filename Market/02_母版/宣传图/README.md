@@ -15,6 +15,7 @@
 
 ## 生成流程
 
+0. **正式图标**：`D:\Project\Design\AppIcon\AppIcon_EasyStart_full.png`（1024×1024，官方发布用图标）→ 宣传图内缩放 256、AGC 上传用 216×216（`Market/02_母版/icon/app_icon_216.png`）。设计源文件统一在 `D:\Project\Design`，不要用 app-icons/export 里的旧导出。
 1. **取材截图**：`D:\Project\EasyStart\plan\shots\`（手机 `phone-01-home.png`、`phone-03-engineering.png`，电脑 `pc-01-home.png`）。
 2. **裁掉状态栏**：截图顶部含系统时间与「微信」等来源标识，宣传图不允许出现其他应用元素，必须裁掉。
    - 手机：裁顶部 120px（1280×2832 → 1280×2712）
