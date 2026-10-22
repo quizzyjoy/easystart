@@ -629,25 +629,20 @@ struct Index {
       })
       .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
     } else if (name === AppRoute.DEMO_NETWORK) {
+      // v3.95 上架前准备：网络请求页暂不暴露（单机应用形态提交）。
+      // 恢复时把下面的 HdsNavDestination 块取消注释、并还原 SectionNav 里的 network 行。
       HdsNavDestination() {
-        NetworkSampleView()
+        Text('网络请求示例在本版本暂未开放')
+          .fontSize(14)
+          .fontColor($r('app.color.app_text_tertiary'))
       }
       .titleBar({
         content: {
           title: {
             mainTitle: '网络请求'
           }
-        },
-        style: {
-          systemMaterialEffect: {
-            materialType: hdsMaterial.MaterialType.ADAPTIVE,
-            materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
-          }
-        },
-        avoidLayoutSafeArea: true,
-        enableComponentSafeArea: true
+        }
       })
-      .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
     } else if (name === AppRoute.DEMO_LIST_PERF) {
       HdsNavDestination() {
         ListPerfSampleView()

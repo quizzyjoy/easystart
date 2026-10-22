@@ -234,7 +234,7 @@
     },
     {
       "name": "examples_card_engineering_desc",
-      "value": "Permissions, networking, long lists, accessibility: four cross-cutting patterns"
+      "value": "Permissions / long lists / accessibility: runnable patterns for three cross-cutting capabilities"
     },
     {
       "name": "engineering_permission_title",

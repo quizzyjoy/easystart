@@ -44,8 +44,10 @@ export const ENGINEERING_NAV_ROWS: SectionNavRow[] = [
   new SectionNavRow('rdb', $r('app.string.rdb_title'), $r('app.string.rdb_desc')),
   new SectionNavRow('permission', $r('app.string.engineering_permission_title'),
     $r('app.string.engineering_permission_desc')),
-  new SectionNavRow('network', $r('app.string.engineering_network_title'),
-    $r('app.string.engineering_network_desc')),
+  // v3.95 上架前准备：本版本以**单机应用**形式提交，网络请求示例暂不暴露入口。
+  // 页面实现与 NetRepository 全部保留，恢复时把下面两行取消注释即可。
+  // new SectionNavRow('network', $r('app.string.engineering_network_title'),
+  //   $r('app.string.engineering_network_desc')),
   new SectionNavRow('listperf', $r('app.string.engineering_listperf_title'),
     $r('app.string.engineering_listperf_desc')),
   new SectionNavRow('a11y', $r('app.string.engineering_a11y_title'),
@@ -98,7 +100,7 @@ export function sectionNavDesc(sectionId: string): string {
     return '可整体复制的页面范式：选一个场景进入完整示例页。';
   }
   if (sectionId === 'engineering') {
-    return '工程横切能力：手势 / 数据库 / 权限 / 网络 / 长列表 / 无障碍，每项一个独立页，含真实设备实测结论。';
+    return '工程横切能力：手势 / 数据库 / 权限 / 长列表 / 无障碍，每项一个独立页，含真实设备实测结论。';
   }
   if (sectionId === 'layout') {
     return '一多布局范式：瀑布流 / 列表分组 / 网格跨格 / 自适应七能力，每项一个独立页。';
