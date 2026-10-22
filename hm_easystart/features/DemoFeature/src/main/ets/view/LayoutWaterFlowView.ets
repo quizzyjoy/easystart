@@ -212,8 +212,11 @@ export struct LayoutWaterFlowView {
             FlowItem() {
               this.flowItem(index)
             }
-            // 关键（官方示例 1 同写法）：主轴尺寸用**固定 height**，不用 aspectRatio。
-            // aspectRatio 会随列宽变化导致高度变，切列时 WaterFlow 会重算并跳位。
+            // 关键 1（官方示例 1 第一行）：FlowItem 必须 .width('100%')。
+            // 少了它，FlowItem 宽度由内容撑开，内部 width('100%') 会按 WaterFlow 整宽解析，
+            // 结果每个卡片都撑成整宽、互相遮挡并向右溢出。
+            .width('100%')
+            // 关键 2：主轴尺寸用**固定 height**，不用 aspectRatio（后者随列宽变化会跳位）。
             .height(this.cards.length > index ? this.cards[index].height : 150)
           }, (item: string, index: number): string => `wf-${index}`)
         }
