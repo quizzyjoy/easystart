@@ -461,13 +461,8 @@ export struct AppsView {
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .width('100%')
 
-        Text(entry.bundleName)
-          .fontSize(AppFontSize.CAPTION)
-          .fontColor($r('app.color.app_text_tertiary'))
-          .fontFamily(AppsView.MONO_FONT)
-          .maxLines(1)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-          .width('100%')
+        // 包名不再直接展示：对普通用户是噪音，且上架标识与工程内 bundleName 可能不一致；
+        // 需要排查时由 handleOpen 的回退链在 hilog 里记录。
       }
       .layoutWeight(1)
       .alignItems(HorizontalAlign.Start)
