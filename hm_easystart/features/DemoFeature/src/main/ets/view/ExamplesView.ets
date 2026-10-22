@@ -281,6 +281,13 @@ export struct ExamplesView {
         .onAreaChange((_old: Area, area: Area): void => {
           this.containerW = Number(area.width);
         })
+
+        // 尾部留白：barOverlap 下内容延伸到悬浮页签栏之下，滚到底时最后一项会被遮住。
+        // 按页签栏高度补一个 Blank，确保最后一项完整可见。
+        Blank()
+          .height(DesignToken.tabBarHeight())
+          .width('100%')
+
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)

@@ -125,6 +125,17 @@ export class DesignToken {
    * 统一按「有页签」计算；右栏详情会多留约一个页签高度，属可接受的保守留白。
    * bottomAvoidVp 由调用方从 WindowAdapter 注入（本层不依赖 platform，string/number 解耦）。
    */
+  /**
+   * 悬浮页签栏的高度（vp）。
+   *
+   * `barOverlap(true)` 下内容会延伸到页签栏**之下**，滚到底部时最后一项会被遮住。
+   * 需要「尾部留白」的页面（首页三个 Tab）在 Scroll 内容末尾放一个
+   * `Blank().height(DesignToken.tabBarHeight())` 即可，比只靠 padding 更直观。
+   */
+  static tabBarHeight(): number {
+    return TAB_BAR_HEIGHT_VP;
+  }
+
   static tabPageBottomPadding(breakpoint: string, bottomAvoidVp: number): number {
     const barBottom: number = Math.max(bottomAvoidVp, TAB_BAR_BOTTOM_FALLBACK_VP);
     return barBottom + TAB_BAR_HEIGHT_VP + AppSpacing.LG;
