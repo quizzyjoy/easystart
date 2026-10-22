@@ -54,16 +54,18 @@ export struct AboutView {
       if (result === StoreCapabilityResult.OK) {
         helper.showUpdateDialog().then((shown: StoreCapabilityResult): void => {
           if (shown !== StoreCapabilityResult.OK) {
-            StoreFeedback.openMarket($r('app.string.settings_update_failed'));
+            this.feedbackText = $r('app.string.settings_update_failed');
+      StoreFeedback.openMarket($r('app.string.settings_update_failed'));
           }
         });
         return;
       }
       const message: ResourceStr = StoreFeedback.updateMessage(result);
       if (`${message}`.length > 0) {
-        CommonToast.info(message);
+        this.notifyFailure(message);
         return;
       }
+      this.feedbackText = $r('app.string.settings_update_failed');
       StoreFeedback.openMarket($r('app.string.settings_update_failed'));
     });
   }
@@ -76,7 +78,7 @@ export struct AboutView {
       }
       const message: ResourceStr = StoreFeedback.rateMessage(result);
       if (`${message}`.length > 0) {
-        CommonToast.info(message);
+        this.notifyFailure(message);
         return;
       }
       StoreFeedback.openMarket($r('app.string.settings_rate_failed'));
@@ -87,7 +89,7 @@ export struct AboutView {
   private openRepo(): void {
     MarketHelper.getInstance().openUri(REPO_URL).then((ok: boolean): void => {
       if (!ok) {
-        CommonToast.info($r('app.string.about_open_repo_failed'));
+        this.notifyFailure($r('app.string.about_open_repo_failed'));
       }
     });
   }
