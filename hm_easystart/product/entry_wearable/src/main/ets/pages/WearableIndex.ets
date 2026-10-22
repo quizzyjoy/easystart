@@ -1,6 +1,7 @@
 import { AppFontSize, AppFontWeight, AppRadius, AppSpacing } from '@quizzyjoy/foundation';
 import { BreakpointManager, CapabilityManager, DeviceManager, FormFactor, HapticManager, WindowAdapter } from '@quizzyjoy/platform';
 import { ArcDotIndicator, ArcDirection, ArcSwiper, ArcSwiperController } from '@kit.ArkUI';
+import { WearNavPanel } from '../components/WearNavPanel';
 import { CardLaunchTarget } from '../model/CardLaunchTarget';
 import { WearScreenUtil } from '../utils/WearScreenUtil';
 
@@ -26,6 +27,11 @@ const PAGE_PANEL: number = 0;
 const PAGE_LIST: number = 1;
 const PAGE_PROGRESS: number = 2;
 const PAGE_BOUNDARY: number = 3;
+/**
+ * 第 5 页：导航面板（v3.94，骨架迁移自 EasyRandom 的 WearNavPanelRound / WearNavPanelSquare）。
+ * 圆屏用 ArcList 弧形列表、方屏用普通 List，两套容器一套内容。
+ */
+const PAGE_NAV: number = 4;
 
 /** 指示器颜色（圆/方屏共用一套）。 */
 const INDICATOR_SELECTED: number = 0xFF0A59F7;
@@ -347,6 +353,21 @@ struct WearableIndex {
 
     Stack() {
       this.boundaryPage()
+    }
+    .width('100%')
+    .height('100%')
+    .borderRadius(this.isRound ? WearScreenUtil.screenWidthVp() / 2 : 0)
+    .clip(this.isRound)
+    .backgroundColor($r('app.color.app_bg_page'))
+
+    // 第 5 页：导航面板（弧形列表骨架）。注意它自身会竖向滚动，
+    // 与外层 ArcSwiper 的横向翻页是两个方向，不冲突。
+    Stack() {
+      WearNavPanel({
+        onNavigate: (index: number): void => {
+          this.goTo(index);
+        }
+      })
     }
     .width('100%')
     .height('100%')
