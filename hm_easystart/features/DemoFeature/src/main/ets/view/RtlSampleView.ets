@@ -73,12 +73,14 @@ export struct RtlSampleView {
       .width('100%')
       // start/end 语义：LTR 下 left/right，RTL 下自动镜像
       .justifyContent(FlexAlign.Start)
+      // v3.89 修正：direction 挂在父 Column 上**不会**传给子 Row（Pura X Max 实测胶囊仍从左排），
+      // 必须直接加在需要镜像的 Row 上。
+      .direction(direction)
     }
     .width('100%')
     .padding(AppSpacing.MD)
     .borderRadius(AppRadius.LG)
     .backgroundColor($r('app.color.app_bg_page_deep'))
-    .direction(direction)
   }
 
   build() {

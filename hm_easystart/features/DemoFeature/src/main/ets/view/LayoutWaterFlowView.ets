@@ -104,11 +104,17 @@ export struct LayoutWaterFlowView {
         .maxLines(1)
         .height(16)
         .width('100%')
-      Column()
-        .width('100%')
-        .layoutWeight(1)
-        .borderRadius(AppRadius.SM)
-        .backgroundColor($r('app.color.app_bg_page_deep'))
+      // 占位块不再是一片灰：按 index 轮转 3 种强调色 + 居中显示比例，
+      // 这样「三档不等高」在视觉上能立刻看出来（v3.89）。
+      Stack() {
+        Text(`${this.cards.length > index ? this.cards[index].ratio.toFixed(2) : '1.00'}×`)
+          .fontSize(AppFontSize.CAPTION)
+          .fontColor($r('app.color.app_text_on_brand'))
+      }
+      .width('100%')
+      .layoutWeight(1)
+      .borderRadius(AppRadius.SM)
+      .backgroundColor(this.toneFor(index))
     }
     .width('100%')
     .height('100%')
@@ -118,6 +124,23 @@ export struct LayoutWaterFlowView {
   }
 
   /** 标题取值（越界兜底，避免 LazyForEach 预取到未填充索引时出现空串）。 */
+  /**
+   * 三档强调色轮转（只用于视觉区隔三档高度，不参与布局）。
+   *
+   * 注意：`Resource` **不能放进数组**再取——会解析成默认蓝（同 `introImage` 的老坑）。
+   * 必须 inline 三元，让每个 `$r()` 在编译期独立确定。
+   */
+  private toneFor(index: number): Resource {
+    const m: number = index % 3;
+    if (m === 0) {
+      return $r('app.color.qj_brand');
+    }
+    if (m === 1) {
+      return $r('app.color.app_bg_page_deep');
+    }
+    return $r('app.color.app_text_tertiary');
+  }
+
   private cardTitle(index: number): string {
     if (index < this.cards.length) {
       return this.cards[index].title;

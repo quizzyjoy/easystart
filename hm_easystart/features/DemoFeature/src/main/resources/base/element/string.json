@@ -326,7 +326,7 @@
     },
     {
       "name": "layout_rtl_bidi_sample",
-      "value": "مرحبا بالعالم — 你好世界：同一行里阿拉伯文从右往左、中文从左往右，标点跟随各自语段。"
+      "value": "مرحبا بالعالم — Hello 你好世界"
     },
     {
       "name": "layout_rtl_bidi_hint",

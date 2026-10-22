@@ -326,7 +326,7 @@
     },
     {
       "name": "layout_rtl_bidi_sample",
-      "value": "مرحبا بالعالم — Hello world: Arabic runs right-to-left and Chinese left-to-right in the same line; punctuation follows each run."
+      "value": "مرحبا بالعالم — Hello world 你好"
     },
     {
       "name": "layout_rtl_bidi_hint",
