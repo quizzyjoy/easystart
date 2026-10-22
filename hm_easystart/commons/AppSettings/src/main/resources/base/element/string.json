@@ -715,6 +715,34 @@
     {
       "name": "apps_intro_invite_test_copy",
       "value": "复制链接"
+    },
+    {
+      "name": "settings_privacy_state_title",
+      "value": "隐私政策状态"
+    },
+    {
+      "name": "settings_privacy_intro",
+      "value": "本页不再内置政策全文：政策由应用市场托管并可能更新，内置副本必然过期。这里只做三件事——查看状态、同意、随时查看在线版。"
+    },
+    {
+      "name": "settings_privacy_agree",
+      "value": "同意隐私政策"
+    },
+    {
+      "name": "settings_privacy_reconfirm",
+      "value": "重新确认隐私政策"
+    },
+    {
+      "name": "settings_privacy_view_online",
+      "value": "查看隐私政策在线版"
+    },
+    {
+      "name": "settings_privacy_not_subscribed_tip",
+      "value": "本应用未接入应用市场隐私托管服务（错误码 1006700003）：系统侧没有可用的签署记录，授权与撤回暂不可用，仅可查看在线版。接入方式见 AGC「隐私政策」。"
+    },
+    {
+      "name": "settings_privacy_granted_tip",
+      "value": "撤销后，检查更新、应用内评分等上架后能力会随之不可用，直到你重新同意。"
     }
   ]
 }

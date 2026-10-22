@@ -496,6 +496,38 @@ export class AppGalleryHelper {
     }
   }
 
+  /**
+   * 拉起系统标准隐私弹窗请求授权（v3.82）。
+   *
+   * 与 `revokePrivacyConsent` 配套：这是"同意"的正向入口。
+   * 实测（EasyMath 真机）：**已处于已同意状态时调用依然会正常弹出**，
+   * 所以本接口既能用于首次授权，也能用于"查看当前托管的最新协议并重新确认"。
+   *
+   * 返回值语义：
+   * - `OK`：弹窗已拉起并完成（用户可能点同意也可能取消，需再查 `getPrivacySnapshot` 确认）；
+   * - `NOT_SUPPORTED`：本应用未接入隐私托管（1006700003）或系统不支持；
+   * - `UNKNOWN`：其他业务错误。
+   */
+  async requestPrivacyConsent(): Promise<StoreCapabilityResult> {
+    const context: common.UIAbilityContext | undefined = this.context;
+    if (!this.usable(StoreSkill.PRIVACY) || context === undefined) {
+      return StoreCapabilityResult.NOT_SUPPORTED;
+    }
+    try {
+      const result: privacyManager.ConsentResult = await privacyManager.requestAppPrivacyConsent(context);
+      Logger.info(DOMAIN, TAG, `privacy consent requested, results=${result.results.length}`);
+      return StoreCapabilityResult.OK;
+    } catch (err) {
+      const e: BusinessError = err as BusinessError;
+      Logger.warn(DOMAIN, TAG,
+        `requestAppPrivacyConsent failed: ${ErrorMapper.fromBusiness(e, DOMAIN, 'requestConsent').toLog()}`);
+      if (e.code === 1006700003 || e.code === 401) {
+        return StoreCapabilityResult.NOT_SUPPORTED;
+      }
+      return StoreCapabilityResult.UNKNOWN;
+    }
+  }
+
   // ———————— 动态图标 ————————
 
   /** 查询可用动态图标（未配置 / 未上架时返回空数组）。 */

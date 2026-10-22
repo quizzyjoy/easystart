@@ -715,6 +715,34 @@
     {
       "name": "apps_intro_invite_test_copy",
       "value": "Copy link"
+    },
+    {
+      "name": "settings_privacy_state_title",
+      "value": "Privacy consent status"
+    },
+    {
+      "name": "settings_privacy_intro",
+      "value": "No built-in copy here any more: the policy is hosted by AppGallery and may change, so a bundled copy inevitably goes stale. This page only does three things: show status, consent, and open the online version."
+    },
+    {
+      "name": "settings_privacy_agree",
+      "value": "Agree to privacy policy"
+    },
+    {
+      "name": "settings_privacy_reconfirm",
+      "value": "Review and re-confirm"
+    },
+    {
+      "name": "settings_privacy_view_online",
+      "value": "View online version"
+    },
+    {
+      "name": "settings_privacy_not_subscribed_tip",
+      "value": "This app is not connected to the AppGallery privacy hosting service (error 1006700003), so there is no consent record to read or revoke; only the online version is available."
+    },
+    {
+      "name": "settings_privacy_granted_tip",
+      "value": "After revoking, post-release capabilities such as update checks and in-app rating become unavailable until you consent again."
     }
   ]
 }
