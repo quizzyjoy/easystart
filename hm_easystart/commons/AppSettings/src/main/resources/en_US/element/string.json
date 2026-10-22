@@ -823,6 +823,14 @@
     {
       "name": "settings_privacy_hosted_browser",
       "value": "Open in browser"
+    },
+    {
+      "name": "settings_privacy_web_load_failed",
+      "value": "Failed to load the policy. Retry or open it in a browser."
+    },
+    {
+      "name": "settings_privacy_browser_failed",
+      "value": "Could not open a browser, try again later"
     }
   ]
 }

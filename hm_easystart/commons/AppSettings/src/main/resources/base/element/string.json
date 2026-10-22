@@ -823,6 +823,14 @@
     {
       "name": "settings_privacy_hosted_browser",
       "value": "用浏览器打开"
+    },
+    {
+      "name": "settings_privacy_web_load_failed",
+      "value": "隐私政策加载失败，可重试或改用浏览器打开"
+    },
+    {
+      "name": "settings_privacy_browser_failed",
+      "value": "无法打开浏览器，请稍后重试"
     }
   ]
 }

@@ -17,8 +17,6 @@ import { HostedPrivacyDialog } from '../../component/HostedPrivacyDialog';
 import { AppDialog, ButtonVariant, CommonButton, CommonToast, DialogSemantic } from '@easystart/app-component';
 import { AppFontSize, AppFontWeight, AppRadius, AppSpacing, DesignToken } from '@quizzyjoy/foundation';
 import { BreakpointManager, WindowAdapter } from '@quizzyjoy/platform';
-import { SelfSignature, SelfSignatureReader } from '@quizzyjoy/platform';
-import { StorePrivacyLinkSnapshot } from '@quizzyjoy/platform';
 import {
   AppGalleryHelper,
   ConsentOutcome,
@@ -171,6 +169,8 @@ export struct PolicyView {
         failText: this.str($r('app.string.settings_privacy_hosted_fail')),
         retryText: this.str($r('app.string.settings_privacy_hosted_retry')),
         browserText: this.str($r('app.string.settings_privacy_hosted_browser')),
+        loadFailToast: this.str($r('app.string.settings_privacy_web_load_failed')),
+        browserFailToast: this.str($r('app.string.settings_privacy_browser_failed')),
         // 关闭走显式回调：真机实测 @CustomDialog 的 controller 自动注入在该场景拿不到实例
         onClose: (): void => {
           this.hostedDialogController?.close();
@@ -216,42 +216,11 @@ export struct PolicyView {
     return '';
   }
 
-  /** 「查询隐私链接」诊断（排查"为什么拿不到官方链接 / 指纹是否匹配"）。 */
-  private showLinkDiagnostics(): void {
-    const snapshot: StorePrivacyLinkSnapshot = AppGalleryHelper.getInstance().getPrivacyLinkSnapshot();
-    const lines: string[] = [];
-    lines.push(`系统能力：${snapshot.supported ? '可用' : '不可用（设备形态不支持或未连接市场服务）'}`);
-    lines.push(`链接条数：${snapshot.links.length}`);
-    if (snapshot.errorCode !== 0) {
-      lines.push(`错误码：${snapshot.errorCode}`);
-      if (snapshot.errorCode === 1006700003) {
-        lines.push('含义：本应用未接入应用市场隐私托管服务。');
-        lines.push('此时「查看在线版」使用内置托管地址兜底：');
-        lines.push(this.onlineUrl());
-      }
-    }
-    for (const link of snapshot.links) {
-      const label: string = link.kind === StorePrivacyKind.USER_AGREEMENT ? '用户协议' : '隐私声明';
-      lines.push(`· ${label}：${link.url}`);
-    }
-    const sig: SelfSignature = SelfSignatureReader.read();
-    lines.push('———');
-    lines.push(`签名类型：${sig.debugSignature ? '调试签名（debug）' : '正式签名'}`);
-    lines.push(`分发类型：${sig.distributionType}`);
-    if (sig.fingerprintColon.length > 0) {
-      lines.push(`证书指纹（SHA-256）：${sig.fingerprintColon}`);
-      lines.push('请与 AGC「应用信息 → 签名证书指纹」比对；不一致就会查不到托管数据。');
-    }
-    AppDialog.open(this.getUIContext(), DialogSemantic.CONFIRM,
-      '隐私链接信息', lines.join('\n'), (): void => {
-      }, '我知道了');
-  }
-
-  /** 状态卡（与 EasyMath 同构：图标 + 标签 + 状态值，右上角诊断入口）。 */
+  /** 状态卡（完全对齐 EasyMath：恒定 info 图标 + 标签 + 状态值，无额外入口）。 */
   @Builder
   statusCard() {
     Row({ space: AppSpacing.SM }) {
-      SymbolGlyph(this.privacyAgreed ? $r('sys.symbol.checkmark_circle') : $r('sys.symbol.info_circle'))
+      SymbolGlyph($r('sys.symbol.info_circle'))
         .fontSize(15)
         .fontColor([$r('app.color.app_text_secondary')])
       Column({ space: 2 }) {
@@ -267,13 +236,6 @@ export struct PolicyView {
       }
       .layoutWeight(1)
       .alignItems(HorizontalAlign.Start)
-
-      Text($r('app.string.settings_privacy_query_link'))
-        .fontSize(AppFontSize.CAPTION)
-        .fontColor($r('app.color.qj_brand'))
-        .onClick((): void => {
-          this.showLinkDiagnostics();
-        })
     }
     .width('100%')
     .padding(AppSpacing.MD)
