@@ -67,7 +67,14 @@ export class BreakpointManager {
   /** 解绑，应在 onWindowStageDestroy / onDestroy 中调用 */
   detach(): void {
     if (this.mainWindow !== undefined && this.sizeListener !== undefined) {
-      this.mainWindow.off('windowSizeChange', this.sizeListener);
+      try {
+        this.mainWindow.off('windowSizeChange', this.sizeListener);
+      } catch (err) {
+        // onWindowStageDestroy 阶段窗口已销毁，off() 会抛
+        // "This window state is abnormal. The window is not created or destroyed."
+        // 此时监听随窗口一起消失，无需补偿，忽略即可（否则退出时必崩）。
+        Logger.warn(DOMAIN, TAG, `off windowSizeChange skipped (window destroyed): ${err}`);
+      }
     }
     this.mainWindow = undefined;
     this.sizeListener = undefined;

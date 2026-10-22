@@ -717,11 +717,65 @@ struct PcIndex {
       })
       .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
     } else if (name === AppRoute.DEMO_RDB) {
-      RdbSampleView()
+      HdsNavDestination() {
+        RdbSampleView()
+      }
+      .titleBar({
+        content: {
+          title: {
+            mainTitle: '关系型数据库 RDB'
+          }
+        },
+        style: {
+          systemMaterialEffect: {
+            materialType: hdsMaterial.MaterialType.ADAPTIVE,
+            materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
+          }
+        },
+        avoidLayoutSafeArea: true,
+        enableComponentSafeArea: true
+      })
+      .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
     } else if (name === AppRoute.DEMO_GESTURE) {
-      GestureSampleView()
+      HdsNavDestination() {
+        GestureSampleView()
+      }
+      .titleBar({
+        content: {
+          title: {
+            mainTitle: '手势与拖拽'
+          }
+        },
+        style: {
+          systemMaterialEffect: {
+            materialType: hdsMaterial.MaterialType.ADAPTIVE,
+            materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
+          }
+        },
+        avoidLayoutSafeArea: true,
+        enableComponentSafeArea: true
+      })
+      .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
     } else if (name === AppRoute.DEMO_LAYOUT_RTL) {
-      RtlSampleView()
+      HdsNavDestination() {
+        RtlSampleView()
+      }
+      .titleBar({
+        content: {
+          title: {
+            mainTitle: 'RTL 与双向文本'
+          }
+        },
+        style: {
+          systemMaterialEffect: {
+            materialType: hdsMaterial.MaterialType.ADAPTIVE,
+            materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
+          }
+        },
+        avoidLayoutSafeArea: true,
+        enableComponentSafeArea: true
+      })
+      .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
     } else if (name === AppRoute.DEMO_LAYOUT_ADAPTIVE) {
       HdsNavDestination() {
         LayoutAdaptiveView()
