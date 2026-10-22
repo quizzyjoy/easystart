@@ -80,26 +80,7 @@ export struct GestureSampleView {
     .height(48)
     .padding({ left: AppSpacing.MD, right: AppSpacing.MD })
     .borderRadius(AppRadius.MD)
-    .backgroundColor(this.draggingFrom === index
-      ? $r('app.color.app_bg_page_deep')
-      : $r('app.color.app_bg_card'))
-    .opacity(this.draggingFrom === index ? 0.6 : 1)
-    // 长按可拖起，拖到目标行上松手即重排
-    .draggable(true)
-    .onDragStart((): void => {
-      this.draggingFrom = index;
-    })
-    .onDrop((event: DragEvent): void => {
-      const from: number = this.draggingFrom;
-      this.draggingFrom = -1;
-      if (from < 0) {
-        return;
-      }
-      const moved: boolean = this.source.move(from, index);
-      if (moved) {
-        CommonToast.info(`已移到第 ${index + 1} 位`);
-      }
-    })
+    .backgroundColor($r('app.color.app_bg_card'))
   }
 
   build() {
@@ -118,15 +99,29 @@ export struct GestureSampleView {
           .width('100%')
 
         // ── 块 1：拖拽排序 ───────────────────────────────
-        this.sectionTitle('1 · 拖拽排序 draggable + onDragStart + onDrop',
-          '长按任意行拖起，落到目标行松手即换位；排序逻辑在 DragListDataSource.move() 里，视图不碰数组。')
+        this.sectionTitle('1 · 拖拽排序 List + ListItem + ForEach.onMove',
+          '长按任意行拖起、拖到目标行松手即换位。实现走官方拖拽排序三要素：List 容器 + ListItem + ForEach.onMove，回调里只改数据源顺序。')
 
-        Column({ space: AppSpacing.XS }) {
+        // 官方拖拽排序三要素（缺一不可）：
+        // 1. 父容器必须是 List 或 Grid；
+        // 2. ForEach 每次迭代必须生成一个 ListItem；
+        // 3. 调 ForEach.onMove 上报「起始索引 → 目标索引」，回调里改数据源顺序。
+        //    键值必须保持稳定（只用 item.id，不能拼索引），否则落位动画会错乱。
+        List({ space: AppSpacing.XS }) {
           ForEach(this.source.items, (item: DragItem, index: number) => {
-            this.dragRow(item, index)
-          }, (item: DragItem, index: number): string => `${item.id}_${index}_${this.source.version}`)
+            ListItem() {
+              this.dragRow(item, index)
+            }
+          }, (item: DragItem): string => item.id)
+            .onMove((from: number, to: number): void => {
+              const moved: boolean = this.source.move(from, to);
+              if (moved) {
+                CommonToast.info(`已移到第 ${to + 1} 位`);
+              }
+            })
         }
         .width('100%')
+        .height(this.source.size() * 56)
 
         Row({ space: AppSpacing.SM }) {
           Text(`当前顺序：${this.source.orderText()}`)

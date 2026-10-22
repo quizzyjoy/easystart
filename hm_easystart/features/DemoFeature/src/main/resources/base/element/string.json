@@ -322,7 +322,7 @@
     },
     {
       "name": "layout_rtl_intro",
-      "value": "阿拉伯语等 RTL 语言不需要写第二套布局：把根容器方向改成 Direction.Rtl，Row 主轴顺序、start/end 内边距、方向敏感图标都会自动镜像。本页四块可逐个开关对照。"
+      "value": "阿拉伯语等 RTL 语言不需要写第二套布局，但也不是「把根容器方向改成 Rtl 就完事」：direction 在 Column 上不生效、left/right 不会镜像、textAlign 的落位跟着方向走。本页五块，每块对应一条容易写错的官方规则（依据 ts-universal-attributes-location 与 UI 国际化指南）。"
     },
     {
       "name": "layout_rtl_bidi_sample",

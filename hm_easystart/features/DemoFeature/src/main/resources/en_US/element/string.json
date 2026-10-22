@@ -322,7 +322,7 @@
     },
     {
       "name": "layout_rtl_intro",
-      "value": "RTL languages such as Arabic do not need a second layout: set the root container's direction to Direction.Rtl and Row order, start/end padding, and direction-sensitive icons all mirror automatically. The four blocks below can be toggled for comparison."
+      "value": "RTL languages such as Arabic do not need a second layout, but changing the root container to Rtl is not enough: direction has no effect on Column, left/right never mirror, and textAlign follows the direction. The five blocks below each cover one easily-missed rule from the official location attributes and UI internationalization guides."
     },
     {
       "name": "layout_rtl_bidi_sample",
