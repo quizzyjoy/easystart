@@ -1,23 +1,20 @@
 /**
- * 拖拽排序的数据源（缺口 A1 的配套数据层，v3.87）。
+ * 拖拽排序的数据层（v3.91 改成纯函数）。
  *
- * 为什么单独成文件：拖拽排序的**状态迁移逻辑**（谁插到谁前面、边界怎么夹）比 UI 更容易写错，
- * 抽出来可以单测、可以被其它页面复用；视图只负责把 `onDragStart` / `onDrop` 的索引喂进来。
+ * **为什么改成纯函数**：V2 里 `@Observed` 类的字段变更不会让持有它的 `@Local` 刷新
+ * （`@Observed` 只对 `@ObjectLink` 子组件生效）。原来 `DragListDataSource` 是 `@Observed` 类、
+ * 视图拿 `@Local source`，结果 `reset()` 改了 `source.items` 视图毫无反应——
+ * 重置按钮"无效"就是这个原因。
  *
- * 约定：
- * 1. `items` 是唯一真相，视图只读它渲染、只通过 `move()` 改它；
- * 2. `move()` 做**边界夹取**（from/to 越界直接忽略），调用方不需要自己判；
- * 3. 每次移动后 `version` 自增，供 `@ObjectLink` 感知（V2 里数组原地变更不会自动触发）；
- * 4. 不持有任何 UI 类型，纯数据 + 纯函数式变更。
+ * 现在视图持 `@Local items: DragItem[]`，所有变更都**整体替换数组**（`this.items = 新数组`），
+ * V2 才能检测到并重渲染。本文件只剩纯函数，不持有状态。
  */
 
 /** 一个可拖拽条目。 */
-@Observed
 export class DragItem {
-  id: string = '';
-  label: string = '';
-  /** 语义色索引（0-4），仅用于视觉区隔，不参与排序逻辑。 */
-  tone: number = 0;
+  readonly id: string;
+  readonly label: string;
+  readonly tone: number;
 
   constructor(id: string, label: string, tone: number) {
     this.id = id;
@@ -26,67 +23,57 @@ export class DragItem {
   }
 }
 
-/** 拖拽排序数据源。 */
-@Observed
+/** 拖拽排序的纯函数集合（无状态）。 */
 export class DragListDataSource {
-  /** 当前顺序（唯一真相）。 */
-  items: DragItem[] = [];
-  /** 变更计数：每次 move/reset 自增，供 @ObjectLink 感知数组原地变更。 */
-  version: number = 0;
+  /** 初始顺序。 */
+  static readonly DEFAULT_LABELS: string[] = ['设计令牌', '断点布局', '主题切换', '多端装配', '无障碍'];
 
-  /**
-   * @param labels 初始标签（顺序即初始顺序）
-   */
-  constructor(labels: string[]) {
-    this.reset(labels);
-  }
-
-  /** 重置为给定顺序（tone 按序号轮转，保证相邻条目不同色）。 */
-  reset(labels: string[]): void {
+  /** 按标签列表建条目（tone 按序号轮转，保证相邻不同色）。 */
+  static create(labels: string[]): DragItem[] {
     const next: DragItem[] = [];
     for (let i: number = 0; i < labels.length; i++) {
       next.push(new DragItem(`drag_${i}_${labels[i]}`, labels[i], i % 5));
     }
-    this.items = next;
-    this.version++;
+    return next;
+  }
+
+  /** 恢复默认顺序（重置按钮用）。 */
+  static reset(): DragItem[] {
+    return DragListDataSource.create(DragListDataSource.DEFAULT_LABELS);
   }
 
   /**
-   * 把 `from` 位置的条目移动到 `to` 位置。
+   * 把 `from` 位置的条目移到 `to` 位置，**返回新数组**。
    *
-   * 边界夹取：`from` / `to` 任一越界、或两者相等时直接返回（不改 version）。
-   * 返回是否真的发生了移动，调用方可据此决定要不要给震动/提示。
+   * 边界夹取：任一越界或两者相等时原样返回（调用方可比较引用判断是否变化）。
    */
-  move(from: number, to: number): boolean {
-    const n: number = this.items.length;
+  static move(items: DragItem[], from: number, to: number): DragItem[] {
+    const n: number = items.length;
     if (from === to || from < 0 || to < 0 || from >= n || to >= n) {
-      return false;
+      return items;
     }
-    const next: DragItem[] = this.items.slice();
+    const next: DragItem[] = items.slice();
     const picked: DragItem = next.splice(from, 1)[0];
     next.splice(to, 0, picked);
-    this.items = next;
-    this.version++;
-    return true;
+    return next;
   }
 
   /** 当前顺序的标签串（诊断与测试用）。 */
-  orderText(): string {
-    return this.items.map((it: DragItem): string => it.label).join(' → ');
+  static orderText(items: DragItem[]): string {
+    return items.map((it: DragItem): string => it.label).join(' → ');
   }
 
-  /** 条目数。 */
-  size(): number {
-    return this.items.length;
-  }
-
-  /** 按 id 找下标（找不到返回 -1）。 */
-  indexOf(id: string): number {
-    for (let i: number = 0; i < this.items.length; i++) {
-      if (this.items[i].id === id) {
-        return i;
+  /** 与默认顺序是否一致（用于「重置」按钮的可用态）。 */
+  static isDefaultOrder(items: DragItem[]): boolean {
+    const labels: string[] = DragListDataSource.DEFAULT_LABELS;
+    if (items.length !== labels.length) {
+      return false;
+    }
+    for (let i: number = 0; i < items.length; i++) {
+      if (items[i].label !== labels[i]) {
+        return false;
       }
     }
-    return -1;
+    return true;
   }
 }

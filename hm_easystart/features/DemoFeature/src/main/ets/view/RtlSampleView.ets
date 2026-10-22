@@ -25,8 +25,6 @@ export struct RtlSampleView {
   @Local windowAdapter: WindowAdapter = WindowAdapter.getInstance();
   /** 演示块 1：RTL 开关。 */
   @Local rtlOn: boolean = true;
-  /** 演示块 3：Start/End 与 Left/Right 对照。 */
-  @Local useLogical: boolean = true;
 
   /** 系统当前布局方向（@ComponentV2 不支持 @StorageProp，改从 AppStorage 读）。 */
   @Local systemDir: LayoutDirection = LayoutDirection.LTR;
@@ -168,49 +166,107 @@ export struct RtlSampleView {
         this.sectionTitle('2 · start/end vs left/right',
           'padding / margin / borderWidth / position / offset 的 left/right 是绝对方向、**不镜像**；要镜像必须换 start/end（Localized* 入参类型）。切换开关看内边距落点。')
 
+        // 并排两栏**同时渲染**：左边用 start/end、右边用 left/right，同样的 24/8 数值。
+        // RTL 下 left 栏的 24 仍在左侧、start 栏的 24 跑到右侧——差异一眼可见。
+        // 原来用 toggle 只显示其中一个，切换前后看到的是同一个位置，所以「看不出区别」。
         Row({ space: AppSpacing.SM }) {
-          Text('用 start/end')
-            .fontSize(AppFontSize.CAPTION)
-            .fontColor(this.useLogical ? $r('app.color.qj_brand') : $r('app.color.app_text_tertiary'))
-          Toggle({ type: ToggleType.Switch, isOn: this.useLogical })
-            .onChange((on: boolean): void => {
-              this.useLogical = on;
-            })
-          Text('用 left/right')
-            .fontSize(AppFontSize.CAPTION)
-            .fontColor(this.useLogical ? $r('app.color.app_text_tertiary') : $r('app.color.qj_brand'))
-        }
-        .width('100%')
-
-        Column() {
-          if (this.useLogical) {
-            Text('start 内边距 24 · end 内边距 8（RTL 下 start 落在右侧）')
+          Column({ space: AppSpacing.XS }) {
+            Text('padding start: 24 / end: 8')
               .fontSize(AppFontSize.CAPTION)
-              .fontColor($r('app.color.app_text_primary'))
+              .fontWeight(AppFontWeight.MEDIUM)
+              .fontColor($r('app.color.qj_brand'))
               .width('100%')
-              .padding({
-                start: LengthMetrics.vp(24),
-                end: LengthMetrics.vp(8),
-                top: LengthMetrics.vp(10),
-                bottom: LengthMetrics.vp(10)
-              } as LocalizedPadding)
-              .backgroundColor($r('app.color.app_bg_card'))
-              .borderRadius(AppRadius.MD)
-          } else {
-            Text('left 内边距 24 · right 内边距 8（RTL 下纹丝不动）')
-              .fontSize(AppFontSize.CAPTION)
-              .fontColor($r('app.color.app_text_primary'))
-              .width('100%')
-              .padding({ left: 24, right: 8, top: 10, bottom: 10 })
-              .backgroundColor($r('app.color.app_bg_card'))
-              .borderRadius(AppRadius.MD)
+            // 关键：LocalizedPadding 的 start/end 跟随**该组件自身**的 direction；
+            // 不设 direction 就跟随系统方向（本机是 LTR），start 会被当 left。
+            // 所以 padding 与 direction 必须挂在同一个 Row 上。
+            Row() {
+              Row()
+                .width('100%')
+                .height(20)
+                .borderRadius(AppRadius.SM)
+                .backgroundColor($r('app.color.qj_brand'))
+            }
+            .width('100%')
+            .padding({
+              start: LengthMetrics.vp(24),
+              end: LengthMetrics.vp(8),
+              top: LengthMetrics.vp(10),
+              bottom: LengthMetrics.vp(10)
+            } as LocalizedPadding)
+            .backgroundColor($r('app.color.app_bg_card'))
+            .borderRadius(AppRadius.MD)
+            .direction(this.dir())
           }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
+
+          Column({ space: AppSpacing.XS }) {
+            Text('padding left: 24 / right: 8')
+              .fontSize(AppFontSize.CAPTION)
+              .fontWeight(AppFontWeight.MEDIUM)
+              .fontColor($r('app.color.app_text_secondary'))
+              .width('100%')
+            Row() {
+              Row()
+                .width('100%')
+                .height(20)
+                .borderRadius(AppRadius.SM)
+                .backgroundColor($r('app.color.app_text_tertiary'))
+            }
+            .width('100%')
+            // left/right 是绝对方向：同样设了 direction(this.dir()) 也纹丝不动
+            .padding({ left: 24, right: 8, top: 10, bottom: 10 })
+            .backgroundColor($r('app.color.app_bg_card'))
+            .borderRadius(AppRadius.MD)
+            .direction(this.dir())
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
         }
         .width('100%')
         .padding(AppSpacing.SM)
         .borderRadius(AppRadius.LG)
         .backgroundColor($r('app.color.app_bg_page_deep'))
-        .alignItems(HorizontalAlign.Start)
+        // 整个对比区跟随方向：RTL 下 start/end 那栏会跑到左边、left/right 那栏跑到右边，
+        // 而内部 padding 的落点差异保持不变 —— 这正是要让人看到的对比。
+        .alignItems(VerticalAlign.Top)
+
+        // margin 同样的对比（margin 也属于「必须用 start/end」的清单）
+        Row({ space: AppSpacing.SM }) {
+          Column({ space: 2 }) {
+            Text('margin start: 24')
+              .fontSize(AppFontSize.CAPTION)
+              .fontColor($r('app.color.qj_brand'))
+              .width('100%')
+            Row()
+              .width('100%')
+              .height(24)
+              .backgroundColor($r('app.color.qj_brand'))
+              .margin({ start: LengthMetrics.vp(24), end: LengthMetrics.vp(0) } as LocalizedMargin)
+              .direction(this.dir())
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
+
+          Column({ space: 2 }) {
+            Text('margin left: 24')
+              .fontSize(AppFontSize.CAPTION)
+              .fontColor($r('app.color.app_text_secondary'))
+              .width('100%')
+            Row()
+              .width('100%')
+              .height(24)
+              .backgroundColor($r('app.color.app_text_tertiary'))
+              .margin({ left: 24, right: 0 })
+          }
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
+        }
+        .width('100%')
+        .padding(AppSpacing.SM)
+        .borderRadius(AppRadius.LG)
+        .backgroundColor($r('app.color.app_bg_card'))
+        .alignItems(VerticalAlign.Top)
 
         // ── 块 3：textAlign(Start) 跟着方向走 ─────────────────
         this.sectionTitle('3 · textAlign(Start) 的方向依赖',

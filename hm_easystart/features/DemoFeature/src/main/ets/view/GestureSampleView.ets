@@ -25,10 +25,14 @@ export struct GestureSampleView {
   @Local breakpoint: BreakpointManager = BreakpointManager.getInstance();
   @Local windowAdapter: WindowAdapter = WindowAdapter.getInstance();
 
-  /** 拖拽排序数据源（唯一真相在数据层）。 */
-  @Local source: DragListDataSource = new DragListDataSource(['设计令牌', '断点布局', '主题切换', '多端装配', '无障碍']);
-  /** 正在被拖起的条目索引（-1 = 无）。 */
-  @Local draggingFrom: number = -1;
+  /**
+   * 拖拽排序的当前顺序。
+   *
+   * 必须是 `@Local` 的**数组本身**，不能是 `@Observed` 类的字段——
+   * V2 里 `@Observed` 只对 `@ObjectLink` 子组件生效，持有它的 `@Local` 感知不到内部字段变更，
+   * 这正是「重置按钮点了没反应」的根因（v3.91 修正）。
+   */
+  @Local items: DragItem[] = DragListDataSource.reset();
 
   /** 捏合缩放：当前系数与手势开始时的基准。 */
   @Local pinchedScale: number = 1;
@@ -108,34 +112,39 @@ export struct GestureSampleView {
         // 3. 调 ForEach.onMove 上报「起始索引 → 目标索引」，回调里改数据源顺序。
         //    键值必须保持稳定（只用 item.id，不能拼索引），否则落位动画会错乱。
         List({ space: AppSpacing.XS }) {
-          ForEach(this.source.items, (item: DragItem, index: number) => {
+          ForEach(this.items, (item: DragItem, index: number) => {
             ListItem() {
               this.dragRow(item, index)
             }
           }, (item: DragItem): string => item.id)
             .onMove((from: number, to: number): void => {
-              const moved: boolean = this.source.move(from, to);
-              if (moved) {
+              const next: DragItem[] = DragListDataSource.move(this.items, from, to);
+              if (next !== this.items) {
+                this.items = next;
                 CommonToast.info(`已移到第 ${to + 1} 位`);
               }
             })
         }
         .width('100%')
-        .height(this.source.size() * 56)
+        .height(this.items.length * 56)
 
         Row({ space: AppSpacing.SM }) {
-          Text(`当前顺序：${this.source.orderText()}`)
+          Text(`当前顺序：${DragListDataSource.orderText(this.items)}`)
             .fontSize(AppFontSize.CAPTION)
             .fontColor($r('app.color.app_text_tertiary'))
             .layoutWeight(1)
-          Button('重置')
+          Button('重置顺序')
             .fontSize(AppFontSize.CAPTION)
             .height(32)
             .backgroundColor($r('app.color.app_bg_card'))
             .fontColor($r('app.color.qj_brand'))
             .borderRadius(AppRadius.FULL)
+            // 已是默认顺序时禁用，避免"点了没反应"被误认为按钮坏了
+            .enabled(!DragListDataSource.isDefaultOrder(this.items))
+            .opacity(DragListDataSource.isDefaultOrder(this.items) ? 0.4 : 1)
             .onClick((): void => {
-              this.source.reset(['设计令牌', '断点布局', '主题切换', '多端装配', '无障碍']);
+              this.items = DragListDataSource.reset();
+              CommonToast.info('已恢复默认顺序');
             })
         }
         .width('100%')

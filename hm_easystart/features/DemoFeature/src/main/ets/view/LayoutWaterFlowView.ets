@@ -40,6 +40,8 @@ export struct LayoutWaterFlowView {
   private cards: FlowCard[] = [];
 
   aboutToAppear(): void {
+    // 初始列数按断点定（sm=2 / md=3 / lg 及以上=4）；
+    // 之后**只由按钮改**，不再被容器宽覆盖——否则「4 列」按钮会失效。
     this.columns = this.columnsForWidth(this.breakpoint.windowWidthVp);
     this.refill(this.count);
   }
@@ -212,15 +214,12 @@ export struct LayoutWaterFlowView {
         .rowsGap(AppSpacing.SM)
         .cachedCount(4)
         .width('100%')
-        .height(420)
+        .height(520)
         .borderRadius(AppRadius.MD)
         .backgroundColor($r('app.color.app_bg_page_deep'))
-        .onAreaChange((_old: Area, area: Area): void => {
-          const w: number = Number(area.width);
-          if (w > 0) {
-            this.columns = this.columnsForWidth(w);
-          }
-        })
+        // 注意：这里**不要**用 onAreaChange 回填 columns。
+        // 容器宽会把「手动选 4 列」覆盖回自动算出的 3 列（右栏约 700vp → columnsForWidth 判 3），
+        // 表现为「点了 4 列按钮没反应」。列数只由按钮与断点初值决定（官方示例同此）。
 
         this.sectionTitle('照抄要点')
 
@@ -247,11 +246,8 @@ export struct LayoutWaterFlowView {
     .edgeEffect(EdgeEffect.Spring)
   }
 
+  /** 官方写法：`'1fr '.repeat(n)`（每份 1fr 后带空格，n 份等宽）。 */
   private columnsTemplate(): string {
-    const parts: string[] = [];
-    for (let i = 0; i < this.columns; i++) {
-      parts.push('1fr');
-    }
-    return parts.join(' ');
+    return '1fr '.repeat(this.columns);
   }
 }
