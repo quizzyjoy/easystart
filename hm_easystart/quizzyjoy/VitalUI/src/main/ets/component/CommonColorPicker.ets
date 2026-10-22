@@ -407,26 +407,22 @@ export struct CommonColorPicker {
       this.blockW = Number(newArea.width);
       this.blockH = Number(newArea.height);
     })
-    // ① 用 PanGesture 而不是 onTouch：onTouch 不参与手势竞争，
-    //    祖先 Scroll 的内置滚动会直接把事件拿走，表现为「拖光谱时页面也跟着滚」。
+    // ① onTouch 是**唯一稳的坐标来源**：Down/Move 一定收得到，不依赖手势竞争结果。
+    //    上一版把取色全压在 PanGesture + onGestureRecognizerJudgeBegin（禁 others）上，
+    //    结果判定阶段把同链识别器全禁掉后 PanGesture 自己后续也收不到事件，表现是「完全拖不动」。
+    .onTouch((event: TouchEvent) => {
+      if (event.type === TouchType.Down || event.type === TouchType.Move) {
+        this.pickAt(event.touches[0].x, event.touches[0].y);
+        // 尽量阻止事件继续往上冒（对父组件的 onTouch / onClick 有效）
+        event.stopPropagation();
+      }
+    })
+    // ② 保留 PanGesture 参与竞争：它赢下祖先滚动时，页面就不会跟着滚
     .gesture(
       PanGesture({ direction: PanDirection.All })
-        .onActionStart((e: GestureEvent) => {
-          this.pickAt(e.fingerList[0].localX, e.fingerList[0].localY);
-        })
         .onActionUpdate((e: GestureEvent) => {
           this.pickAt(e.fingerList[0].localX, e.fingerList[0].localY);
         })
-    )
-    // ② 判定阶段主动禁掉同一触摸链上的其他识别器（含祖先 Scroll 的内置滚动），
-    //    不依赖「子组件优先」这条规则的具体实现，更稳。
-    .onGestureRecognizerJudgeBegin(
-      (event: BaseGestureEvent, current: GestureRecognizer, others: Array<GestureRecognizer>) => {
-        for (let i: number = 0; i < others.length; i++) {
-          others[i].setEnabled(false);
-        }
-        return GestureJudgeResult.CONTINUE;
-      }
     )
   }
 
