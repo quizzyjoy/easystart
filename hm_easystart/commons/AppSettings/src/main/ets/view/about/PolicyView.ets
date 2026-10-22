@@ -1,7 +1,7 @@
 /**
  * 政策子页（隐私政策 / 用户协议 / 第三方 SDK 清单共用）。
  *
- * `kind = 'privacy'`（v3.84，**对齐 EasyMath 数易的 PrivacyPolicy 页**）：
+ * `kind = 'privacy'`（v3.84，**对齐 数易 的 PrivacyPolicy 页**）：
  * 只做三件事，正文交给系统弹窗与 AGC 托管服务——不再内置离线全文。
  *
  * 1. **状态**：`getAppPrivacyResult()` 归一成一句话（不支持 / 未接入 / 未签署 / 已签署 / 已撤回）；

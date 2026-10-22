@@ -562,7 +562,7 @@
     },
     {
       "name": "apps_easystart_name",
-      "value": "趣开发 EasyStart"
+      "value": "趣开发"
     },
     {
       "name": "apps_easystart_desc",
@@ -570,7 +570,7 @@
     },
     {
       "name": "apps_easymath_name",
-      "value": "随易数学 EasyMath"
+      "value": "数易"
     },
     {
       "name": "apps_easymath_desc",
@@ -578,7 +578,7 @@
     },
     {
       "name": "apps_vibestereo_name",
-      "value": "临境声场 VibeStereo"
+      "value": "临境声场"
     },
     {
       "name": "apps_vibestereo_desc",
@@ -586,7 +586,7 @@
     },
     {
       "name": "apps_easytools_name",
-      "value": "随易工具箱 EasyTools"
+      "value": "随易工具箱"
     },
     {
       "name": "apps_easytools_desc",

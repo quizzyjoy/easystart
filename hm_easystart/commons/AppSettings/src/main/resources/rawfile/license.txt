@@ -2,7 +2,7 @@
 
 一、本项目许可
 
-趣开发 EasyStart（本模板仓）基于 Apache License, Version 2.0 发布。
+趣开发（本模板仓）基于 Apache License, Version 2.0 发布。
 著作权人：quizzyjoy（闫东阳）。Copyright 2026 quizzyjoy.
 你可在遵守该许可的前提下使用、复制、修改与再分发本模板。
 许可全文：https://www.apache.org/licenses/LICENSE-2.0
