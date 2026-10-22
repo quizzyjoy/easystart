@@ -1,0 +1,52 @@
+{
+  "string": [
+    {
+      "name": "home_item_settings_title",
+      "value": "Settings"
+    },
+    {
+      "name": "home_item_settings_desc",
+      "value": "Display mode / accent color / language / font size / haptics / orientation / clear cache / about & licenses"
+    },
+    {
+      "name": "home_item_detail_title",
+      "value": "Detail page pattern"
+    },
+    {
+      "name": "home_item_detail_desc",
+      "value": "List → detail skeleton: badge + meta + body + action bar (wide screens use the Split right pane)"
+    },
+    {
+      "name": "home_item_detail_tag_1",
+      "value": "Detail pattern"
+    },
+    {
+      "name": "home_item_detail_tag_2",
+      "value": "Split layout"
+    },
+    {
+      "name": "home_item_detail_tag_3",
+      "value": "Share hookup"
+    },
+    {
+      "name": "home_item_detail_body_1",
+      "value": "This page is the standard list → detail pattern: opened from the capability list, on wide screens (lg and up) HdsNavigation's Split mode places it in the right pane, while narrow screens push it as a full page."
+    },
+    {
+      "name": "home_item_detail_body_2",
+      "value": "Top to bottom: brand badge + title/subtitle → meta tag row → body paragraphs → bottom action bar (share / favorite)."
+    },
+    {
+      "name": "home_item_detail_body_3",
+      "value": "Navigation rule: the detail view knows nothing about routing (never imports RouterManager); taps bubble up via @Event to the entry assembly layer. Sharing is handled by Platform's ShareHelper—the page only decides what to share."
+    },
+    {
+      "name": "home_item_account_title",
+      "value": "Sign-in page pattern"
+    },
+    {
+      "name": "home_item_account_desc",
+      "value": "Full sign-in skeleton: phone + verification code / third-party login / account deletion entry (preview only, no account backend)"
+    }
+  ]
+}

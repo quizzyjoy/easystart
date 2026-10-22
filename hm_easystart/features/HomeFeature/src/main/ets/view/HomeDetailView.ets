@@ -31,18 +31,32 @@ export struct HomeDetailView {
   @Local shareState: string = '';
   private share: ShareHelper = ShareHelper.getInstance();
 
+  /** ResourceStr → string（分享 / 取首字这类需要真字符串的场景）。 */
+  private toText(value: ResourceStr): string {
+    if (typeof value === 'string') {
+      return value;
+    }
+    try {
+      return this.getUIContext().getHostContext()!
+        .resourceManager.getStringSync((value as Resource).id);
+    } catch (err) {
+      return '';
+    }
+  }
+
   private bp(): string {
     return `${this.breakpoint.breakpoint}`;
   }
 
   /** 徽标首字（标题为空时兜底 '?'）。 */
   private initial(): string {
-    return this.item.title.length > 0 ? this.item.title.substring(0, 1) : '?';
+    const title: string = this.toText(this.item.title);
+    return title.length > 0 ? title.substring(0, 1) : '?';
   }
 
   private onShare(): void {
-    this.share.shareText(`${this.item.title}：${this.item.description}`, {
-      title: this.item.title,
+    this.share.shareText(`${this.toText(this.item.title)}：${this.toText(this.item.description)}`, {
+      title: this.toText(this.item.title),
       onShareCompleted: (targetName: string): void => {
         this.shareState = `已分享至：${targetName}`;
       },

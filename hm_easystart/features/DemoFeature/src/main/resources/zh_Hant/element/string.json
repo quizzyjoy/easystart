@@ -267,6 +267,46 @@
     {
       "name": "layout_adaptive_desc",
       "value": "拉伸 / 均分 / 佔比 / 縮放 / 延伸 / 隱藏 / 折行"
+    },
+    {
+      "name": "demo_account_title",
+      "value": "帳號登錄"
+    },
+    {
+      "name": "demo_account_preview_note",
+      "value": "預覽模板：帳號体係尚未接入，以下操作仅作交互演示。"
+    },
+    {
+      "name": "demo_account_preview_toast",
+      "value": "預覽模板：該功能暂未接入"
+    },
+    {
+      "name": "demo_account_phone_hint",
+      "value": "請輸入手機號"
+    },
+    {
+      "name": "demo_account_code_hint",
+      "value": "請輸入驗證碼"
+    },
+    {
+      "name": "demo_account_get_code",
+      "value": "获取驗證碼"
+    },
+    {
+      "name": "demo_account_login",
+      "value": "登錄"
+    },
+    {
+      "name": "demo_account_third_party",
+      "value": "第三方登錄"
+    },
+    {
+      "name": "demo_account_delete",
+      "value": "註銷帳號"
+    },
+    {
+      "name": "demo_account_delete_desc",
+      "value": "註銷後帳號数据將被刪除"
     }
   ]
 }

@@ -33,16 +33,16 @@ export enum HomeTarget {
  */
 export class HomeItem {
   id: string = '';
-  title: string = '';
-  description: string = '';
+  title: ResourceStr = '';
+  description: ResourceStr = '';
   /** 点击目标（入口 switch 分发；默认落在详情页范式）。 */
   target: HomeTarget = HomeTarget.DETAIL;
   /** 详情页元信息标签（仅 DETAIL 项使用；HomeDetailView 对空数组安全）。 */
-  tags: string[] = [];
+  tags: ResourceStr[] = [];
   /** 详情页正文段落（仅 DETAIL 项使用）。 */
-  body: string[] = [];
+  body: ResourceStr[] = [];
 
-  constructor(id: string, title: string, description: string, target: HomeTarget) {
+  constructor(id: string, title: ResourceStr, description: ResourceStr, target: HomeTarget) {
     this.id = id;
     this.title = title;
     this.description = description;
@@ -50,13 +50,13 @@ export class HomeItem {
   }
 
   /** 链式设置详情标签（目录数据声明更紧凑）。 */
-  withTags(tags: string[]): HomeItem {
+  withTags(tags: ResourceStr[]): HomeItem {
     this.tags = tags;
     return this;
   }
 
   /** 链式设置详情正文段落。 */
-  withBody(body: string[]): HomeItem {
+  withBody(body: ResourceStr[]): HomeItem {
     this.body = body;
     return this;
   }
@@ -77,20 +77,24 @@ export class HomeRepository {
     Logger.info(DOMAIN, TAG, 'fetchItems start (placeholder)');
     try {
       const items: HomeItem[] = [
-        new HomeItem('1', '设置中心',
-          '显示模式 / 强调色 / 语言 / 字号 / 触感 / 屏幕方向 / 清缓存 / 关于与政策许可',
+        new HomeItem('1', $r('app.string.home_item_settings_title'),
+          $r('app.string.home_item_settings_desc'),
           HomeTarget.SETTINGS),
-        new HomeItem('2', '详情页范式',
-          '「列表 → 详情」标准骨架：徽标 + 元信息 + 正文 + 操作条（宽屏落 Split 右栏）',
+        new HomeItem('2', $r('app.string.home_item_detail_title'),
+          $r('app.string.home_item_detail_desc'),
           HomeTarget.DETAIL)
-          .withTags(['详情范式', 'Split 适配', '分享接入'])
+          .withTags([
+            $r('app.string.home_item_detail_tag_1'),
+            $r('app.string.home_item_detail_tag_2'),
+            $r('app.string.home_item_detail_tag_3')
+          ])
           .withBody([
-            '本页是「列表 → 详情」标准范式：从能力目录进入，宽屏（lg 以上）由 HdsNavigation 的 Split 模式自动落到右栏，窄屏为整页 push。',
-            '结构自上而下：品牌徽标 + 标题副标题 → 元信息标签行 → 正文段落 → 底部操作条（分享 / 收藏）。',
-            '导航纪律：detail 视图不感知路由（不 import RouterManager），点击经 @Event 上抛给入口装配层；分享机制由 Platform 的 ShareHelper 承担，页面只决定「分享什么」。'
+            $r('app.string.home_item_detail_body_1'),
+            $r('app.string.home_item_detail_body_2'),
+            $r('app.string.home_item_detail_body_3')
           ]),
-        new HomeItem('3', '账号登录页范式',
-          '手机号 + 验证码 / 第三方登录 / 注销入口的完整登录页骨架（预览态，未接账号体系）',
+        new HomeItem('3', $r('app.string.home_item_account_title'),
+          $r('app.string.home_item_account_desc'),
           HomeTarget.ACCOUNT_SAMPLE)
       ];
       if (items.length === 0) {

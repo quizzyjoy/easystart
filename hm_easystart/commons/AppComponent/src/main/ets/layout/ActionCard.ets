@@ -14,9 +14,9 @@ import { AppFontSize, AppRadius, AppSpacing } from '@quizzyjoy/foundation';
 @ComponentV2
 export struct ActionCard {
   /** 主标题（空串不渲染标题行）。 */
-  @Param title: string = '';
+  @Param title: ResourceStr = '';
   /** 副标题（空串不渲染副标题行）。 */
-  @Param subtitle: string = '';
+  @Param subtitle: ResourceStr = '';
   /** 是否响应点击（false 时不回调 onAction，按压反馈仍保留）。 */
   @Param clickable: boolean = true;
   /** 强调色注入（空串回退 qj_brand 令牌）。 */
@@ -40,7 +40,7 @@ export struct ActionCard {
         .fontWeight(FontWeight.Medium)
         .fontColor($r('app.color.app_text_primary'))
         .width('100%')
-      if (this.subtitle.length > 0) {
+      if (this.subtitle !== '') {
         Text(this.subtitle)
           .fontSize(AppFontSize.BODY_SM)
           .fontColor($r('app.color.app_text_secondary'))

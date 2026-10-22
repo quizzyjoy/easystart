@@ -3,6 +3,54 @@
     {
       "name": "demo_module_desc",
       "value": "示例业务特性"
+    },
+    {
+      "name": "home_item_settings_title",
+      "value": "设置中心"
+    },
+    {
+      "name": "home_item_settings_desc",
+      "value": "显示模式 / 强调色 / 语言 / 字号 / 触感 / 屏幕方向 / 清缓存 / 关于与政策许可"
+    },
+    {
+      "name": "home_item_detail_title",
+      "value": "详情页范式"
+    },
+    {
+      "name": "home_item_detail_desc",
+      "value": "「列表 → 详情」标准骨架：徽标 + 元信息 + 正文 + 操作条（宽屏落 Split 右栏）"
+    },
+    {
+      "name": "home_item_detail_tag_1",
+      "value": "详情范式"
+    },
+    {
+      "name": "home_item_detail_tag_2",
+      "value": "Split 适配"
+    },
+    {
+      "name": "home_item_detail_tag_3",
+      "value": "分享接入"
+    },
+    {
+      "name": "home_item_detail_body_1",
+      "value": "本页是「列表 → 详情」标准范式：从能力目录进入，宽屏（lg 以上）由 HdsNavigation 的 Split 模式自动落到右栏，窄屏为整页 push。"
+    },
+    {
+      "name": "home_item_detail_body_2",
+      "value": "结构自上而下：品牌徽标 + 标题副标题 → 元信息标签行 → 正文段落 → 底部操作条（分享 / 收藏）。"
+    },
+    {
+      "name": "home_item_detail_body_3",
+      "value": "导航纪律：detail 视图不感知路由（不 import RouterManager），点击经 @Event 上抛给入口装配层；分享机制由 Platform 的 ShareHelper 承担，页面只决定「分享什么」。"
+    },
+    {
+      "name": "home_item_account_title",
+      "value": "账号登录页范式"
+    },
+    {
+      "name": "home_item_account_desc",
+      "value": "手机号 + 验证码 / 第三方登录 / 注销入口的完整登录页骨架（预览态，未接账号体系）"
     }
   ]
 }
