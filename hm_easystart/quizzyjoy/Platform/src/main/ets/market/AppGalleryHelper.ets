@@ -183,6 +183,30 @@ export class StoreDynamicIcon {
  *
  * 生命周期：attach / detach 成对（AppBootstrap.prepare / destroy 编排）。
  */
+/**
+ * 隐私弹窗调用结果（移植自 EasyMath `AppGalleryPrivacy`，v3.84）。
+ *
+ * 为什么要分这五态而不是一个 boolean：调用方要能区分
+ * "用户拒绝了"（弹窗走完了，不需要兜底）与"弹窗根本没起来"（需要引导去看在线版）。
+ */
+export enum ConsentOutcome {
+  /** 弹窗走完，且结果里至少一条 FULL_MODE_AGREED。 */
+  CONSENTED = 'consented',
+  /** 弹窗走完，但没有任何已同意记录（用户拒绝/未勾选）。 */
+  DECLINED = 'declined',
+  /** 设备/形态不支持 PrivacyManager。 */
+  NOT_SUPPORTED = 'notSupported',
+  /** 1006700003：本应用未接入应用市场隐私托管服务。 */
+  NOT_SUBSCRIBED = 'notSubscribed',
+  /** 其它异常（1006700001 系统内部错误、401 参数错误等）。 */
+  FAILED = 'failed'
+}
+
+/** 是否属于"弹窗已成功走完"（此时不需要再引导用户去看在线版）。 */
+export function consentDialogShown(outcome: ConsentOutcome): boolean {
+  return outcome === ConsentOutcome.CONSENTED || outcome === ConsentOutcome.DECLINED;
+}
+
 export class AppGalleryHelper {
   private static instance: AppGalleryHelper | undefined = undefined;
 
@@ -508,23 +532,35 @@ export class AppGalleryHelper {
    * - `NOT_SUPPORTED`：本应用未接入隐私托管（1006700003）或系统不支持；
    * - `UNKNOWN`：其他业务错误。
    */
-  async requestPrivacyConsent(): Promise<StoreCapabilityResult> {
+  async requestPrivacyConsent(): Promise<ConsentOutcome> {
     const context: common.UIAbilityContext | undefined = this.context;
-    if (!this.usable(StoreSkill.PRIVACY) || context === undefined) {
-      return StoreCapabilityResult.NOT_SUPPORTED;
+    if (context === undefined) {
+      return ConsentOutcome.NOT_SUPPORTED;
     }
+    // 不前置 canIUse：真机实测它在某些调用时机返回 false，而同一时刻接口其实可用。
+    // 门控交给 try/catch + 错误码。
     try {
       const result: privacyManager.ConsentResult = await privacyManager.requestAppPrivacyConsent(context);
-      Logger.info(DOMAIN, TAG, `privacy consent requested, results=${result.results.length}`);
-      return StoreCapabilityResult.OK;
+      const results: privacyManager.AppPrivacyResult[] = result.results;
+      for (let i: number = 0; i < results.length; i++) {
+        if (results[i].result === privacyManager.AppPrivacyResultType.FULL_MODE_AGREED) {
+          Logger.info(DOMAIN, TAG, 'requestAppPrivacyConsent: agreed');
+          return ConsentOutcome.CONSENTED;
+        }
+      }
+      Logger.info(DOMAIN, TAG, 'requestAppPrivacyConsent: declined');
+      return ConsentOutcome.DECLINED;
     } catch (err) {
       const e: BusinessError = err as BusinessError;
       Logger.warn(DOMAIN, TAG,
         `requestAppPrivacyConsent failed: ${ErrorMapper.fromBusiness(e, DOMAIN, 'requestConsent').toLog()}`);
-      if (e.code === 1006700003 || e.code === 401) {
-        return StoreCapabilityResult.NOT_SUPPORTED;
+      if (e.code === 1006700003) {
+        return ConsentOutcome.NOT_SUBSCRIBED;
       }
-      return StoreCapabilityResult.UNKNOWN;
+      if (!this.usable(StoreSkill.PRIVACY)) {
+        return ConsentOutcome.NOT_SUPPORTED;
+      }
+      return ConsentOutcome.FAILED;
     }
   }
 

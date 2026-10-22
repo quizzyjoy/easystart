@@ -32,6 +32,8 @@ export { StoreProductView } from './src/main/ets/market/StoreProductView';
 export { SelfSignature, SelfSignatureReader } from './src/main/ets/market/SelfSignature';
 export {
   AppGalleryHelper,
+  ConsentOutcome,
+  consentDialogShown,
   StoreCapabilityResult,
   StoreDynamicIcon,
   StorePrivacyKind,

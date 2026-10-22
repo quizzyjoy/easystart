@@ -438,7 +438,7 @@
     },
     {
       "name": "settings_privacy_revoke",
-      "value": "Withdraw privacy consent"
+      "value": "Revoke consent"
     },
     {
       "name": "settings_privacy_revoke_desc",
@@ -446,7 +446,7 @@
     },
     {
       "name": "settings_privacy_revoke_msg",
-      "value": "You can consent again later; while withdrawn, update check and in-app rating are unavailable."
+      "value": "You can sign again at any time. While revoked, update checks and in-app rating are unavailable. Revoke now?"
     },
     {
       "name": "settings_privacy_revoked",
@@ -743,6 +743,86 @@
     {
       "name": "settings_privacy_granted_tip",
       "value": "After revoking, post-release capabilities such as update checks and in-app rating become unavailable until you consent again."
+    },
+    {
+      "name": "settings_privacy_state_label",
+      "value": "Privacy status"
+    },
+    {
+      "name": "settings_privacy_st_unsupported",
+      "value": "Privacy service not supported"
+    },
+    {
+      "name": "settings_privacy_st_not_subscribed",
+      "value": "Not connected to AppGallery privacy hosting"
+    },
+    {
+      "name": "settings_privacy_st_none",
+      "value": "Not signed"
+    },
+    {
+      "name": "settings_privacy_st_agreed",
+      "value": "Signed"
+    },
+    {
+      "name": "settings_privacy_st_revoked",
+      "value": "Revoked"
+    },
+    {
+      "name": "settings_privacy_authorize",
+      "value": "Authorize privacy policy"
+    },
+    {
+      "name": "settings_privacy_online_link",
+      "value": "View privacy policy online"
+    },
+    {
+      "name": "settings_privacy_revoked_done",
+      "value": "Privacy consent revoked"
+    },
+    {
+      "name": "settings_privacy_revoke_failed",
+      "value": "Revoke failed, try again later"
+    },
+    {
+      "name": "settings_privacy_dialog_failed",
+      "value": "Could not open the consent dialog; use View online below"
+    },
+    {
+      "name": "settings_privacy_dialog_unsupported",
+      "value": "This device does not support the system consent dialog"
+    },
+    {
+      "name": "settings_privacy_dialog_not_subscribed",
+      "value": "This app is not connected to AppGallery privacy hosting, so consent is unavailable"
+    },
+    {
+      "name": "settings_privacy_open_failed",
+      "value": "Could not get the privacy policy URL"
+    },
+    {
+      "name": "settings_privacy_hosted_title",
+      "value": "Privacy Policy"
+    },
+    {
+      "name": "settings_privacy_hosted_close",
+      "value": "Close"
+    },
+    {
+      "name": "settings_privacy_hosted_loading",
+      "value": "Loading…"
+    },
+    {
+      "name": "settings_privacy_hosted_fail",
+      "value": "Failed to load. Check your network and retry."
+    },
+    {
+      "name": "settings_privacy_hosted_retry",
+      "value": "Retry"
+    },
+    {
+      "name": "settings_privacy_hosted_browser",
+      "value": "Open in browser"
     }
   ]
 }

@@ -438,7 +438,7 @@
     },
     {
       "name": "settings_privacy_revoke",
-      "value": "撤回隐私授权"
+      "value": "撤销授权"
     },
     {
       "name": "settings_privacy_revoke_desc",
@@ -446,7 +446,7 @@
     },
     {
       "name": "settings_privacy_revoke_msg",
-      "value": "撤回后可重新同意；撤回期间检查更新、应用评分等上架后能力将不可用。"
+      "value": "撤销后可随时重新签署。撤销期间，检查更新、应用内评分等能力不可用。确定撤销吗？"
     },
     {
       "name": "settings_privacy_revoked",
@@ -743,6 +743,86 @@
     {
       "name": "settings_privacy_granted_tip",
       "value": "撤销后，检查更新、应用内评分等上架后能力会随之不可用，直到你重新同意。"
+    },
+    {
+      "name": "settings_privacy_state_label",
+      "value": "隐私政策状态"
+    },
+    {
+      "name": "settings_privacy_st_unsupported",
+      "value": "当前设备不支持隐私服务"
+    },
+    {
+      "name": "settings_privacy_st_not_subscribed",
+      "value": "未接入应用市场隐私托管"
+    },
+    {
+      "name": "settings_privacy_st_none",
+      "value": "未签署"
+    },
+    {
+      "name": "settings_privacy_st_agreed",
+      "value": "已签署"
+    },
+    {
+      "name": "settings_privacy_st_revoked",
+      "value": "已撤回"
+    },
+    {
+      "name": "settings_privacy_authorize",
+      "value": "隐私政策授权"
+    },
+    {
+      "name": "settings_privacy_online_link",
+      "value": "查看隐私政策在线版"
+    },
+    {
+      "name": "settings_privacy_revoked_done",
+      "value": "已撤销隐私授权"
+    },
+    {
+      "name": "settings_privacy_revoke_failed",
+      "value": "撤销失败，请稍后重试"
+    },
+    {
+      "name": "settings_privacy_dialog_failed",
+      "value": "未能拉起隐私弹窗，可点下方「查看隐私政策在线版」"
+    },
+    {
+      "name": "settings_privacy_dialog_unsupported",
+      "value": "当前设备不支持系统隐私弹窗"
+    },
+    {
+      "name": "settings_privacy_dialog_not_subscribed",
+      "value": "本应用未接入应用市场隐私托管，暂时无法授权"
+    },
+    {
+      "name": "settings_privacy_open_failed",
+      "value": "无法获取隐私政策地址"
+    },
+    {
+      "name": "settings_privacy_hosted_title",
+      "value": "隐私政策"
+    },
+    {
+      "name": "settings_privacy_hosted_close",
+      "value": "关闭"
+    },
+    {
+      "name": "settings_privacy_hosted_loading",
+      "value": "正在加载…"
+    },
+    {
+      "name": "settings_privacy_hosted_fail",
+      "value": "加载失败，请检查网络后重试"
+    },
+    {
+      "name": "settings_privacy_hosted_retry",
+      "value": "重试"
+    },
+    {
+      "name": "settings_privacy_hosted_browser",
+      "value": "用浏览器打开"
     }
   ]
 }

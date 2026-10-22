@@ -1,49 +1,51 @@
 /**
  * 政策子页（隐私政策 / 用户协议 / 第三方 SDK 清单共用）。
  *
- * `kind = 'privacy'`（v3.82 改版）：**不再渲染离线政策全文**，改为「授权状态 + 按钮」。
- * 理由：政策文本会随 AGC 侧更新而变，内置副本必然过期；用户真正要做的决策只有三件——
- * 看状态、同意、撤回，以及随时查看托管的最新版。
+ * `kind = 'privacy'`（v3.84，**对齐 EasyMath 数易的 PrivacyPolicy 页**）：
+ * 只做三件事，正文交给系统弹窗与 AGC 托管服务——不再内置离线全文。
+ *
+ * 1. **状态**：`getAppPrivacyResult()` 归一成一句话（不支持 / 未接入 / 未签署 / 已签署 / 已撤回）；
+ * 2. **授权**：`requestAppPrivacyConsent()` 拉起系统标准化隐私弹窗，弹窗里是 AGC 托管的**当前生效版本**；
+ * 3. **在线版**：系统弹窗拉不起来时的兜底 —— **应用内 Web 弹窗**渲染托管 H5（不是甩到浏览器）；
+ * 4. 已签署时额外给「撤销授权」。
  *
  * `kind = 'terms' | 'sdk'`：仍走 `RawFileTextView` 离线正文（协议与 SDK 清单变化频率低，
- * 且 SDK 清单需要随依赖变更手改，离线更可控）。
- *
- * 三个能力都来自 AppGallery Kit `privacyManager`：
- * - 状态：`getAppPrivacyResult()`（封装在 `AppGalleryHelper.getPrivacySnapshot`）
- * - 同意：`requestAppPrivacyConsent(context)`（拉起系统标准弹窗）
- * - 撤回：`disableService()`
- * 未接入隐私托管时三者都会抛 `1006700003`，页面对应显示「未接入」并禁用授权/撤回。
+ * 且 SDK 清单需随依赖手改，离线更可控）。
  */
 import { RawFileTextView } from '../../component/RawFileTextView';
-import { AppDialog, ButtonVariant, CommonButton, DialogSemantic } from '@easystart/app-component';
+import { HostedPrivacyDialog } from '../../component/HostedPrivacyDialog';
+import { AppDialog, ButtonVariant, CommonButton, CommonToast, DialogSemantic } from '@easystart/app-component';
 import { AppFontSize, AppFontWeight, AppRadius, AppSpacing, DesignToken } from '@quizzyjoy/foundation';
 import { BreakpointManager, WindowAdapter } from '@quizzyjoy/platform';
 import { SelfSignature, SelfSignatureReader } from '@quizzyjoy/platform';
-import { StorePrivacyLink, StorePrivacyLinkSnapshot } from '@quizzyjoy/platform';
+import { StorePrivacyLinkSnapshot } from '@quizzyjoy/platform';
 import {
   AppGalleryHelper,
-  MarketHelper,
+  ConsentOutcome,
+  consentDialogShown,
   StoreCapabilityResult,
   StorePrivacyKind,
   StorePrivacyRecord,
   StorePrivacySnapshot,
   StorePrivacyState
 } from '@quizzyjoy/platform';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 @ComponentV2
 export struct PolicyView {
   @Param kind: string = 'privacy';
-  /** 状态文案（v3.54 来自 getAppPrivacyResult）。 */
-  @Local privacyState: string = '状态检查中…';
+  /** 状态文案（空串 = 尚未取到）。 */
+  @Local privacyStateText: string = '';
   /** 是否已签署（决定「撤销授权」是否出现）。 */
-  @Local privacyGranted: boolean = false;
-  /** 是否接入隐私托管（未接入时授权/撤回都会抛 1006700003，按钮置灰）。 */
-  @Local privacySubscribed: boolean = false;
+  @Local privacyAgreed: boolean = false;
   /** 操作进行中（防连点）。 */
   @Local privacyBusy: boolean = false;
 
   @Local breakpoint: BreakpointManager = BreakpointManager.getInstance();
   @Local windowAdapter: WindowAdapter = WindowAdapter.getInstance();
+
+  /** 托管版隐私政策弹窗控制器（每次打开时重建，保证取到最新 onlineUrl）。 */
+  private hostedDialogController: CustomDialogController | null = null;
 
   private static readonly SDK_INFO_TIP: string =
     '本页是模板自带的真实 SDK 清单：实际的四个第三方依赖 + 系统 SDK，并标注均不收集个人信息。\n' +
@@ -64,56 +66,14 @@ export struct PolicyView {
     return 'policy_privacy.txt';
   }
 
-  aboutToAppear(): void {
-    this.refreshPrivacyState();
-  }
-
-  /**
-   * 查询隐私状态：把"查不到"的三种原因区分开，并同步决定按钮可用性。
-   *
-   * - UNSUPPORTED：系统形态不支持（如手表）→ 只留在线版；
-   * - NOT_SUBSCRIBED：本应用未接入 AGC 隐私托管（1006700003）→ 只留在线版；
-   * - NO_RECORD：接入但没签署记录 → 可授权；
-   * - RECORDED：有记录 → 看 agreed 决定"已同意 / 已撤回"。
-   */
-  private refreshPrivacyState(): void {
-    if (this.kind !== 'privacy') {
-      return;
-    }
-    const snapshot: StorePrivacySnapshot = AppGalleryHelper.getInstance().getPrivacySnapshot();
-    if (snapshot.state === StorePrivacyState.UNSUPPORTED) {
-      this.privacyState = '当前设备不支持查询（未连接应用市场服务）';
-      this.privacySubscribed = false;
-      this.privacyGranted = false;
-      return;
-    }
-    if (snapshot.state === StorePrivacyState.NOT_SUBSCRIBED) {
-      this.privacyState = '本应用未接入应用市场隐私托管服务';
-      this.privacySubscribed = false;
-      this.privacyGranted = false;
-      return;
-    }
-    this.privacySubscribed = true;
-    if (snapshot.state === StorePrivacyState.NO_RECORD) {
-      this.privacyState = '未签署';
-      this.privacyGranted = false;
-      return;
-    }
-    const records: StorePrivacyRecord[] = snapshot.records;
-    const agreed: StorePrivacyRecord | undefined =
-      records.find((r: StorePrivacyRecord): boolean => r.agreed);
-    if (agreed === undefined) {
-      this.privacyGranted = false;
-      this.privacyState = records.length > 0 ? `已撤回（协议 v${records[0].versionCode}）` : '未签署';
-      return;
-    }
-    this.privacyGranted = true;
-    if (agreed.signingTimestamp > 0) {
-      const d: Date = new Date(agreed.signingTimestamp);
-      const day: string = `${d.getFullYear()}-${this.pad(d.getMonth() + 1)}-${this.pad(d.getDate())}`;
-      this.privacyState = `已同意 · 协议版本 ${agreed.versionCode} · ${day}`;
-    } else {
-      this.privacyState = `已同意 · 协议版本 ${agreed.versionCode}`;
+  /** 资源字符串取纯文本（Web 弹窗的字符串参数需要 string）。 */
+  private str(res: Resource): string {
+    try {
+      return this.getUIContext().getHostContext()!
+        .resourceManager.getStringSync(res.id);
+    } catch (err) {
+      const e: BusinessError = err as BusinessError;
+      return '';
     }
   }
 
@@ -121,79 +81,126 @@ export struct PolicyView {
     return v < 10 ? `0${v}` : `${v}`;
   }
 
-  /** 状态色：已签署用品牌色，未接入/不支持用次要色，撤回用警示色。 */
-  private statusColor(): Resource {
-    if (this.privacyGranted) {
-      return $r('app.color.qj_brand');
-    }
-    if (!this.privacySubscribed) {
-      return $r('app.color.app_text_tertiary');
-    }
-    return $r('app.color.app_text_secondary');
+  aboutToAppear(): void {
+    this.refreshPrivacyState();
   }
 
-  /** ① 同意：拉起系统标准隐私弹窗，回来后重查状态（用户可能点了取消）。 */
-  private async doRequestConsent(): Promise<void> {
+  /**
+   * 查询隐私状态，归一成一句话（对齐 EasyMath `PrivacyPolicy.refreshState`）。
+   *
+   * 五种态各有独立文案：不把"查不到"说成"没同意"。
+   */
+  private refreshPrivacyState(): void {
+    if (this.kind !== 'privacy') {
+      return;
+    }
+    const snapshot: StorePrivacySnapshot = AppGalleryHelper.getInstance().getPrivacySnapshot();
+    if (snapshot.state === StorePrivacyState.UNSUPPORTED) {
+      this.privacyStateText = this.str($r('app.string.settings_privacy_st_unsupported'));
+    } else if (snapshot.state === StorePrivacyState.NOT_SUBSCRIBED) {
+      this.privacyStateText = this.str($r('app.string.settings_privacy_st_not_subscribed'));
+    } else if (snapshot.state === StorePrivacyState.NO_RECORD) {
+      this.privacyStateText = this.str($r('app.string.settings_privacy_st_none'));
+    } else {
+      const records: StorePrivacyRecord[] = snapshot.records;
+      const agreed: StorePrivacyRecord | undefined =
+        records.find((r: StorePrivacyRecord): boolean => r.agreed);
+      if (agreed === undefined) {
+        const version: number = records.length > 0 ? records[0].versionCode : 0;
+        this.privacyStateText = this.str($r('app.string.settings_privacy_st_revoked')) + ` v${version}`;
+      } else if (agreed.signingTimestamp > 0) {
+        const d: Date = new Date(agreed.signingTimestamp);
+        const day: string = `${d.getFullYear()}-${this.pad(d.getMonth() + 1)}-${this.pad(d.getDate())}`;
+        this.privacyStateText = this.str($r('app.string.settings_privacy_st_agreed'))
+          + ` v${agreed.versionCode} · ${day}`;
+      } else {
+        this.privacyStateText = this.str($r('app.string.settings_privacy_st_agreed'))
+          + ` v${agreed.versionCode}`;
+      }
+    }
+    const agreedRecord: StorePrivacyRecord | undefined =
+      snapshot.records.find((r: StorePrivacyRecord): boolean => r.agreed);
+    this.privacyAgreed = agreedRecord !== undefined;
+  }
+
+  /**
+   * 「隐私政策授权」：拉起系统标准化隐私弹窗（内容为 AGC 托管的最新版）。
+   *
+   * 失败分流成 Toast 而不是弹窗：这里只是"没拉起来"，轻提示更合适，
+   * 用户看完可以立刻点下面的「查看隐私政策在线版」。
+   */
+  private async authorize(): Promise<void> {
     if (this.privacyBusy) {
       return;
     }
     this.privacyBusy = true;
-    const result: StoreCapabilityResult = await AppGalleryHelper.getInstance().requestPrivacyConsent();
+    let outcome: ConsentOutcome = ConsentOutcome.FAILED;
+    try {
+      outcome = await AppGalleryHelper.getInstance().requestPrivacyConsent();
+    } catch (err) {
+      outcome = ConsentOutcome.FAILED;
+    }
     this.privacyBusy = false;
     this.refreshPrivacyState();
-    if (result === StoreCapabilityResult.NOT_SUPPORTED) {
-      AppDialog.open(this.getUIContext(), DialogSemantic.CONFIRM, '无法拉起隐私弹窗',
-        '本应用未接入应用市场隐私托管服务（错误码 1006700003），或当前设备不支持该能力。\n\n' +
-          '接入方式：在 AGC「应用信息 → 隐私政策」提交政策并等待审核通过，托管生效后本按钮即可拉起系统标准弹窗。',
-        (): void => {
-        }, '我知道了');
+    if (consentDialogShown(outcome)) {
+      // 弹窗已经走完（同意或拒绝都算走通），不需要再引导
       return;
     }
-    if (result === StoreCapabilityResult.UNKNOWN) {
-      AppDialog.open(this.getUIContext(), DialogSemantic.CONFIRM, '请求失败',
-        '隐私弹窗调用异常，请稍后重试或检查网络。', (): void => {
-        }, '我知道了');
+    let msg: Resource = $r('app.string.settings_privacy_dialog_failed');
+    if (outcome === ConsentOutcome.NOT_SUPPORTED) {
+      msg = $r('app.string.settings_privacy_dialog_unsupported');
+    } else if (outcome === ConsentOutcome.NOT_SUBSCRIBED) {
+      msg = $r('app.string.settings_privacy_dialog_not_subscribed');
     }
+    CommonToast.info(msg);
   }
 
-  /** ② 查看在线版：必须显式拉浏览器（AppGallery 域名会被应用市场接管，落到市场首页）。 */
-  private async openOnline(): Promise<void> {
+  /** 「查看在线版」：应用内 Web 弹窗渲染 AGC 托管协议（失败可在弹窗内重试或转浏览器）。 */
+  private openOnline(): void {
     const url: string = this.onlineUrl();
     if (url.length === 0) {
+      CommonToast.info($r('app.string.settings_privacy_open_failed'));
       return;
     }
-    const opened: boolean = await MarketHelper.getInstance().openInBrowser(url);
-    if (!opened) {
-      AppDialog.open(this.getUIContext(), DialogSemantic.CONFIRM, '无法打开浏览器',
-        `请手动在浏览器中访问：\n${url}`, (): void => {
-        }, '我知道了');
-    }
+    const dialog: CustomDialogController = new CustomDialogController({
+      builder: HostedPrivacyDialog({
+        url: url,
+        title: this.str($r('app.string.settings_privacy_hosted_title')),
+        closeText: this.str($r('app.string.settings_privacy_hosted_close')),
+        loadingText: this.str($r('app.string.settings_privacy_hosted_loading')),
+        failText: this.str($r('app.string.settings_privacy_hosted_fail')),
+        retryText: this.str($r('app.string.settings_privacy_hosted_retry')),
+        browserText: this.str($r('app.string.settings_privacy_hosted_browser')),
+        // 关闭走显式回调：真机实测 @CustomDialog 的 controller 自动注入在该场景拿不到实例
+        onClose: (): void => {
+          this.hostedDialogController?.close();
+        }
+      }),
+      alignment: DialogAlignment.Center,
+      autoCancel: true,
+      maskColor: '#66000000'
+    });
+    this.hostedDialogController = dialog;
+    dialog.open();
   }
 
-  /** ③ 撤回：二次确认后调 disableService，再重查状态。 */
+  /** 撤销授权（不可逆操作，先二次确认）。 */
+  private confirmRevoke(): void {
+    const title: string = this.str($r('app.string.settings_privacy_revoke'));
+    AppDialog.open(this.getUIContext(), DialogSemantic.CONFIRM, title,
+      this.str($r('app.string.settings_privacy_revoke_msg')),
+      (): void => {
+        this.doRevoke();
+      }, title);
+  }
+
   private doRevoke(): void {
-    if (this.privacyBusy) {
-      return;
-    }
-    AppDialog.open(this.getUIContext(), DialogSemantic.CONFIRM, '撤销隐私授权',
-      '撤销后，检查更新、应用内评分等「上架后能力」会随之不可用，直到你重新同意隐私政策。\n\n确定撤销吗？',
-      (): void => {
-        this.revokeConfirmed();
-      }, '确定撤销');
-  }
-
-  private async revokeConfirmed(): Promise<void> {
-    this.privacyBusy = true;
-    const result: StoreCapabilityResult = await Promise.resolve(
-      AppGalleryHelper.getInstance().revokePrivacyConsent());
-    this.privacyBusy = false;
+    const result: StoreCapabilityResult = AppGalleryHelper.getInstance().revokePrivacyConsent();
+    const ok: boolean = result === StoreCapabilityResult.OK;
     this.refreshPrivacyState();
-    AppDialog.open(this.getUIContext(), DialogSemantic.CONFIRM, '撤销授权',
-      result === StoreCapabilityResult.OK
-        ? '已提交撤销。系统侧记录更新可能需要几秒，可点「刷新状态」确认。'
-        : '撤销未完成（本应用未接入隐私托管或系统不支持），当前状态未改变。',
-      (): void => {
-      }, '我知道了');
+    CommonToast.info(ok
+      ? $r('app.string.settings_privacy_revoked_done')
+      : $r('app.string.settings_privacy_revoke_failed'));
   }
 
   /**
@@ -209,12 +216,7 @@ export struct PolicyView {
     return '';
   }
 
-  /**
-   * 「查询隐私链接」诊断弹窗（对应官方示例第 9 项）。
-   *
-   * 直接展示 `getAppPrivacyMgmtInfo()` 的真实返回，排查"为什么在线版打不开/为什么
-   * 没有签署记录"时比看日志快。
-   */
+  /** 「查询隐私链接」诊断（排查"为什么拿不到官方链接 / 指纹是否匹配"）。 */
   private showLinkDiagnostics(): void {
     const snapshot: StorePrivacyLinkSnapshot = AppGalleryHelper.getInstance().getPrivacyLinkSnapshot();
     const lines: string[] = [];
@@ -223,7 +225,7 @@ export struct PolicyView {
     if (snapshot.errorCode !== 0) {
       lines.push(`错误码：${snapshot.errorCode}`);
       if (snapshot.errorCode === 1006700003) {
-        lines.push('含义：本应用未接入应用市场隐私托管服务，AGC 侧没有可查询的协议链接。');
+        lines.push('含义：本应用未接入应用市场隐私托管服务。');
         lines.push('此时「查看在线版」使用内置托管地址兜底：');
         lines.push(this.onlineUrl());
       }
@@ -231,9 +233,6 @@ export struct PolicyView {
     for (const link of snapshot.links) {
       const label: string = link.kind === StorePrivacyKind.USER_AGREEMENT ? '用户协议' : '隐私声明';
       lines.push(`· ${label}：${link.url}`);
-    }
-    if (snapshot.errorCode === 0 && snapshot.links.length === 0) {
-      lines.push('说明：接口可调用但未返回任何链接，同样会回退内置地址。');
     }
     const sig: SelfSignature = SelfSignatureReader.read();
     lines.push('———');
@@ -248,22 +247,22 @@ export struct PolicyView {
       }, '我知道了');
   }
 
-  /** 状态卡片：图标 + 「隐私政策状态」+ 具体状态。 */
+  /** 状态卡（与 EasyMath 同构：图标 + 标签 + 状态值，右上角诊断入口）。 */
   @Builder
   statusCard() {
     Row({ space: AppSpacing.SM }) {
-      SymbolGlyph(this.privacyGranted ? $r('sys.symbol.checkmark_circle') : $r('sys.symbol.exclamationmark_circle'))
-        .fontSize(22)
-        .fontColor([this.statusColor()])
+      SymbolGlyph(this.privacyAgreed ? $r('sys.symbol.checkmark_circle') : $r('sys.symbol.info_circle'))
+        .fontSize(15)
+        .fontColor([$r('app.color.app_text_secondary')])
       Column({ space: 2 }) {
-        Text($r('app.string.settings_privacy_state_title'))
+        Text($r('app.string.settings_privacy_state_label'))
           .fontSize(AppFontSize.CAPTION)
           .fontColor($r('app.color.app_text_tertiary'))
           .width('100%')
-        Text(this.privacyState)
+        Text(this.privacyStateText)
           .fontSize(AppFontSize.BODY)
           .fontWeight(AppFontWeight.MEDIUM)
-          .fontColor(this.statusColor())
+          .fontColor($r('app.color.app_text_primary'))
           .width('100%')
       }
       .layoutWeight(1)
@@ -278,49 +277,30 @@ export struct PolicyView {
     }
     .width('100%')
     .padding(AppSpacing.MD)
-    .borderRadius(AppRadius.MD)
+    .borderRadius(AppRadius.LG)
     .backgroundColor($r('app.color.app_bg_card'))
     .alignItems(VerticalAlign.Center)
   }
 
-  /** 隐私政策：状态 + 2~3 个按钮，不再放离线全文。 */
+  /** 隐私政策：状态 + 2~3 个按钮（与 EasyMath 同构）。 */
   @Builder
   privacyPanel() {
     Column({ space: AppSpacing.MD }) {
-      Text($r('app.string.settings_privacy_intro'))
-        .fontSize(AppFontSize.BODY_SM)
-        .fontColor($r('app.color.app_text_secondary'))
-        .lineHeight(AppFontSize.BODY_SM * 1.6)
-        .width('100%')
-
       this.statusCard()
 
-      if (!this.privacySubscribed) {
-        Text($r('app.string.settings_privacy_not_subscribed_tip'))
-          .fontSize(AppFontSize.CAPTION)
-          .fontColor($r('app.color.app_text_tertiary'))
-          .lineHeight(AppFontSize.CAPTION * 1.5)
-          .width('100%')
-          .padding(AppSpacing.SM)
-          .borderRadius(AppRadius.SM)
-          .backgroundColor($r('app.color.app_bg_page_deep'))
-      }
-
-      // ① 同意 / 重新确认（未接入托管时置灰）
+      // ① 授权（系统标准化弹窗）
       CommonButton({
-        text: this.privacyGranted
-          ? $r('app.string.settings_privacy_reconfirm')
-          : $r('app.string.settings_privacy_agree'),
+        text: $r('app.string.settings_privacy_authorize'),
         variant: ButtonVariant.PRIMARY,
-        disabled: this.privacyBusy || !this.privacySubscribed,
+        disabled: this.privacyBusy,
         onAction: (): void => {
-          this.doRequestConsent();
+          this.authorize();
         }
       })
 
-      // ② 查看在线版（任何状态都可用）
+      // ② 在线版（应用内 Web 弹窗）
       CommonButton({
-        text: $r('app.string.settings_privacy_view_online'),
+        text: $r('app.string.settings_privacy_online_link'),
         variant: ButtonVariant.SECONDARY,
         disabled: this.privacyBusy,
         onAction: (): void => {
@@ -328,54 +308,41 @@ export struct PolicyView {
         }
       })
 
-      // ③ 撤销（仅已签署时出现）
-      if (this.privacyGranted) {
+      // ③ 撤销（仅已签署）
+      if (this.privacyAgreed) {
         CommonButton({
           text: $r('app.string.settings_privacy_revoke'),
           variant: ButtonVariant.SECONDARY,
           disabled: this.privacyBusy,
           onAction: (): void => {
-            this.doRevoke();
+            this.confirmRevoke();
           }
         })
       }
 
-      if (this.privacyGranted) {
-        Text($r('app.string.settings_privacy_granted_tip'))
-          .fontSize(AppFontSize.CAPTION)
-          .fontColor($r('app.color.app_text_tertiary'))
-          .lineHeight(AppFontSize.CAPTION * 1.5)
-          .width('100%')
-      }
+      Blank()
     }
     .width('100%')
+    .height('100%')
     .alignItems(HorizontalAlign.Start)
   }
 
   build() {
     if (this.kind === 'privacy') {
-      Scroll() {
-        Column() {
-          this.privacyPanel()
-        }
-        .width('100%')
-        .alignItems(HorizontalAlign.Start)
-        .constraintSize({ maxWidth: DesignToken.contentMaxWidth(this.bp()) })
-        .padding({
-          left: DesignToken.pagePadding(this.bp()),
-          right: DesignToken.pagePadding(this.bp()),
-          top: AppSpacing.MD,
-          bottom: DesignToken.tabPageBottomPadding(this.bp(), this.windowAdapter.bottomAvoidVp)
-        })
+      Column() {
+        this.privacyPanel()
       }
       .width('100%')
       .height('100%')
-      .align(Alignment.Top)
+      .constraintSize({ maxWidth: DesignToken.contentMaxWidth(this.bp()) })
+      .padding({
+        left: DesignToken.pagePadding(this.bp()),
+        right: DesignToken.pagePadding(this.bp()),
+        top: AppSpacing.MD,
+        bottom: DesignToken.tabPageBottomPadding(this.bp(), this.windowAdapter.bottomAvoidVp)
+      })
       .backgroundColor($r('app.color.app_bg_page'))
-      .scrollBar(BarState.Off)
-      .edgeEffect(EdgeEffect.Spring)
     } else {
-      // 用户协议 / SDK 清单：保留离线正文（变化频率低，且 SDK 清单需随依赖手改）
       Column() {
         RawFileTextView({
           fileName: this.policyFileName(),

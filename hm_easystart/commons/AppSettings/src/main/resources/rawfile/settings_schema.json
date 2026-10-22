@@ -161,17 +161,6 @@
                 "tint": "c03"
               },
               "title": "$r:settings_license"
-            },
-            {
-              "id": "revoke_privacy",
-              "type": "action",
-              "actionId": "revokePrivacy",
-              "icon": {
-                "symbol": "exclamationmark_triangle_fill",
-                "tint": "c08"
-              },
-              "title": "$r:settings_privacy_revoke",
-              "subtitle": "$r:settings_privacy_revoke_desc"
             }
           ]
         }

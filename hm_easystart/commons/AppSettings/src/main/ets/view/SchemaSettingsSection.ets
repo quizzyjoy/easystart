@@ -223,10 +223,6 @@ export struct SchemaSettingsSection {
       this.openPrivacyLink(StorePrivacyKind.USER_AGREEMENT);
       return;
     }
-    if (actionId === 'revokePrivacy') {
-      this.confirmRevokePrivacy();
-      return;
-    }
     SettingsSchemaActions.run(actionId);
   }
 
@@ -292,27 +288,6 @@ export struct SchemaSettingsSection {
   private openPrivacyLink(kind: StorePrivacyKind): void {
     const param: string = kind === StorePrivacyKind.STATEMENT ? 'privacy' : 'terms';
     this.pushRoute(SettingsRoute.POLICY, param);
-  }
-
-  /** 撤回隐私授权：危险语义二次确认 + 后果说明（撤回后更新/评分会不可用）。 */
-  private confirmRevokePrivacy(): void {
-    if (!AppGalleryHelper.getInstance().usable(StoreSkill.PRIVACY)) {
-      CommonToast.info($r('app.string.settings_privacy_unavailable'));
-      return;
-    }
-    AppDialog.open(this.getUIContext(), DialogSemantic.DANGER,
-      this.toPlainText($r('app.string.settings_privacy_revoke')),
-      this.toPlainText($r('app.string.settings_privacy_revoke_msg')),
-      (): void => {
-        const result: StoreCapabilityResult = AppGalleryHelper.getInstance().revokePrivacyConsent();
-        if (result === StoreCapabilityResult.OK) {
-          CommonToast.info($r('app.string.settings_privacy_revoked'));
-        } else {
-          CommonToast.info($r('app.string.settings_privacy_unavailable'));
-        }
-      },
-      // 危险语义复用，但动词是「撤回」不是「删除」（v3.39）
-      this.toPlainText($r('app.string.settings_privacy_revoke_ok')));
   }
 
   /** 资源文案转纯字符串（Select 的选项只接受纯文本，Resource 会被渲染成空）。 */
