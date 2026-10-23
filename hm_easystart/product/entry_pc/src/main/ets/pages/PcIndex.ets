@@ -127,6 +127,27 @@ struct PcIndex {
     return this.breakpoint.breakpoint === BreakpointType.XL;
   }
 
+  /**
+   * 分栏左栏的数值宽度（vp），0 = 当前未分栏；供子视图按容器宽算列数。
+   *
+   * **PC 全屏（bp=xl）必须传这个**：`isPcSplit()` 在 xl 下会分栏，左栏只有 340~420vp；
+   * 若子视图（如 `ToolsView`）拿不到这个宽度、退回按整窗宽算列数，
+   * 就会算出 4 列塞进 340~420 的窄栏里 —— 表现为「Tab2 开发工具页布局塌陷、卡片标题被截成两个字」。
+   */
+  private navPaneWidthVp(): number {
+    if (!this.breakpoint.isWide()) {
+      return 0;
+    }
+    const w: number = this.breakpoint.windowWidthVp;
+    if (w <= 0) {
+      return 400;
+    }
+    if (this.breakpoint.breakpoint === BreakpointType.MD) {
+      return Math.round(w * 0.44);
+    }
+    return Math.min(420, Math.max(340, Math.round(w * 0.32)));
+  }
+
   /** 切主题包 / 改强调色时重建页签样式，让选中态跟上主题色。 */
   @Monitor('theme.presetId', 'theme.accentColor')
   onThemeChanged(): void {
@@ -1112,6 +1133,7 @@ struct PcIndex {
 
       TabContent() {
         ToolsView({
+          paneWidthVp: this.navPaneWidthVp(),
           onOpenTool: (id: string): void => {
             this.openDevTool(id);
           }
