@@ -32,6 +32,9 @@ export struct CommonTag {
   @Event onClose: () => void = () => {
   };
 
+  /** 关闭图标框尺寸（vp）——满足 AGC「图标宽高 ≥ 8vp」自检门槛。 */
+  private static readonly CLOSE_ICON_VP: number = 16;
+
   private bg(): ResourceColor {
     if (this.tone === TagTone.BRAND) {
       return $r('app.color.qj_brand_light');
@@ -71,9 +74,13 @@ export struct CommonTag {
         .fontWeight(FontWeight.Medium)
         .fontColor(this.fg())
       if (this.closable) {
+        // AGC 自检要求图标宽高 ≥ 8vp。SymbolGlyph 的实测尺寸 = 字形尺寸，
+        // `xmark` 在 CAPTION（10vp）字号下约 5×10vp，必须显式给框（字形在框内居中）。
         SymbolGlyph($r('sys.symbol.xmark'))
           .fontSize(AppFontSize.CAPTION)
           .fontColor([this.fg()])
+          .width(CommonTag.CLOSE_ICON_VP)
+          .height(CommonTag.CLOSE_ICON_VP)
           .padding(AppSpacing.SM)
           .onClick(() => {
             this.onClose();
