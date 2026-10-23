@@ -59,3 +59,23 @@ AGC 对宣传图/截图要求「同方向 3 张」，所以本目录同时提供
 | 1 | 多端应用的 / 工程样板 | 十五个模块的工程骨架，四个入口覆盖六种设备形态。fork 之后，直接往里填业务。 | 一多布局 / 设计令牌 / 组件与范式 |
 | 2 | 常用界面 / 已经写好 | 不用从零搭控件：通用库给图表、加载、取色器、四态容器，应用级组件域给反馈族与主题化控件工厂。 | 四态容器 / 图表与取色器 / 场景范式五页 |
 | 3 | 一套代码 / 四个入口 | 手机与平板共用一个入口，电脑与 2in1 一个，电视与手表各自独立；设备差异收敛在入口层。 | 断点驱动 / 窗口避让 / 大屏形态 |
+
+## 三主题版本（2026-10-23 后起用，替代上面的单主题 3 页）
+
+三页各用一套视觉主题，素材全部来自真机与模拟器，不再复用旧截图：
+
+| 页 | 视觉主题 | 画面素材 | 来源 |
+|---|---|---|---|
+| 1 | 深空蓝 | 手机首页 · **深色主题** | 真机 Mate 80（`hdc` 无线 192.168.3.73:41837）切换「显示模式→深色」后截图，裁顶 120px |
+| 2 | 冷白 | 手机 VitalUI 组件列表 · **浅色主题** | 真机浅色截图（`plan/shots/phone-03-engineering.png`） |
+| 3 | 深青 | **2in1 双栏**：侧边导航 + 两列内容网格 | bp_2in1 模拟器（`127.0.0.1:5555`，ability `PcAbility`）`devecocli ui screenshot`，裁顶 92px |
+
+模板：`src/promo-land-3themes.html`、`src/promo-port-3themes.html`；素材：`src/assets/dark.png`（深色手机）、`p2c.png`（浅色手机）、`pc2.png`（2in1）。
+
+### 设备取材要点
+
+- 真机切换深色：`hdc shell uitest uiInput click <x> <y>` 按 `uitest dumpLayout` 拿到的文字中心坐标点；设置页 → 主题外观 → 显示模式 → 深色。
+- 2in1 启动用 `aa start -a PcAbility -b com.quizzyjoy.easystart`（不是 EntryAbility；`bm dump` 里能查到真实 ability 名）。
+- 截图统一用 `devecocli ui screenshot --device <serial> --path <png>`；`hdc shell snapshot_display` 在本机偶发 "Error opening file"，不稳定。
+- `devecocli ui screenshot` 目标文件已存在时会报 "Screenshot file already exists"，先删除再截。
+- 覆盖 PNG 前清只读，否则 Pillow 报 `Errno 13`；偶发 `Errno 22` 时删除目标文件后重试即可。
