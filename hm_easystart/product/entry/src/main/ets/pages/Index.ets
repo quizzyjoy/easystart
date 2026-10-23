@@ -1121,6 +1121,26 @@ struct Index {
       // 设置域目的地统一装配（v3.28 收口，TODO-019）：视图 + titleBar + 沉浸避让
       // 全部域内自理（SettingsDestination），入口只做一次收口判断
       SettingsDestination({ routeName: name, routeParam: `${param}` })
+    } else {
+      // 兜底（v3.48）：push 到本入口未注册的目的地时，旧行为是渲染一整页空白
+      // （AGC 审核曾因「转场动效合集」空白页驳回）。改为给出可读提示 + 路由名，便于定位。
+      HdsNavDestination() {
+        Column({ space: AppSpacing.SM }) {
+          Text('页面未注册')
+            .fontSize(AppFontSize.TITLE_SM)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.app_text_primary'))
+          Text(`路由：${name}（该入口 pageMap 缺对应分支）`)
+            .fontSize(AppFontSize.BODY_SM)
+            .fontColor($r('app.color.app_text_secondary'))
+        }
+        .width('100%')
+        .height('100%')
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center)
+        .padding(AppSpacing.LG)
+      }
+      .titleBar({ content: { title: { mainTitle: '页面未注册' } } })
     }
   }
 

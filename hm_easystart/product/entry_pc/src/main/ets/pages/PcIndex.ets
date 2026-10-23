@@ -6,10 +6,13 @@ import {
   ChartsDashboardView,
   CodecToolView,
   HashToolView,
+  IconKitView,
   IdToolView,
   JsonToolView,
   RegexToolView,
   SymbolView,
+  TransitionDetailView,
+  TransitionsView,
   ComponentGroupView,
   PermissionSampleView,
   NetworkSampleView,
@@ -874,6 +877,74 @@ struct PcIndex {
         enableComponentSafeArea: true
       })
       .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
+    } else if (name === AppRoute.ICON_KIT) {
+      // UI Design Kit 图标处理（v3.48 补齐 PC 入口缺注册：此前 push 后无匹配目的地 → 整页空白）
+      HdsNavDestination() {
+        IconKitView()
+      }
+      .titleBar({
+        content: {
+          title: {
+            mainTitle: '图标处理 Kit'
+          }
+        },
+        style: {
+          systemMaterialEffect: {
+            materialType: hdsMaterial.MaterialType.ADAPTIVE,
+            materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
+          }
+        },
+        avoidLayoutSafeArea: true,
+        enableComponentSafeArea: true
+      })
+      .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
+    } else if (name === AppRoute.TRANSITIONS) {
+      // 转场动效合集（v3.48 补齐 PC 入口缺注册）
+      HdsNavDestination() {
+        TransitionsView({
+          onOpenTransitionDetail: (id: string): void => {
+            RouterManager.getInstance().push(AppRoute.TRANSITION_DETAIL, id);
+          }
+        })
+      }
+      .titleBar({
+        content: {
+          title: {
+            mainTitle: '转场动效合集'
+          }
+        },
+        style: {
+          systemMaterialEffect: {
+            materialType: hdsMaterial.MaterialType.ADAPTIVE,
+            materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
+          }
+        },
+        avoidLayoutSafeArea: true,
+        enableComponentSafeArea: true
+      })
+      .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
+    } else if (name === AppRoute.TRANSITION_DETAIL) {
+      // 共享元素转场详情（v3.48 补齐 PC 入口缺注册）：param = 卡片 id
+      HdsNavDestination() {
+        TransitionDetailView({ cardId: `${param}` })
+      }
+      .titleBar({
+        content: {
+          title: {
+            mainTitle: '共享元素转场',
+            subTitle: '列表卡与详情主体共用 sharedTransition key'
+          }
+        },
+        style: {
+          systemMaterialEffect: {
+            materialType: hdsMaterial.MaterialType.ADAPTIVE,
+            materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
+          }
+        },
+        avoidLayoutSafeArea: true,
+        enableComponentSafeArea: true
+      })
+      .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
     } else if (name === AppRoute.SYMBOL_TOOL) {
       HdsNavDestination() {
         SymbolView()
@@ -1038,6 +1109,26 @@ struct PcIndex {
       // 设置域目的地统一装配（v3.28 收口，TODO-019）：视图 + titleBar + 沉浸避让
       // 全部域内自理（SettingsDestination），入口只做一次收口判断
       SettingsDestination({ routeName: name, routeParam: `${param}` })
+    } else {
+      // 兜底（v3.48）：push 到本入口未注册的目的地时，旧行为是渲染一整页空白
+      // （AGC 审核就是因此驳回「转场动效合集」）。改为给出可读提示 + 路由名，便于定位。
+      HdsNavDestination() {
+        Column({ space: AppSpacing.SM }) {
+          Text('页面未注册')
+            .fontSize(AppFontSize.TITLE_SM)
+            .fontWeight(FontWeight.Medium)
+            .fontColor($r('app.color.app_text_primary'))
+          Text(`路由：${name}（该入口 pageMap 缺对应分支）`)
+            .fontSize(AppFontSize.BODY_SM)
+            .fontColor($r('app.color.app_text_secondary'))
+        }
+        .width('100%')
+        .height('100%')
+        .justifyContent(FlexAlign.Center)
+        .alignItems(HorizontalAlign.Center)
+        .padding(AppSpacing.LG)
+      }
+      .titleBar({ content: { title: { mainTitle: '页面未注册' } } })
     }
   }
 
