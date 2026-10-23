@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>趣开发 宣传图 横屏 3 页</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 3240px; overflow: hidden; }
+  body { font-family: "HarmonyOS Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif; color: #fff; }
+  .slide {
+    position: relative; width: 1920px; height: 1080px; overflow: hidden;
+    background:
+      radial-gradient(1200px 700px at 78% 42%, rgba(10,89,247,.55), transparent 62%),
+      radial-gradient(900px 600px at 12% 88%, rgba(34,211,238,.18), transparent 60%),
+      linear-gradient(135deg, #05080f 0%, #0a1224 52%, #0b1a33 100%);
+  }
+  .slide.dark { background: radial-gradient(1100px 700px at 50% 50%, rgba(10,89,247,.40), transparent 66%), linear-gradient(160deg, #05080f, #081226 60%, #0a1730); }
+  .grid { position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size: 80px 80px; mask-image: radial-gradient(1200px 700px at 66% 45%, #000 30%, transparent 78%); }
+  .wrap { position: absolute; inset: 0; padding: 92px 96px; display: flex; }
+  .left { width: 900px; display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 20px; }
+  .brand img { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 12px 32px rgba(10,89,247,.45); }
+  .brand .bn { font-size: 34px; font-weight: 700; }
+  .brand .be { font-size: 20px; color: #8fa6c8; margin-left: 10px; font-weight: 500; }
+  h1 { font-size: 100px; line-height: 1.08; font-weight: 800; letter-spacing: -2px; margin-top: 60px; }
+  h1 .hl { color: #5b9bff; }
+  .sub { font-size: 32px; line-height: 1.5; color: #a8bcd8; margin-top: 26px; }
+  .bullets { margin-top: 54px; display: flex; flex-direction: column; gap: 26px; }
+  .b { display: flex; gap: 18px; align-items: flex-start; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #5b9bff; margin-top: 15px; flex: none; box-shadow: 0 0 0 6px rgba(91,155,255,.16); }
+  .b .t { font-size: 30px; line-height: 1.45; color: #e8f0ff; }
+  .b .t b { font-weight: 700; }
+  .b .t span { color: #93a9c6; }
+  .foot { margin-top: auto; display: flex; align-items: center; gap: 14px; font-size: 22px; color: #7f96b4; }
+  .foot .tag { padding: 6px 14px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; }
+  .right { position: relative; flex: 1; }
+  .phone { position: absolute; border-radius: 46px; overflow: hidden; border: 10px solid rgba(255,255,255,.10); background: #0b1220; box-shadow: 0 40px 90px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06) inset; }
+  .phone img { width: 100%; display: block; }
+  .p1 { width: 420px; left: 380px; top: 60px; transform: rotate(4deg); z-index: 3; }
+  .p2 { width: 360px; left: 40px; top: 150px; transform: rotate(-7deg); opacity: .95; }
+  .pc { position: absolute; left: 120px; top: 640px; width: 700px; border-radius: 20px; overflow: hidden; border: 6px solid rgba(255,255,255,.10); box-shadow: 0 30px 70px rgba(0,0,0,.5); transform: rotate(-2deg); z-index: 2; }
+  .pc img { width: 100%; display: block; }
+  /* 页面 2：组件与范式 */
+  .p2big { position: absolute; right: 150px; top: 74px; width: 424px; border-radius: 50px; overflow: hidden; border: 10px solid rgba(255,255,255,.10); box-shadow: 0 44px 100px rgba(0,0,0,.6); transform: rotate(-3deg); }
+  .p2big img { width: 100%; display: block; }
+  .chiprow { display: flex; gap: 14px; margin-top: 44px; flex-wrap: wrap; }
+  .chip { padding: 12px 22px; border-radius: 999px; font-size: 24px; color: #cfe0ff; background: rgba(91,155,255,.14); border: 1px solid rgba(91,155,255,.32); }
+  /* 页面 3：大屏与多端 */
+  .pcbig { position: absolute; right: 40px; top: 150px; width: 880px; border-radius: 22px; overflow: hidden; border: 8px solid rgba(255,255,255,.10); box-shadow: 0 40px 90px rgba(0,0,0,.55); }
+  .pcbig img { width: 100%; display: block; }
+  .phoneFloat { position: absolute; right: 780px; top: 520px; width: 210px; border-radius: 30px; overflow: hidden; border: 7px solid rgba(255,255,255,.12); box-shadow: 0 30px 70px rgba(0,0,0,.6); transform: rotate(6deg); z-index: 3; }
+  .phoneFloat img { width: 100%; display: block; }
+  .slide.s3 .left { width: 800px; }
+  .slide.s3 .pcbig { right: 44px; top: 176px; width: 812px; }
+  .slide.s3 .phoneFloat { right: 690px; top: 610px; width: 186px; }
+</style>
+</head>
+<body>
+  <!-- 第 1 页：主视觉 -->
+  <div class="slide">
+    <div class="grid"></div>
+    <div class="wrap">
+      <div class="left">
+        <div class="brand"><img src="assets/icon.png" alt="" /><div class="bn">趣开发<span class="be">EasyStart</span></div></div>
+        <h1>多端应用的<br /><span class="hl">工程样板</span></h1>
+        <p class="sub">十五个模块的工程骨架，四个入口覆盖六种设备形态。<br />fork 之后，直接往里填业务。</p>
+        <div class="bullets">
+          <div class="b"><i class="dot"></i><div class="t"><b>一多布局</b> <span>· 断点驱动，四端入口共用同一套业务代码</span></div></div>
+          <div class="b"><i class="dot"></i><div class="t"><b>设计令牌</b> <span>· 四十九色 + 字阶圆角间距，深浅两套同值</span></div></div>
+          <div class="b"><i class="dot"></i><div class="t"><b>组件与范式</b> <span>· 反馈流、数据看板、表单、列表四态与五个场景页</span></div></div>
+        </div>
+        <div class="foot"><span class="tag">Apache-2.0 开源</span><span>手机 · 折叠屏 · 平板 · 电脑 · 电视 · 手表</span></div>
+      </div>
+      <div class="right">
+        <div class="phone p2"><img src="assets/p2c.png" alt="" /></div>
+        <div class="phone p1"><img src="assets/p1c.png" alt="" /></div>
+        <div class="pc"><img src="assets/pcc.png" alt="" /></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第 2 页：组件与范式 -->
+  <div class="slide dark">
+    <div class="grid"></div>
+    <div class="wrap">
+      <div class="left">
+        <div class="brand"><img src="assets/icon.png" alt="" /><div class="bn">趣开发<span class="be">组件与范式</span></div></div>
+        <h1>常用界面<br /><span class="hl">已经写好</span></h1>
+        <p class="sub">不用从零搭控件：通用库给图表、加载、取色器、四态容器，<br />应用级组件域给反馈族与主题化控件工厂。</p>
+        <div class="bullets">
+          <div class="b"><i class="dot"></i><div class="t"><b>四态容器</b> <span>· 加载 / 空 / 错误 / 有数据，一套写完处处复用</span></div></div>
+          <div class="b"><i class="dot"></i><div class="t"><b>图表与取色器</b> <span>· 玫瑰图、环形图、雷达图、饼图，三页签取色器</span></div></div>
+          <div class="b"><i class="dot"></i><div class="t"><b>场景范式五页</b> <span>· 令牌总览、反馈流、数据看板、表单、列表四态</span></div></div>
+        </div>
+        <div class="chiprow">
+          <span class="chip">反馈族 5 类</span><span class="chip">主题化控件</span><span class="chip">深浅双套令牌</span>
+        </div>
+      </div>
+      <div class="right"><div class="p2big"><img src="assets/p2c.png" alt="" /></div></div>
+    </div>
+  </div>
+
+  <!-- 第 3 页：多端与大屏 -->
+  <div class="slide s3">
+    <div class="grid"></div>
+    <div class="wrap">
+      <div class="left">
+        <div class="brand"><img src="assets/icon.png" alt="" /><div class="bn">趣开发<span class="be">一多布局</span></div></div>
+        <h1>一套代码<br /><span class="hl">四个入口</span></h1>
+        <p class="sub">手机与平板共用一个入口，电脑与 2in1 一个，<br />电视与手表各自独立；设备差异收敛在入口层。</p>
+        <div class="bullets">
+          <div class="b"><i class="dot"></i><div class="t"><b>断点驱动</b> <span>· 折叠展开、分屏、调字号都会触发布局重排</span></div></div>
+          <div class="b"><i class="dot"></i><div class="t"><b>窗口避让</b> <span>· 状态栏、导航条、挖孔三源取最大，横竖屏都不压内容</span></div></div>
+          <div class="b"><i class="dot"></i><div class="t"><b>大屏形态</b> <span>· 工具栏独立顶栏、栅格列数随窗口变化</span></div></div>
+        </div>
+        <div class="foot"><span class="tag">测试机型：手机 / 折叠屏 / 平板 / 2in1 / 电视 / 手表</span></div>
+      </div>
+      <div class="right">
+        <div class="pcbig"><img src="assets/pcc.png" alt="" /></div>
+        <div class="phoneFloat"><img src="assets/p1c.png" alt="" /></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
