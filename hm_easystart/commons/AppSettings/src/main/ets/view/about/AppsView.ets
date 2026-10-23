@@ -1,7 +1,7 @@
 import { common } from '@quizzyjoy/platform';
 import { AppLauncher, MarketHelper, StoreProductView } from '@quizzyjoy/platform';
 import { AppTabSegment, CommonTag, CommonToast, TagTone } from '@easystart/app-component';
-import { AppFontSize, AppFontWeight, AppRadius, AppSpacing } from '@quizzyjoy/foundation';
+import { AppFontSize, AppFontWeight, AppRadius, AppSize, AppSpacing } from '@quizzyjoy/foundation';
 import { SegmentButtonV2Items } from '@ohos.arkui.advanced.SegmentButtonV2';
 import { AppMatrix, AppMatrixEntry, AppEntryStatus } from '../../model/AppMatrix';
 import { ClipboardUtil } from '../../util/ClipboardUtil';
@@ -470,6 +470,8 @@ export struct AppsView {
       SymbolGlyph($r('sys.symbol.chevron_right'))
         .fontSize(AppFontSize.CAPTION)
         .fontColor([$r('app.color.app_text_tertiary')])
+        .width(AppSize.ICON_SM)
+        .height(AppSize.ICON_SM)
     }
     .width('100%')
     .padding(AppSpacing.MD)

@@ -1,5 +1,5 @@
 import { SectionNavRow, sectionNavDesc, sectionNavRows, sectionNavTitle } from '../model/SectionNav';
-import { AppFontSize, AppFontWeight, AppRadius, AppSpacing, DesignToken } from '@quizzyjoy/foundation';
+import { AppFontSize, AppFontWeight, AppRadius, AppSize, AppSpacing, DesignToken } from '@quizzyjoy/foundation';
 import { BreakpointManager, WindowAdapter } from '@quizzyjoy/platform';
 
 /**
@@ -83,6 +83,8 @@ export struct SectionNavView {
         SymbolGlyph($r('sys.symbol.chevron_right'))
           .fontSize(AppFontSize.BODY_SM)
           .fontColor([$r('app.color.app_text_tertiary')])
+          .width(AppSize.ICON_SM)
+          .height(AppSize.ICON_SM)
       }
       .width('100%')
       .alignItems(VerticalAlign.Center)

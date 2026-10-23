@@ -60,6 +60,8 @@ export struct AppSelectField {
         SymbolGlyph($r('sys.symbol.chevron_down'))
           .fontSize(AppSize.ICON_SM)
           .fontColor([$r('app.color.app_text_tertiary')])
+          .width(AppSize.ICON_SM)
+          .height(AppSize.ICON_SM)
       }
       .width('100%')
       .height(AppSize.TOUCH_STANDARD)

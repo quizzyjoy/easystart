@@ -1,6 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { UiThemeManager } from '@quizzyjoy/vitalui';
-import { AppFontSize, AppFontWeight, AppRadius, AppSpacing, DesignToken } from '@quizzyjoy/foundation';
+import { AppFontSize, AppFontWeight, AppRadius, AppSize, AppSpacing, DesignToken } from '@quizzyjoy/foundation';
 import { BreakpointManager, WindowAdapter } from '@quizzyjoy/platform';
 import { DocRepository } from '../doc/DocRepository';
 import { DocMeta } from '../doc/DocTypes';
@@ -72,6 +72,8 @@ export struct LearnView {
       SymbolGlyph($r('sys.symbol.chevron_right'))
         .fontSize(AppFontSize.TITLE_SM)
         .fontColor([$r('app.color.app_text_tertiary')])
+        .width(AppSize.ICON_SM)
+        .height(AppSize.ICON_SM)
     }
     .width('100%')
     .alignItems(VerticalAlign.Center)

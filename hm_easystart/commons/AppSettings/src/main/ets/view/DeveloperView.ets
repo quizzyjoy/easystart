@@ -377,6 +377,8 @@ export struct DeveloperView {
           SymbolGlyph($r('sys.symbol.chevron_right'))
             .fontSize(AppFontSize.TITLE_SM)
             .fontColor([$r('app.color.app_text_tertiary')])
+            .width(AppSize.ICON_SM)
+            .height(AppSize.ICON_SM)
         }
         .width('100%')
         .padding(AppSpacing.MD)
@@ -483,6 +485,8 @@ export struct DeveloperView {
           SymbolGlyph($r('sys.symbol.chevron_right'))
             .fontSize(AppFontSize.TITLE_SM)
             .fontColor([$r('app.color.app_text_tertiary')])
+            .width(AppSize.ICON_SM)
+            .height(AppSize.ICON_SM)
         }
         .width('100%')
         .padding(AppSpacing.MD)
