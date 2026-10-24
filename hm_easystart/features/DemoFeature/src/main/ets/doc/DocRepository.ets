@@ -12,6 +12,11 @@ const ROOT: string = 'docs';
  *
  * 内容由 `scripts/sync-docs.mjs` 在构建前从仓根 `教程/` 同步进 `resources/rawfile/docs/`，
  * 应用侧只做两件事：读 `index.json` 作目录、把 `path` 交给 Markdown 组件按 rawfile 模式渲染。
+ *
+ * v3.50：不再 `JSON.parse(text) as DocIndex` 直接把普通对象当类实例用——真机实测这种读法下
+ * `doc.minutes` 拿到 `undefined`（页面出现「约 undefined 分钟」）。改为按 `Record<string, Object>`
+ * 逐字段显式构造 `DocMeta` 实例（与 SettingsContentModels 同一套口径），字段访问不再依赖
+ * 未定义行为；单条字段缺失时给默认值，不把 undefined 渲染给用户。
  */
 export class DocRepository {
   private static index: DocIndex | undefined = undefined;
@@ -24,13 +29,53 @@ export class DocRepository {
     try {
       const bytes: Uint8Array = await context.resourceManager.getRawFileContent(`${ROOT}/index.json`);
       const text: string = util.TextDecoder.create('utf-8').decodeToString(bytes);
-      const parsed: DocIndex = JSON.parse(text) as DocIndex;
-      DocRepository.index = parsed;
-      return parsed.docs;
+      const docs: DocMeta[] = DocRepository.parse(text);
+      DocRepository.index = new DocIndex(new Date().toISOString(), docs);
+      return docs;
     } catch (err) {
       Logger.error(DOMAIN, TAG, `loadIndex failed: ${JSON.stringify(err)}`);
       return [];
     }
+  }
+
+  /** 解析 index.json：Record 逐字段读取 + 显式构造实例（缺字段给默认值）。 */
+  private static parse(text: string): DocMeta[] {
+    const root: Record<string, Object> = JSON.parse(text) as Record<string, Object>;
+    const rawList: Object[] = root['docs'] as Object[];
+    const docs: DocMeta[] = [];
+    rawList.forEach((item: Object): void => {
+      const r: Record<string, Object> = item as Record<string, Object>;
+      const sections: Object[] = (r['sections'] as Object[]) ?? [];
+      const sectionNames: string[] = [];
+      sections.forEach((s: Object): void => {
+        sectionNames.push(`${s}`);
+      });
+      docs.push(new DocMeta(
+        DocRepository.str(r, 'id'),
+        DocRepository.str(r, 'title'),
+        DocRepository.str(r, 'summary'),
+        DocRepository.num(r, 'minutes'),
+        sectionNames,
+        DocRepository.str(r, 'path')
+      ));
+    });
+    return docs;
+  }
+
+  /** Record 取字符串字段（缺失回退空串）。 */
+  private static str(r: Record<string, Object>, key: string): string {
+    const v: Object | undefined = r[key];
+    return v === undefined ? '' : `${v}`;
+  }
+
+  /** Record 取数值字段（缺失 / 非法回退 0）。 */
+  private static num(r: Record<string, Object>, key: string): number {
+    const v: Object | undefined = r[key];
+    if (v === undefined) {
+      return 0;
+    }
+    const n: number = Number(v);
+    return Number.isFinite(n) ? n : 0;
   }
 
   /** 按 id 取文档元数据（未知 id 返回 undefined）。 */
