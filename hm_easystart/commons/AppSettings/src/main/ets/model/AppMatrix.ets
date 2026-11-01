@@ -148,19 +148,20 @@ export class AppMatrix {
       desc: $r('app.string.apps_vibestereo_desc'),
       bundleName: 'com.quizzyjoy.vibestereo',
       icon: $r('app.media.app_vibestereo'),
-      status: AppEntryStatus.BETA,
-      statusLabel: $r('app.string.apps_status_beta'),
+      status: AppEntryStatus.PUBLISHED,
+      statusLabel: $r('app.string.apps_status_published'),
       siteUrl: 'https://quizzyjoy.com/products/easymusic',
       introLines: [
         '让音乐被看见：克拉德尼波场、粒子海浪、核反应堆三大主视觉，把声音的频率与能量实时画进画面。',
         'HarmonyOS 原生 + 自研 FFT 引擎，本地曲库播放与频谱可视化一体化，横屏沉浸与多端断点适配。',
-        '当前为邀测阶段（v1.0.0.003），可先通过产品官网了解进展并获取邀测入口。'
+        '已上架华为应用市场，邀测阶段的伙伴可直接在市场更新到正式版。'
       ],
       introImage: $r('app.media.intro_vibestereo'),
       qqGroupNumber: '650941843',
       qqJoinUrl: 'https://qun.qq.com/universal-share/share?ac=1&authKey=yUqxmTK4inoxzae56voDLI0YhrO8dVe5r6t3Lw3lMfu0G2xP47Rm2Z%2FkMyFwCeWh&busi_data=eyJncm91cENvZGUiOiI2NTA5NDE4NDMiLCJ0b2tlbiI6IjNPRUpaaHg1a2VESm56RmxDWGtEUHRQN3ZER1RxdFk0M3J3Zy9LK1dZc3BGOENIeHBKMjZmNmZpUExiUDBGaloiLCJ1aW4iOiIzMDE0NTUxMzI5In0%3D&data=f8IANPw1YSaA_0JCky5IiRBudvwkFcq5YCGMk1FofnRuyDO0CckE5tLa3cYhiVLJx44ks2gq8SbyHVtRKRmJjQ&svctype=4&tempid=h5_group_info',
       qqHasQr: true,
-      inviteTestUrl: 'https://appgallery.huawei.com/link/invite-test-wap?taskId=1101c3ea46f5a39d28e3006c914ec67f&invitationCode=84w2KO3o2IR',
+      // 已正式上架，无需内测入口
+      inviteTestUrl: '',
       featureLines: [
         '克拉德尼波场：声学经典实验的数字化重现——薄板上的沙粒随频率在共振图案间流动重组，每一个频段都有自己的几何指纹。',
         '粒子海浪：数万粒子组成的能量场，随节拍涨落、随频段分层，预算分档保证长时间播放依旧满帧。',
