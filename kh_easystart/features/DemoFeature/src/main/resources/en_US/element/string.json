@@ -1,0 +1,408 @@
+{
+  "string": [
+    {
+      "name": "demo_account_title",
+      "value": "Sign in"
+    },
+    {
+      "name": "demo_account_preview_note",
+      "value": "Template preview: no account backend yet. The controls below are interaction demos only."
+    },
+    {
+      "name": "demo_account_preview_toast",
+      "value": "Template preview: not wired yet"
+    },
+    {
+      "name": "demo_account_phone_hint",
+      "value": "Phone number"
+    },
+    {
+      "name": "demo_account_code_hint",
+      "value": "Verification code"
+    },
+    {
+      "name": "demo_account_get_code",
+      "value": "Send code"
+    },
+    {
+      "name": "demo_account_login",
+      "value": "Sign in"
+    },
+    {
+      "name": "demo_account_third_party",
+      "value": "Sign in with"
+    },
+    {
+      "name": "demo_account_delete",
+      "value": "Delete account"
+    },
+    {
+      "name": "demo_account_delete_desc",
+      "value": "Account data will be removed permanently"
+    },
+    {
+      "name": "examples_intro",
+      "value": "A HarmonyOS template skeleton: one codebase, four device families. Tap a card to drill down."
+    },
+    {
+      "name": "examples_card_gallery_title",
+      "value": "Components"
+    },
+    {
+      "name": "examples_card_gallery_desc",
+      "value": "App-level component reference: buttons, tags, platform capabilities, control factory, motion"
+    },
+    {
+      "name": "examples_card_vitalui_title",
+      "value": "VitalUI Components"
+    },
+    {
+      "name": "examples_card_vitalui_desc",
+      "value": "Components from @quizzyjoy/vitalui: charts, loading, color picker, state container"
+    },
+    {
+      "name": "examples_card_scene_title",
+      "value": "Page Patterns"
+    },
+    {
+      "name": "examples_card_scene_desc",
+      "value": "Copy-paste page patterns: feedback, dashboard, form, list, search, split"
+    },
+    {
+      "name": "examples_card_capability_title",
+      "value": "Template Features"
+    },
+    {
+      "name": "examples_card_capability_desc",
+      "value": "Settings center, detail-page pattern, sign-in page: three ready-made building blocks"
+    },
+    {
+      "name": "examples_card_tokens_title",
+      "value": "Design Tokens"
+    },
+    {
+      "name": "examples_card_tokens_desc",
+      "value": "Full reference: type scale, radius, spacing, stroke, shadow, touch targets, colors"
+    },
+    {
+      "name": "examples_card_about_title",
+      "value": "About Template"
+    },
+    {
+      "name": "examples_card_about_desc",
+      "value": "What this is, how to use it, how to fork: onboarding path and directory conventions"
+    },
+    {
+      "name": "gallery_group_act_title",
+      "value": "Actions & Status"
+    },
+    {
+      "name": "gallery_group_act_desc",
+      "value": "Six button variants (incl. loading / disabled) + five tag tones (closable)"
+    },
+    {
+      "name": "gallery_group_input_title",
+      "value": "Input & Search"
+    },
+    {
+      "name": "gallery_group_input_desc",
+      "value": "Controlled search bar with 300ms debounce; submit and cancel callbacks split"
+    },
+    {
+      "name": "gallery_group_feedback_title",
+      "value": "Feedback & Containers"
+    },
+    {
+      "name": "gallery_group_feedback_desc",
+      "value": "Info toast, failure toast, confirm dialog + ActionCard container"
+    },
+    {
+      "name": "gallery_group_overlay_title",
+      "value": "Overlays & Pickers"
+    },
+    {
+      "name": "gallery_group_overlay_desc",
+      "value": "Date / lunar / time / calendar / wheel pickers + Sheet, plus Popup / Menu / ContextMenu / ContentCover"
+    },
+    {
+      "name": "gallery_group_responsive_title",
+      "value": "Responsive & Tokens"
+    },
+    {
+      "name": "gallery_group_responsive_desc",
+      "value": "Responsive DSL rule evaluation + fold crease + 49 color tokens"
+    },
+    {
+      "name": "gallery_group_platform_title",
+      "value": "Platform Capabilities"
+    },
+    {
+      "name": "gallery_group_platform_desc",
+      "value": "Immersive avoidance, system share, photo picker, clipboard and secure components"
+    },
+    {
+      "name": "gallery_group_app_title",
+      "value": "App Components & Motion"
+    },
+    {
+      "name": "gallery_group_app_desc",
+      "value": "AppComponent feedback family, modifiers, control factory + motion spec"
+    },
+    {
+      "name": "vitalui_group_chart_title",
+      "value": "Charts"
+    },
+    {
+      "name": "vitalui_group_chart_desc",
+      "value": "Four charts in one page: rose, pie, quarter rose, radar (Canvas, tappable)"
+    },
+    {
+      "name": "vitalui_group_loading_title",
+      "value": "Loading & Skeleton"
+    },
+    {
+      "name": "vitalui_group_loading_desc",
+      "value": "CommonLoading variants + SkeletonBlock placeholders"
+    },
+    {
+      "name": "vitalui_group_color_title",
+      "value": "Color Picker"
+    },
+    {
+      "name": "vitalui_group_color_desc",
+      "value": "CommonColorPicker + ColorMath conversions (Hex / RGB / HSL)"
+    },
+    {
+      "name": "vitalui_group_state_title",
+      "value": "State & Lists"
+    },
+    {
+      "name": "vitalui_group_state_desc",
+      "value": "StateContainer four states + RefreshList pull-to-refresh state machine"
+    },
+    {
+      "name": "scene_feedback_title",
+      "value": "Feedback Flow"
+    },
+    {
+      "name": "scene_feedback_desc",
+      "value": "Submit failure retry chain, danger confirm, filter sheet multi-select write-back"
+    },
+    {
+      "name": "scene_charts_title",
+      "value": "Dashboard"
+    },
+    {
+      "name": "scene_charts_desc",
+      "value": "Four-chart breakpoint grid, dark-mode redraw, selection detail linkage"
+    },
+    {
+      "name": "scene_form_title",
+      "value": "Form Pattern"
+    },
+    {
+      "name": "scene_form_desc",
+      "value": "AppFormField controlled fields, per-field validation, submit confirm loop"
+    },
+    {
+      "name": "scene_list_title",
+      "value": "List States"
+    },
+    {
+      "name": "scene_list_desc",
+      "value": "StateContainer four-state switching + RefreshList refresh and paging"
+    },
+    {
+      "name": "scene_search_title",
+      "value": "Search Scene"
+    },
+    {
+      "name": "scene_search_desc",
+      "value": "Debounced controlled search bar + hot words / results / empty state"
+    },
+    {
+      "name": "scene_hover_title",
+      "value": "Fold Split"
+    },
+    {
+      "name": "scene_hover_desc",
+      "value": "Half-folded (tent) split layout driven by real crease metrics"
+    },
+    {
+      "name": "examples_card_engineering_title",
+      "value": "Engineering"
+    },
+    {
+      "name": "examples_card_engineering_desc",
+      "value": "Permissions / long lists / accessibility: runnable patterns for three cross-cutting capabilities"
+    },
+    {
+      "name": "engineering_permission_title",
+      "value": "Runtime Permissions"
+    },
+    {
+      "name": "engineering_permission_desc",
+      "value": "Request, system dialog, denial, then open settings: the full loop"
+    },
+    {
+      "name": "engineering_network_title",
+      "value": "Network Requests"
+    },
+    {
+      "name": "engineering_network_desc",
+      "value": "Three outcomes: 2xx, non-2xx, timeout, with response preview"
+    },
+    {
+      "name": "engineering_listperf_title",
+      "value": "Long List Performance"
+    },
+    {
+      "name": "engineering_listperf_desc",
+      "value": "Measured: ForEach creates 2000 rows, LazyForEach only 6"
+    },
+    {
+      "name": "engineering_a11y_title",
+      "value": "Accessibility"
+    },
+    {
+      "name": "engineering_a11y_desc",
+      "value": "Four APIs compared wrong vs right: text, level, group, description"
+    },
+    {
+      "name": "examples_card_layout_title",
+      "value": "Layouts"
+    },
+    {
+      "name": "examples_card_layout_desc",
+      "value": "WaterFlow, grouped lists, grid spans, seven adaptive capabilities"
+    },
+    {
+      "name": "layout_waterflow_title",
+      "value": "WaterFlow"
+    },
+    {
+      "name": "layout_waterflow_desc",
+      "value": "Staggered cards, 2/3/4 columns, SLIDING_WINDOW keeps data on column change"
+    },
+    {
+      "name": "layout_list_title",
+      "value": "List Layout"
+    },
+    {
+      "name": "layout_list_desc",
+      "value": "Sticky group headers, lanes, swipe actions, scroll to group"
+    },
+    {
+      "name": "layout_grid_title",
+      "value": "Grid Layout"
+    },
+    {
+      "name": "layout_grid_desc",
+      "value": "Columns only (scrolls) vs rows+columns (fixed) vs spanning cells"
+    },
+    {
+      "name": "layout_adaptive_title",
+      "value": "Seven Adaptive Capabilities"
+    },
+    {
+      "name": "layout_adaptive_desc",
+      "value": "Stretch, even spacing, weight, aspect ratio, overflow, priority, wrap"
+    },
+    {
+      "name": "layout_rtl_title",
+      "value": "RTL & bidirectional text"
+    },
+    {
+      "name": "layout_rtl_desc",
+      "value": "Direction.Rtl mirroring / Arabic bidi text / icon mirroring / localized numbers"
+    },
+    {
+      "name": "layout_rtl_heading",
+      "value": "RTL & bidirectional text"
+    },
+    {
+      "name": "layout_rtl_intro",
+      "value": "RTL languages such as Arabic do not need a second layout, but changing the root container to Rtl is not enough: direction has no effect on Column, left/right never mirror, and textAlign follows the direction. The five blocks below each cover one easily-missed rule from the official location attributes and UI internationalization guides."
+    },
+    {
+      "name": "layout_rtl_bidi_sample",
+      "value": "مرحبا بالعالم — Hello world 你好"
+    },
+    {
+      "name": "layout_rtl_bidi_hint",
+      "value": "Implementation note: wrap mixed-direction runs with U+2067 RLI / U+2069 PDI so neutral punctuation such as ':' does not jump to the wrong side."
+    },
+    {
+      "name": "layout_rtl_footer",
+      "value": "To add Arabic after forking: switch the root container direction in AppBootstrap from Ltr to Rtl and add ar-EG / ar-SA resource folders; the local RTL demos here can then be removed."
+    },
+    {
+      "name": "gesture_title",
+      "value": "Gestures & drag"
+    },
+    {
+      "name": "gesture_desc",
+      "value": "Drag reorder / pinch zoom / gesture group (Exclusive)"
+    },
+    {
+      "name": "gesture_heading",
+      "value": "Gestures & drag"
+    },
+    {
+      "name": "gesture_intro",
+      "value": "Gestures are not decoration: drag needs explicit state migration, pinch must distinguish base from delta, and double-tap plus long-press on one element requires an explicit exclusive mode. Each block below is a complete, real implementation loop."
+    },
+    {
+      "name": "gesture_footer",
+      "value": "Fork note: for cross-container dragging (moving items between lists), return a CustomBuilder from onDragStart and pass the source identity through onDrop's extraParams; this page demonstrates reordering within one container."
+    },
+    {
+      "name": "rdb_title",
+      "value": "Relational database (RDB)"
+    },
+    {
+      "name": "rdb_desc",
+      "value": "Create table / CRUD / RdbPredicates / re-query after writes"
+    },
+    {
+      "name": "rdb_heading",
+      "value": "Relational database (RDB)"
+    },
+    {
+      "name": "rdb_intro",
+      "value": "A complete persistence loop: open the database and create the table on entry → insert → re-query after the write → update → delete. Every write is followed by a fresh query because the database is the external source of truth; a stale local cache produces the hardest class of bug—deleted rows coming back."
+    },
+    {
+      "name": "rdb_footer",
+      "value": "Fork note: single-table CRUD is only a demo. Real apps need version-incremented migrations (ALTER TABLE), paged queries with partial refresh for lists, and an encrypted store (StoreConfig.encrypt) for sensitive fields."
+    },
+    {
+      "name": "rdb_init_failed",
+      "value": "Database initialization failed"
+    },
+    {
+      "name": "layout_grid_heading",
+      "value": "Grid layout"
+    },
+    {
+      "name": "layout_grid_intro",
+      "value": "Grid produces columns via columnsTemplate: switching column count only changes one template string and the grid re-lays out. This page shows 24 placeholder cells; switch between 2/3/4/5 columns at the top, plus the official uneven-column form 1fr 2fr 1fr."
+    },
+    {
+      "name": "layout_grid_footer",
+      "value": "Fork note: with only columnsTemplate the Grid scrolls; adding rowsTemplate freezes it. Spanning has two mutually exclusive options — irregularIndexes + onGetIrregularSizeByIndex when only one template is set, onGetRectByIndex when both are set."
+    },
+    {
+      "name": "layout_list_heading",
+      "value": "List layout"
+    },
+    {
+      "name": "layout_list_intro",
+      "value": "List produces columns via lanes(n) — not Grid. For uniform-height rows prefer List: it ships with lazy loading and scrolling and uses less memory than Grid. This page shows 24 placeholder rows; switch between 1/2/3 columns at the top."
+    },
+    {
+      "name": "layout_list_footer",
+      "value": "Fork note: the four list states (Loading / Empty / Error / Success) are demonstrated on the State & List page; grouping with sticky headers uses ListItemGroup + sticky, swipe uses swipeAction. This page covers multi-device layout only."
+    }
+  ]
+}

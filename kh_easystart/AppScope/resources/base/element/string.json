@@ -1,0 +1,32 @@
+{
+  "string": [
+    {
+      "name": "app_name",
+      "value": "趣开发"
+    },
+    {
+      "name": "tab_home",
+      "value": "示例"
+    },
+    {
+      "name": "tab_gallery",
+      "value": "学习"
+    },
+    {
+      "name": "tab_demo",
+      "value": "Demo"
+    },
+    {
+      "name": "tab_device",
+      "value": "开发工具"
+    },
+    {
+      "name": "harmonyos_dev_assistant",
+      "value": "0.1.70"
+    },
+    {
+      "name": "harmonyos_dev_assistant_feature",
+      "value": "harmonyos-multi-device"
+    }
+  ]
+}

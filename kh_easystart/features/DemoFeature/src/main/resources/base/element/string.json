@@ -1,0 +1,408 @@
+{
+  "string": [
+    {
+      "name": "demo_account_title",
+      "value": "账号登录"
+    },
+    {
+      "name": "demo_account_preview_note",
+      "value": "预览模板：账号体系尚未接入，以下操作仅作交互演示。"
+    },
+    {
+      "name": "demo_account_preview_toast",
+      "value": "预览模板：该功能暂未接入"
+    },
+    {
+      "name": "demo_account_phone_hint",
+      "value": "请输入手机号"
+    },
+    {
+      "name": "demo_account_code_hint",
+      "value": "请输入验证码"
+    },
+    {
+      "name": "demo_account_get_code",
+      "value": "获取验证码"
+    },
+    {
+      "name": "demo_account_login",
+      "value": "登录"
+    },
+    {
+      "name": "demo_account_third_party",
+      "value": "第三方登录"
+    },
+    {
+      "name": "demo_account_delete",
+      "value": "注销账号"
+    },
+    {
+      "name": "demo_account_delete_desc",
+      "value": "注销后账号数据将被删除"
+    },
+    {
+      "name": "examples_intro",
+      "value": "一次开发、四端部署的鸿蒙模板骨架：点开任一卡片进入下一级。"
+    },
+    {
+      "name": "examples_card_gallery_title",
+      "value": "组件示例"
+    },
+    {
+      "name": "examples_card_gallery_desc",
+      "value": "应用级单组件对照：按钮 / 标签 / 平台能力 / 控件工厂 / 动效"
+    },
+    {
+      "name": "examples_card_vitalui_title",
+      "value": "VitalUI 组件"
+    },
+    {
+      "name": "examples_card_vitalui_desc",
+      "value": "@quizzyjoy/vitalui 库内组件：图表 / 加载 / 取色器 / 状态容器"
+    },
+    {
+      "name": "examples_card_scene_title",
+      "value": "场景示例"
+    },
+    {
+      "name": "examples_card_scene_desc",
+      "value": "可整体复制的页面范式：反馈 / 看板 / 表单 / 列表 / 搜索 / 分屏"
+    },
+    {
+      "name": "examples_card_capability_title",
+      "value": "模板能力"
+    },
+    {
+      "name": "examples_card_capability_desc",
+      "value": "设置中心 / 详情页范式 / 账号登录页：模板已装好的三块基础设施"
+    },
+    {
+      "name": "examples_card_tokens_title",
+      "value": "设计令牌"
+    },
+    {
+      "name": "examples_card_tokens_desc",
+      "value": "字阶 / 圆角 / 间距 / 描边 / 阴影 / 触摸目标 / 色彩全量对照"
+    },
+    {
+      "name": "examples_card_about_title",
+      "value": "关于模板"
+    },
+    {
+      "name": "examples_card_about_desc",
+      "value": "这是什么 / 怎么用 / 如何 fork：上手路径与目录约定"
+    },
+    {
+      "name": "gallery_group_act_title",
+      "value": "操作与状态"
+    },
+    {
+      "name": "gallery_group_act_desc",
+      "value": "按钮六形态（含加载 / 禁用）+ 标签五档语义（含可关闭）"
+    },
+    {
+      "name": "gallery_group_input_title",
+      "value": "输入与检索"
+    },
+    {
+      "name": "gallery_group_input_desc",
+      "value": "搜索栏受控 + 300ms 防抖，回车与取消分流回调"
+    },
+    {
+      "name": "gallery_group_feedback_title",
+      "value": "反馈与容器"
+    },
+    {
+      "name": "gallery_group_feedback_desc",
+      "value": "轻提示 / 失败提示 / 确认对话框 + ActionCard 卡片容器"
+    },
+    {
+      "name": "gallery_group_overlay_title",
+      "value": "弹层与选择器"
+    },
+    {
+      "name": "gallery_group_overlay_desc",
+      "value": "日期 / 农历 / 时间 / 日历 / 文本轮播 + Sheet，另含 Popup / Menu / ContextMenu / ContentCover"
+    },
+    {
+      "name": "gallery_group_responsive_title",
+      "value": "响应式与令牌"
+    },
+    {
+      "name": "gallery_group_responsive_desc",
+      "value": "响应式 DSL 规则求值 + 折叠态折痕 + 49 色彩令牌对照"
+    },
+    {
+      "name": "gallery_group_platform_title",
+      "value": "平台能力"
+    },
+    {
+      "name": "gallery_group_platform_desc",
+      "value": "沉浸式避让 / 系统分享 / 选图 / 剪贴板与安全组件"
+    },
+    {
+      "name": "gallery_group_app_title",
+      "value": "应用组件与动效"
+    },
+    {
+      "name": "gallery_group_app_desc",
+      "value": "AppComponent 反馈族 / modifier 族 / 控件工厂 + 动效规范"
+    },
+    {
+      "name": "vitalui_group_chart_title",
+      "value": "数据图表"
+    },
+    {
+      "name": "vitalui_group_chart_desc",
+      "value": "四图表聚合：玫瑰 / 饼 / 季度玫瑰 / 雷达（Canvas 自绘，可点选）"
+    },
+    {
+      "name": "vitalui_group_loading_title",
+      "value": "加载与骨架"
+    },
+    {
+      "name": "vitalui_group_loading_desc",
+      "value": "CommonLoading 四形态 + SkeletonBlock 骨架屏"
+    },
+    {
+      "name": "vitalui_group_color_title",
+      "value": "颜色选择器"
+    },
+    {
+      "name": "vitalui_group_color_desc",
+      "value": "CommonColorPicker + ColorMath 色彩数学（Hex / RGB / HSL 互转）"
+    },
+    {
+      "name": "vitalui_group_state_title",
+      "value": "状态与列表"
+    },
+    {
+      "name": "vitalui_group_state_desc",
+      "value": "StateContainer 四态 + RefreshList 下拉刷新状态机"
+    },
+    {
+      "name": "scene_feedback_title",
+      "value": "反馈流"
+    },
+    {
+      "name": "scene_feedback_desc",
+      "value": "提交失败重试链路 / 危险确认 / 筛选 Sheet 多选回写"
+    },
+    {
+      "name": "scene_charts_title",
+      "value": "数据看板"
+    },
+    {
+      "name": "scene_charts_desc",
+      "value": "四图表断点栅格 + 深浅色联动重绘 + 选中详情联动"
+    },
+    {
+      "name": "scene_form_title",
+      "value": "表单范式"
+    },
+    {
+      "name": "scene_form_desc",
+      "value": "AppFormField 受控域 + 逐域校验红线 + 提交确认闭环"
+    },
+    {
+      "name": "scene_list_title",
+      "value": "列表四态"
+    },
+    {
+      "name": "scene_list_desc",
+      "value": "StateContainer 四态切换 + RefreshList 刷新与分页"
+    },
+    {
+      "name": "scene_search_title",
+      "value": "搜索场景"
+    },
+    {
+      "name": "scene_search_desc",
+      "value": "CommonSearchBar 防抖受控 + 热词 / 结果 / 空态"
+    },
+    {
+      "name": "scene_hover_title",
+      "value": "悬停态分屏"
+    },
+    {
+      "name": "scene_hover_desc",
+      "value": "折叠屏半折叠（帐篷态）真实折痕分屏示例"
+    },
+    {
+      "name": "examples_card_engineering_title",
+      "value": "工程能力"
+    },
+    {
+      "name": "examples_card_engineering_desc",
+      "value": "权限 / 长列表 / 无障碍：三道横切能力的可运行范式"
+    },
+    {
+      "name": "engineering_permission_title",
+      "value": "运行时权限"
+    },
+    {
+      "name": "engineering_permission_desc",
+      "value": "申请 → 系统弹窗 → 拒绝 → 去设置，四段闭环"
+    },
+    {
+      "name": "engineering_network_title",
+      "value": "网络请求"
+    },
+    {
+      "name": "engineering_network_desc",
+      "value": "2xx / 非 2xx / 超时三型收场，含响应体预览"
+    },
+    {
+      "name": "engineering_listperf_title",
+      "value": "长列表性能"
+    },
+    {
+      "name": "engineering_listperf_desc",
+      "value": "ForEach 2000 行 vs LazyForEach 6 行的实测对照"
+    },
+    {
+      "name": "engineering_a11y_title",
+      "value": "无障碍"
+    },
+    {
+      "name": "engineering_a11y_desc",
+      "value": "text / level / group / description 的「错误 vs 正确」对照"
+    },
+    {
+      "name": "examples_card_layout_title",
+      "value": "布局示例"
+    },
+    {
+      "name": "examples_card_layout_desc",
+      "value": "瀑布流 / 列表分组 / 网格跨格 / 自适应七能力：一多布局的可运行范式"
+    },
+    {
+      "name": "layout_waterflow_title",
+      "value": "瀑布流"
+    },
+    {
+      "name": "layout_waterflow_desc",
+      "value": "不等高卡片 + 列数 2/3/4 + SLIDING_WINDOW 切列不重建"
+    },
+    {
+      "name": "layout_list_title",
+      "value": "列表布局"
+    },
+    {
+      "name": "layout_list_desc",
+      "value": "分组吸顶 + lanes 多列 + 侧滑 + 分组定位"
+    },
+    {
+      "name": "layout_grid_title",
+      "value": "网格布局"
+    },
+    {
+      "name": "layout_grid_desc",
+      "value": "只设列可滚 / 行列都设定死 / 跨行跨列"
+    },
+    {
+      "name": "layout_adaptive_title",
+      "value": "自适应七能力"
+    },
+    {
+      "name": "layout_adaptive_desc",
+      "value": "拉伸 / 均分 / 占比 / 缩放 / 延伸 / 隐藏 / 折行"
+    },
+    {
+      "name": "layout_rtl_title",
+      "value": "RTL 与双向文本"
+    },
+    {
+      "name": "layout_rtl_desc",
+      "value": "Direction.Rtl 镜像 / 阿拉伯文混排 / 图标镜像 / 数字本地化"
+    },
+    {
+      "name": "layout_rtl_heading",
+      "value": "RTL 与双向文本"
+    },
+    {
+      "name": "layout_rtl_intro",
+      "value": "阿拉伯语等 RTL 语言不需要写第二套布局，但也不是「把根容器方向改成 Rtl 就完事」：direction 在 Column 上不生效、left/right 不会镜像、textAlign 的落位跟着方向走。本页五块，每块对应一条容易写错的官方规则（依据 ts-universal-attributes-location 与 UI 国际化指南）。"
+    },
+    {
+      "name": "layout_rtl_bidi_sample",
+      "value": "مرحبا بالعالم — Hello 你好世界"
+    },
+    {
+      "name": "layout_rtl_bidi_hint",
+      "value": "实现要点：混合方向文本用 U+2067 RLI / U+2069 PDI 包住，避免「：」这类中性标点跳到错误一侧。"
+    },
+    {
+      "name": "layout_rtl_footer",
+      "value": "fork 后接阿拉伯语：把 AppBootstrap 里根容器的 direction 从 Ltr 改成 Rtl，并补 ar-EG / ar-SA 资源目录；本页的局部 RTL 写法可整段删掉。"
+    },
+    {
+      "name": "gesture_title",
+      "value": "手势与拖拽"
+    },
+    {
+      "name": "gesture_desc",
+      "value": "拖拽排序 / 捏合缩放 / 组合手势（Exclusive）"
+    },
+    {
+      "name": "gesture_heading",
+      "value": "手势与拖拽"
+    },
+    {
+      "name": "gesture_intro",
+      "value": "手势不是「加了就能用」的装饰：拖拽要自己管状态迁移、捏合要区分基准与增量、双击与长按同元素时必须显式声明互斥模式。本页三块各是一类真实写法的完整闭环。"
+    },
+    {
+      "name": "gesture_footer",
+      "value": "fork 提示：拖拽排序若需要跨容器（列表之间搬条目），要把 onDragStart 的返回值改成 CustomBuilder 并配合 onDrop 的 extraParams 传来源标识；本页演示的是同一容器内重排。"
+    },
+    {
+      "name": "rdb_title",
+      "value": "关系型数据库 RDB"
+    },
+    {
+      "name": "rdb_desc",
+      "value": "建表 / 增删改查 / RdbPredicates 条件 / 写后回查"
+    },
+    {
+      "name": "rdb_heading",
+      "value": "关系型数据库 RDB"
+    },
+    {
+      "name": "rdb_intro",
+      "value": "演示一条完整的持久化链路：进页面开库建表 → 增 → 写后重新查询 → 改 → 删。所有写操作完成都重新 query，因为 RDB 是外部真相，本地缓存一旦不同步就会出现「删了又回来」这种最难查的问题。"
+    },
+    {
+      "name": "rdb_footer",
+      "value": "fork 提示：单表 CRUD 只够演示。真实业务要按 version 递增写迁移（ALTER TABLE），列表改成分页查询 + 局部刷新，敏感字段用 SQLCipher 加密库（StoreConfig.encrypt）。"
+    },
+    {
+      "name": "rdb_init_failed",
+      "value": "数据库初始化失败"
+    },
+    {
+      "name": "layout_grid_heading",
+      "value": "网格布局 Grid"
+    },
+    {
+      "name": "layout_grid_intro",
+      "value": "Grid 出多列靠 columnsTemplate：切列数只改一行模板，网格自动重排。本页 24 格假数据，顶部切 2/3/4/5 列，另附官方的「不等宽列」写法 1fr 2fr 1fr。"
+    },
+    {
+      "name": "layout_grid_footer",
+      "value": "fork 提示：只设 columnsTemplate 时 Grid 可滚；同时设 rowsTemplate 就变成「定死不可滚」。跨格分两套互斥方案——只设一个模板时用 irregularIndexes + onGetIrregularSizeByIndex，两个模板都设时用 onGetRectByIndex。"
+    },
+    {
+      "name": "layout_list_heading",
+      "value": "列表布局 List"
+    },
+    {
+      "name": "layout_list_intro",
+      "value": "List 出多列靠 lanes(n)——不是 Grid。等宽等高的条目流优先用 List：它自带懒加载与滚动，比 Grid 省内存。本页 24 条假数据，顶部切 1/2/3 列。"
+    },
+    {
+      "name": "layout_list_footer",
+      "value": "fork 提示：列表「四态」（Loading / Empty / Error / Success）在「状态与列表」页已完整演示；分组吸顶用 ListItemGroup + sticky，侧滑用 swipeAction。本页只讲多设备布局，不重复那些内容。"
+    }
+  ]
+}

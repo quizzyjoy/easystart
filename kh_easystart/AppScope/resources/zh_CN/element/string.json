@@ -1,0 +1,24 @@
+{
+  "string": [
+    {
+      "name": "app_name",
+      "value": "趣开发"
+    },
+    {
+      "name": "tab_home",
+      "value": "示例"
+    },
+    {
+      "name": "tab_gallery",
+      "value": "学习"
+    },
+    {
+      "name": "tab_demo",
+      "value": "示例"
+    },
+    {
+      "name": "tab_device",
+      "value": "开发工具"
+    }
+  ]
+}

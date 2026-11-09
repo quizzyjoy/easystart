@@ -1,0 +1,848 @@
+{
+  "string": [
+    {
+      "name": "settings_title",
+      "value": "Settings"
+    },
+    {
+      "name": "settings_select_placeholder",
+      "value": "Select a setting on the left"
+    },
+    {
+      "name": "settings_group_about",
+      "value": "About"
+    },
+    {
+      "name": "settings_group_general",
+      "value": "Appearance & General"
+    },
+    {
+      "name": "settings_group_interaction",
+      "value": "Interaction & Feedback"
+    },
+    {
+      "name": "settings_group_prefs",
+      "value": "Preferences"
+    },
+    {
+      "name": "settings_group_storage",
+      "value": "Storage & System"
+    },
+    {
+      "name": "settings_appearance",
+      "value": "Appearance"
+    },
+    {
+      "name": "settings_appearance_desc",
+      "value": "Display mode and accent color"
+    },
+    {
+      "name": "settings_general_title",
+      "value": "General"
+    },
+    {
+      "name": "settings_general_desc",
+      "value": "Language, font size, haptics, screen and rotation"
+    },
+    {
+      "name": "settings_orientation",
+      "value": "Screen orientation"
+    },
+    {
+      "name": "settings_orientation_desc",
+      "value": "Lock the screen rotation"
+    },
+    {
+      "name": "opt_orientation_auto",
+      "value": "Auto-rotate"
+    },
+    {
+      "name": "opt_orientation_portrait",
+      "value": "Portrait"
+    },
+    {
+      "name": "opt_orientation_landscape",
+      "value": "Landscape"
+    },
+    {
+      "name": "settings_font_size",
+      "value": "Font size"
+    },
+    {
+      "name": "settings_font_size_desc",
+      "value": "Standard follows the system; other levels scale on top of it"
+    },
+    {
+      "name": "opt_font_xs",
+      "value": "Small"
+    },
+    {
+      "name": "opt_font_sm",
+      "value": "Smaller"
+    },
+    {
+      "name": "opt_font_md",
+      "value": "Standard"
+    },
+    {
+      "name": "opt_font_lg",
+      "value": "Larger"
+    },
+    {
+      "name": "opt_font_xl",
+      "value": "Large"
+    },
+    {
+      "name": "settings_display_mode",
+      "value": "Display mode"
+    },
+    {
+      "name": "settings_display_mode_desc",
+      "value": "Switch between light and dark appearance"
+    },
+    {
+      "name": "opt_follow_system",
+      "value": "Follow system"
+    },
+    {
+      "name": "opt_light",
+      "value": "Light"
+    },
+    {
+      "name": "opt_dark",
+      "value": "Dark"
+    },
+    {
+      "name": "settings_accent_desc",
+      "value": "Tap the color swatch to open the picker (palette, spectrum, sliders). Restored on relaunch."
+    },
+    {
+      "name": "settings_accent_reset",
+      "value": "Reset accent color"
+    },
+    {
+      "name": "settings_accent_preview",
+      "value": "Preview"
+    },
+    {
+      "name": "settings_accent_preview_primary",
+      "value": "Primary"
+    },
+    {
+      "name": "settings_accent_preview_secondary",
+      "value": "Secondary"
+    },
+    {
+      "name": "settings_accent_preview_tag",
+      "value": "Brand tag"
+    },
+    {
+      "name": "settings_accent_restoring",
+      "value": "Restoring last selection…"
+    },
+    {
+      "name": "settings_language",
+      "value": "Language"
+    },
+    {
+      "name": "settings_language_desc",
+      "value": "“Follow system” takes effect after restarting the app"
+    },
+    {
+      "name": "settings_haptic",
+      "value": "Haptics"
+    },
+    {
+      "name": "settings_haptic_desc",
+      "value": "Vibration feedback for taps and actions"
+    },
+    {
+      "name": "settings_keep_screen_on",
+      "value": "Keep screen on"
+    },
+    {
+      "name": "settings_keep_screen_on_desc",
+      "value": "Screen stays lit while the app is in use"
+    },
+    {
+      "name": "settings_clear_cache",
+      "value": "Clear cache"
+    },
+    {
+      "name": "settings_clear_cache_desc",
+      "value": "Remove temporary files generated during use"
+    },
+    {
+      "name": "settings_cache_calculating",
+      "value": "Calculating…"
+    },
+    {
+      "name": "settings_clear_cache_confirm_msg",
+      "value": "Temporary files in the cache directory will be removed. Downloads and account data are not affected."
+    },
+    {
+      "name": "settings_dialog_cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "settings_clear_cache_ok",
+      "value": "Clear"
+    },
+    {
+      "name": "settings_cache_cleared",
+      "value": "Cache cleared"
+    },
+    {
+      "name": "settings_language_restart_hint",
+      "value": "Set to follow system. Restart the app to apply."
+    },
+    {
+      "name": "settings_about",
+      "value": "About"
+    },
+    {
+      "name": "settings_privacy",
+      "value": "Privacy policy"
+    },
+    {
+      "name": "settings_terms",
+      "value": "User agreement"
+    },
+    {
+      "name": "settings_license",
+      "value": "Open-source licenses"
+    },
+    {
+      "name": "about_version_name",
+      "value": "Version name"
+    },
+    {
+      "name": "about_version_code",
+      "value": "Version code"
+    },
+    {
+      "name": "about_api_level",
+      "value": "API level"
+    },
+    {
+      "name": "about_device_type",
+      "value": "Device type"
+    },
+    {
+      "name": "about_product_model",
+      "value": "Device model"
+    },
+    {
+      "name": "settings_check_update",
+      "value": "Check for updates"
+    },
+    {
+      "name": "settings_rate",
+      "value": "Rate us"
+    },
+    {
+      "name": "about_open_source_repo",
+      "value": "Open-source repository"
+    },
+    {
+      "name": "about_open_repo_failed",
+      "value": "Unable to open the link, please try again later"
+    },
+    {
+      "name": "settings_market_unavailable",
+      "value": "No app market detected. Please try again later."
+    },
+    {
+      "name": "settings_rawfile_missing",
+      "value": "Text is not available yet. Please add it to the app resources."
+    },
+    {
+      "name": "settings_announcement",
+      "value": "Announcements"
+    },
+    {
+      "name": "settings_announcement_desc",
+      "value": "Latest updates about this app"
+    },
+    {
+      "name": "settings_announcement_empty",
+      "value": "No announcements yet"
+    },
+    {
+      "name": "settings_version_log",
+      "value": "What's new"
+    },
+    {
+      "name": "settings_version_log_desc",
+      "value": "Changes in each release"
+    },
+    {
+      "name": "settings_version_log_empty",
+      "value": "No release notes yet"
+    },
+    {
+      "name": "settings_help_feedback",
+      "value": "Help & feedback"
+    },
+    {
+      "name": "settings_help_feedback_desc",
+      "value": "FAQ and ways to contact us"
+    },
+    {
+      "name": "settings_help_feedback_email",
+      "value": "Feedback email"
+    },
+    {
+      "name": "settings_help_feedback_personal_email",
+      "value": "Personal email"
+    },
+    {
+      "name": "settings_help_feedback_qq_group",
+      "value": "QQ group"
+    },
+    {
+      "name": "settings_feedback_copy_ok",
+      "value": "Copied"
+    },
+    {
+      "name": "settings_feedback_copy_fail",
+      "value": "Copy failed. Please try again."
+    },
+    {
+      "name": "settings_feedback_qq_fallback",
+      "value": "Group number copied. Please search and join manually."
+    },
+    {
+      "name": "settings_feedback_empty",
+      "value": "No feedback channels yet"
+    },
+    {
+      "name": "settings_developer",
+      "value": "Development team"
+    },
+    {
+      "name": "settings_developer_desc",
+      "value": "Meet the team behind this app"
+    },
+    {
+      "name": "settings_developer_empty",
+      "value": "No developer info yet"
+    },
+    {
+      "name": "settings_developer_credit_code",
+      "value": "Unified social credit code"
+    },
+    {
+      "name": "settings_developer_icp",
+      "value": "ICP filing"
+    },
+    {
+      "name": "settings_developer_email",
+      "value": "Support email"
+    },
+    {
+      "name": "settings_developer_open_source",
+      "value": "Open source"
+    },
+    {
+      "name": "settings_developer_contact",
+      "value": "Contact"
+    },
+    {
+      "name": "settings_developer_copy",
+      "value": "Copy"
+    },
+    {
+      "name": "settings_developer_copied",
+      "value": "Copied"
+    },
+    {
+      "name": "settings_developer_fork_tip_title",
+      "value": "About developer info"
+    },
+    {
+      "name": "settings_developer_website",
+      "value": "Company website"
+    },
+    {
+      "name": "settings_developer_homepage",
+      "value": "Personal homepage"
+    },
+    {
+      "name": "settings_developer_qr_hint",
+      "value": "Scan with your phone"
+    },
+    {
+      "name": "settings_developer_fork_tip_body",
+      "value": "This page shows the built-in company and personal information (source: developer.json).\n\nIf you fork this template for your own product, replace them with your organization info:\n- Company name, unified social credit code, ICP filing number\n- Official email and open-source home page (GitHub / Gitee / AtomGit)\n- Developer name, title, intro and personal links\n\nFile: commons/AppSettings/src/main/resources/rawfile/developer.json"
+    },
+    {
+      "name": "settings_sdk_list",
+      "value": "Third-party SDK list"
+    },
+    {
+      "name": "settings_info_replace_hint",
+      "value": "Real info shipped with this template — fork and replace it with your own project info"
+    },
+    {
+      "name": "settings_sdk_list_desc",
+      "value": "Third-party components used by this app"
+    },
+    {
+      "name": "settings_share",
+      "value": "Share with friends"
+    },
+    {
+      "name": "settings_share_desc",
+      "value": "Recommend this app to people around you"
+    },
+    {
+      "name": "settings_system_settings",
+      "value": "System settings"
+    },
+    {
+      "name": "settings_system_settings_desc",
+      "value": "Notification and permission options in system settings"
+    },
+    {
+      "name": "settings_data_invalid",
+      "value": "Content is unavailable. Please try again later."
+    },
+    {
+      "name": "settings_footer_copyright",
+      "value": "© %s %s"
+    },
+    {
+      "name": "settings_footer_icp",
+      "value": ""
+    },
+    {
+      "name": "settings_group_privacy",
+      "value": "Privacy & Compliance"
+    },
+    {
+      "name": "settings_check_update_desc",
+      "value": "Compare with the published build; falls back to AppGallery"
+    },
+    {
+      "name": "settings_rate_desc",
+      "value": "In-app review, without leaving the app"
+    },
+    {
+      "name": "settings_privacy_desc",
+      "value": "Offline copy; view the online version in-page"
+    },
+    {
+      "name": "settings_terms_desc",
+      "value": "Offline copy; view the online version in-page"
+    },
+    {
+      "name": "settings_privacy_revoke",
+      "value": "Revoke consent"
+    },
+    {
+      "name": "settings_privacy_revoke_desc",
+      "value": "Updates and rating become unavailable afterwards"
+    },
+    {
+      "name": "settings_privacy_revoke_msg",
+      "value": "You can sign again at any time. While revoked, update checks and in-app rating are unavailable. Revoke now?"
+    },
+    {
+      "name": "settings_privacy_revoked",
+      "value": "Privacy consent withdrawn"
+    },
+    {
+      "name": "settings_privacy_unavailable",
+      "value": "Not supported or privacy hosting not enabled"
+    },
+    {
+      "name": "settings_privacy_local",
+      "value": "Network unavailable — showing the offline copy"
+    },
+    {
+      "name": "settings_update_checking",
+      "value": "Checking…"
+    },
+    {
+      "name": "settings_update_latest",
+      "value": "Up to date"
+    },
+    {
+      "name": "settings_update_available",
+      "value": "New version found"
+    },
+    {
+      "name": "settings_update_unavailable",
+      "value": "Unavailable"
+    },
+    {
+      "name": "settings_update_none",
+      "value": "Already up to date"
+    },
+    {
+      "name": "settings_update_failed",
+      "value": "Opened AppGallery, update there"
+    },
+    {
+      "name": "settings_update_not_foreground",
+      "value": "Keep the app in foreground and retry"
+    },
+    {
+      "name": "settings_update_privacy",
+      "value": "Agree to the privacy policy first"
+    },
+    {
+      "name": "settings_update_network",
+      "value": "Network error, try again later"
+    },
+    {
+      "name": "settings_update_throttled",
+      "value": "Too frequent, try again later"
+    },
+    {
+      "name": "settings_rate_not_signed_in",
+      "value": "Sign in to your HUAWEI ID first"
+    },
+    {
+      "name": "settings_rate_already",
+      "value": "You already reviewed this version"
+    },
+    {
+      "name": "settings_rate_failed",
+      "value": "Opened AppGallery, review there"
+    },
+    {
+      "name": "settings_icon_title",
+      "value": "App icon"
+    },
+    {
+      "name": "settings_icon_desc",
+      "value": "Dynamic icons configured in AppGallery; applies to the launcher"
+    },
+    {
+      "name": "settings_icon_default",
+      "value": "Default icon"
+    },
+    {
+      "name": "settings_icon_item",
+      "value": "Icon %d"
+    },
+    {
+      "name": "settings_icon_applied",
+      "value": "Icon switched"
+    },
+    {
+      "name": "settings_icon_failed",
+      "value": "Switch failed, previous icon restored"
+    },
+    {
+      "name": "settings_privacy_revoke_ok",
+      "value": "Withdraw"
+    },
+    {
+      "name": "settings_theme_preset_title",
+      "value": "Theme"
+    },
+    {
+      "name": "settings_theme_preset_desc",
+      "value": "A theme is a full color baseline (light + dark). Picking one recolors every page and system component; the accent color is a per-app override on top."
+    },
+    {
+      "name": "settings_app_matrix",
+      "value": "App showcase"
+    },
+    {
+      "name": "settings_app_matrix_desc",
+      "value": "The quizzyjoy family · 4 apps"
+    },
+    {
+      "name": "apps_intro",
+      "value": "These four apps share one ArkTS baseline: the quizzyjoy libs, the commons app layer and features; only the product layer differs."
+    },
+    {
+      "name": "apps_easystart_name",
+      "value": "EasyStart"
+    },
+    {
+      "name": "apps_easystart_desc",
+      "value": "Four-end template with demos, tutorials and dev tools"
+    },
+    {
+      "name": "apps_easymath_name",
+      "value": "EasyMath"
+    },
+    {
+      "name": "apps_easymath_desc",
+      "value": "Question bank, curated textbooks and a daily challenge"
+    },
+    {
+      "name": "apps_vibestereo_name",
+      "value": "VibeStereo"
+    },
+    {
+      "name": "apps_vibestereo_desc",
+      "value": "Visual music player with local library and spectrum"
+    },
+    {
+      "name": "apps_easytools_name",
+      "value": "EasyTools"
+    },
+    {
+      "name": "apps_easytools_desc",
+      "value": "Random, calc, life and sensor tools: 56 local utilities, ready to use"
+    },
+    {
+      "name": "apps_status_self",
+      "value": "Current"
+    },
+    {
+      "name": "apps_status_published",
+      "value": "Published"
+    },
+    {
+      "name": "apps_fork_tip",
+      "value": "This page is a sample app matrix; fork and replace it with your own list in AppMatrix.ets."
+    },
+    {
+      "name": "apps_status_unpublished",
+      "value": "Coming soon"
+    },
+    {
+      "name": "settings_offline_open_online",
+      "value": "View online version"
+    },
+    {
+      "name": "settings_privacy_query_link",
+      "value": "Query privacy links"
+    },
+    {
+      "name": "apps_site_open_failed",
+      "value": "Cannot open the product site. Check your network and try again."
+    },
+    {
+      "name": "apps_intro_sheet_title",
+      "value": "App introduction"
+    },
+    {
+      "name": "apps_intro_shot_caption",
+      "value": "Screenshot"
+    },
+    {
+      "name": "apps_intro_open_site",
+      "value": "Open product site"
+    },
+    {
+      "name": "apps_intro_site_tip",
+      "value": "The app is not published yet or not installed. Visit the product site for details."
+    },
+    {
+      "name": "apps_intro_open_app",
+      "value": "Open app"
+    },
+    {
+      "name": "apps_intro_app_missing",
+      "value": "App is not installed on this device"
+    },
+    {
+      "name": "apps_intro_qq_title",
+      "value": "Community group"
+    },
+    {
+      "name": "apps_intro_qq_join",
+      "value": "Join group"
+    },
+    {
+      "name": "apps_intro_qq_failed",
+      "value": "Cannot open the QQ group link. Check whether QQ is installed."
+    },
+    {
+      "name": "apps_intro_seg_intro",
+      "value": "Overview"
+    },
+    {
+      "name": "apps_intro_seg_group",
+      "value": "Community"
+    },
+    {
+      "name": "apps_intro_seg_detail",
+      "value": "Details"
+    },
+    {
+      "name": "apps_intro_group_tip",
+      "value": "Questions, suggestions and bug reports are welcome in the group. Scan the QR code or search the group number."
+    },
+    {
+      "name": "apps_intro_group_number_label",
+      "value": "Group ID"
+    },
+    {
+      "name": "apps_intro_group_copy",
+      "value": "Copy group ID"
+    },
+    {
+      "name": "apps_intro_group_copied",
+      "value": "Group ID copied. Search it in QQ to join."
+    },
+    {
+      "name": "apps_intro_group_qr_tip",
+      "value": "Scan with mobile QQ, or tap the button to open the group directly."
+    },
+    {
+      "name": "apps_intro_group_search_tip",
+      "value": "No QR entry for this group. Copy the group ID and search it in QQ."
+    },
+    {
+      "name": "apps_intro_detail_source",
+      "value": "Content from the product page on the official site."
+    },
+    {
+      "name": "apps_intro_join_invite_test",
+      "value": "Join the Beta"
+    },
+    {
+      "name": "apps_intro_invite_test_tip",
+      "value": "Limited beta slots: the link opens in a browser, sign in to your Huawei ID and tap Join to install the beta."
+    },
+    {
+      "name": "apps_intro_invite_test_copied",
+      "value": "Beta link copied to clipboard"
+    },
+    {
+      "name": "apps_intro_invite_test_failed",
+      "value": "Could not open a browser; the link was copied for manual use"
+    },
+    {
+      "name": "apps_intro_invite_test_copy",
+      "value": "Copy link"
+    },
+    {
+      "name": "settings_privacy_state_title",
+      "value": "Privacy consent status"
+    },
+    {
+      "name": "settings_privacy_intro",
+      "value": "No built-in copy here any more: the policy is hosted by AppGallery and may change, so a bundled copy inevitably goes stale. This page only does three things: show status, consent, and open the online version."
+    },
+    {
+      "name": "settings_privacy_agree",
+      "value": "Agree to privacy policy"
+    },
+    {
+      "name": "settings_privacy_reconfirm",
+      "value": "Review and re-confirm"
+    },
+    {
+      "name": "settings_privacy_view_online",
+      "value": "View online version"
+    },
+    {
+      "name": "settings_privacy_not_subscribed_tip",
+      "value": "This app is not connected to the AppGallery privacy hosting service (error 1006700003), so there is no consent record to read or revoke; only the online version is available."
+    },
+    {
+      "name": "settings_privacy_granted_tip",
+      "value": "After revoking, post-release capabilities such as update checks and in-app rating become unavailable until you consent again."
+    },
+    {
+      "name": "settings_privacy_state_label",
+      "value": "Privacy status"
+    },
+    {
+      "name": "settings_privacy_st_unsupported",
+      "value": "Privacy service not supported"
+    },
+    {
+      "name": "settings_privacy_st_not_subscribed",
+      "value": "Not connected to AppGallery privacy hosting"
+    },
+    {
+      "name": "settings_privacy_st_none",
+      "value": "Not signed"
+    },
+    {
+      "name": "settings_privacy_st_agreed",
+      "value": "Signed"
+    },
+    {
+      "name": "settings_privacy_st_revoked",
+      "value": "Revoked"
+    },
+    {
+      "name": "settings_privacy_authorize",
+      "value": "Authorize privacy policy"
+    },
+    {
+      "name": "settings_privacy_online_link",
+      "value": "View privacy policy online"
+    },
+    {
+      "name": "settings_privacy_revoked_done",
+      "value": "Privacy consent revoked"
+    },
+    {
+      "name": "settings_privacy_revoke_failed",
+      "value": "Revoke failed, try again later"
+    },
+    {
+      "name": "settings_privacy_dialog_failed",
+      "value": "Could not open the consent dialog; use View online below"
+    },
+    {
+      "name": "settings_privacy_dialog_unsupported",
+      "value": "This device does not support the system consent dialog"
+    },
+    {
+      "name": "settings_privacy_dialog_not_subscribed",
+      "value": "This app is not connected to AppGallery privacy hosting, so consent is unavailable"
+    },
+    {
+      "name": "settings_privacy_open_failed",
+      "value": "Could not get the privacy policy URL"
+    },
+    {
+      "name": "settings_privacy_hosted_title",
+      "value": "Privacy Policy"
+    },
+    {
+      "name": "settings_privacy_hosted_close",
+      "value": "Close"
+    },
+    {
+      "name": "settings_privacy_hosted_loading",
+      "value": "Loading…"
+    },
+    {
+      "name": "settings_privacy_hosted_fail",
+      "value": "Failed to load. Check your network and retry."
+    },
+    {
+      "name": "settings_privacy_hosted_retry",
+      "value": "Retry"
+    },
+    {
+      "name": "settings_privacy_hosted_browser",
+      "value": "Open in browser"
+    },
+    {
+      "name": "settings_privacy_web_load_failed",
+      "value": "Failed to load the policy. Retry or open it in a browser."
+    },
+    {
+      "name": "settings_privacy_browser_failed",
+      "value": "Could not open a browser, try again later"
+    },
+    {
+      "name": "apps_status_beta",
+      "value": "In beta test"
+    },
+    {
+      "name": "settings_help_feedback_website",
+      "value": "Company website"
+    },
+    {
+      "name": "settings_help_feedback_website_failed",
+      "value": "Could not open a browser, try again later"
+    }
+  ]
+}

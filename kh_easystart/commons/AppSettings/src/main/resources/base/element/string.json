@@ -1,0 +1,848 @@
+{
+  "string": [
+    {
+      "name": "settings_title",
+      "value": "设置"
+    },
+    {
+      "name": "settings_select_placeholder",
+      "value": "选择左侧设置项"
+    },
+    {
+      "name": "settings_group_about",
+      "value": "关于"
+    },
+    {
+      "name": "settings_group_general",
+      "value": "外观与通用"
+    },
+    {
+      "name": "settings_group_interaction",
+      "value": "互动与反馈"
+    },
+    {
+      "name": "settings_group_prefs",
+      "value": "通用偏好"
+    },
+    {
+      "name": "settings_group_storage",
+      "value": "存储与系统"
+    },
+    {
+      "name": "settings_appearance",
+      "value": "主题外观"
+    },
+    {
+      "name": "settings_appearance_desc",
+      "value": "显示模式与强调色"
+    },
+    {
+      "name": "settings_general_title",
+      "value": "通用设置"
+    },
+    {
+      "name": "settings_general_desc",
+      "value": "语言、字体大小、触感、屏幕显示与旋转方向"
+    },
+    {
+      "name": "settings_orientation",
+      "value": "屏幕方向"
+    },
+    {
+      "name": "settings_orientation_desc",
+      "value": "锁定屏幕的旋转方向"
+    },
+    {
+      "name": "opt_orientation_auto",
+      "value": "跟随系统"
+    },
+    {
+      "name": "opt_orientation_portrait",
+      "value": "竖屏"
+    },
+    {
+      "name": "opt_orientation_landscape",
+      "value": "横屏"
+    },
+    {
+      "name": "settings_font_size",
+      "value": "字体大小"
+    },
+    {
+      "name": "settings_font_size_desc",
+      "value": "标准档跟随系统字体，其余档位在此基础上缩放"
+    },
+    {
+      "name": "opt_font_xs",
+      "value": "小"
+    },
+    {
+      "name": "opt_font_sm",
+      "value": "较小"
+    },
+    {
+      "name": "opt_font_md",
+      "value": "标准"
+    },
+    {
+      "name": "opt_font_lg",
+      "value": "较大"
+    },
+    {
+      "name": "opt_font_xl",
+      "value": "大"
+    },
+    {
+      "name": "settings_display_mode",
+      "value": "显示模式"
+    },
+    {
+      "name": "settings_display_mode_desc",
+      "value": "控制应用界面的浅色与深色外观"
+    },
+    {
+      "name": "opt_follow_system",
+      "value": "跟随系统"
+    },
+    {
+      "name": "opt_light",
+      "value": "浅色"
+    },
+    {
+      "name": "opt_dark",
+      "value": "深色"
+    },
+    {
+      "name": "settings_accent_desc",
+      "value": "点按色块唤起取色面板，支持色板、光谱、滑杆三种方式；重启后自动恢复。"
+    },
+    {
+      "name": "settings_accent_reset",
+      "value": "恢复默认强调色"
+    },
+    {
+      "name": "settings_accent_preview",
+      "value": "效果预览"
+    },
+    {
+      "name": "settings_accent_preview_primary",
+      "value": "主按钮"
+    },
+    {
+      "name": "settings_accent_preview_secondary",
+      "value": "描边按钮"
+    },
+    {
+      "name": "settings_accent_preview_tag",
+      "value": "品牌标签"
+    },
+    {
+      "name": "settings_accent_restoring",
+      "value": "正在恢复上次选择…"
+    },
+    {
+      "name": "settings_language",
+      "value": "语言"
+    },
+    {
+      "name": "settings_language_desc",
+      "value": "“跟随系统”将在重启应用后生效"
+    },
+    {
+      "name": "settings_haptic",
+      "value": "触感反馈"
+    },
+    {
+      "name": "settings_haptic_desc",
+      "value": "按键点击与操作时的震动反馈"
+    },
+    {
+      "name": "settings_keep_screen_on",
+      "value": "屏幕常亮"
+    },
+    {
+      "name": "settings_keep_screen_on_desc",
+      "value": "使用时屏幕保持点亮，不自动熄灭"
+    },
+    {
+      "name": "settings_clear_cache",
+      "value": "清除缓存"
+    },
+    {
+      "name": "settings_clear_cache_desc",
+      "value": "删除使用过程中产生的临时文件"
+    },
+    {
+      "name": "settings_cache_calculating",
+      "value": "计算中…"
+    },
+    {
+      "name": "settings_clear_cache_confirm_msg",
+      "value": "将清除缓存目录中的临时文件，已下载的文件与账号数据不受影响。"
+    },
+    {
+      "name": "settings_dialog_cancel",
+      "value": "取消"
+    },
+    {
+      "name": "settings_clear_cache_ok",
+      "value": "清除"
+    },
+    {
+      "name": "settings_cache_cleared",
+      "value": "缓存已清理"
+    },
+    {
+      "name": "settings_language_restart_hint",
+      "value": "已设为跟随系统，重启应用后生效"
+    },
+    {
+      "name": "settings_about",
+      "value": "关于本应用"
+    },
+    {
+      "name": "settings_privacy",
+      "value": "隐私政策"
+    },
+    {
+      "name": "settings_terms",
+      "value": "用户协议"
+    },
+    {
+      "name": "settings_license",
+      "value": "开源许可"
+    },
+    {
+      "name": "about_version_name",
+      "value": "版本名称"
+    },
+    {
+      "name": "about_version_code",
+      "value": "版本号"
+    },
+    {
+      "name": "about_api_level",
+      "value": "API 级别"
+    },
+    {
+      "name": "about_device_type",
+      "value": "设备形态"
+    },
+    {
+      "name": "about_product_model",
+      "value": "设备型号"
+    },
+    {
+      "name": "settings_check_update",
+      "value": "检查更新"
+    },
+    {
+      "name": "settings_rate",
+      "value": "给我们评分"
+    },
+    {
+      "name": "about_open_source_repo",
+      "value": "开源仓库"
+    },
+    {
+      "name": "about_open_repo_failed",
+      "value": "无法打开链接，请稍后重试"
+    },
+    {
+      "name": "settings_market_unavailable",
+      "value": "未检测到可用的应用市场，请稍后再试"
+    },
+    {
+      "name": "settings_rawfile_missing",
+      "value": "文本暂未提供，请在应用资源中补充。"
+    },
+    {
+      "name": "settings_announcement",
+      "value": "公告"
+    },
+    {
+      "name": "settings_announcement_desc",
+      "value": "查看应用的最新动态"
+    },
+    {
+      "name": "settings_announcement_empty",
+      "value": "暂无公告"
+    },
+    {
+      "name": "settings_version_log",
+      "value": "版本更新日志"
+    },
+    {
+      "name": "settings_version_log_desc",
+      "value": "每个版本的更新记录"
+    },
+    {
+      "name": "settings_version_log_empty",
+      "value": "暂无更新记录"
+    },
+    {
+      "name": "settings_help_feedback",
+      "value": "帮助与反馈"
+    },
+    {
+      "name": "settings_help_feedback_desc",
+      "value": "常见问题与联系我们"
+    },
+    {
+      "name": "settings_help_feedback_email",
+      "value": "反馈邮箱"
+    },
+    {
+      "name": "settings_help_feedback_personal_email",
+      "value": "个人邮箱"
+    },
+    {
+      "name": "settings_help_feedback_qq_group",
+      "value": "QQ 交流群"
+    },
+    {
+      "name": "settings_feedback_copy_ok",
+      "value": "已复制"
+    },
+    {
+      "name": "settings_feedback_copy_fail",
+      "value": "复制失败，请重试"
+    },
+    {
+      "name": "settings_feedback_qq_fallback",
+      "value": "已复制群号，请手动搜索加入"
+    },
+    {
+      "name": "settings_feedback_empty",
+      "value": "暂无反馈渠道"
+    },
+    {
+      "name": "settings_developer",
+      "value": "开发者团队"
+    },
+    {
+      "name": "settings_developer_desc",
+      "value": "认识应用背后的团队"
+    },
+    {
+      "name": "settings_developer_empty",
+      "value": "暂无开发者信息"
+    },
+    {
+      "name": "settings_developer_credit_code",
+      "value": "统一社会信用代码"
+    },
+    {
+      "name": "settings_developer_icp",
+      "value": "ICP 备案"
+    },
+    {
+      "name": "settings_developer_email",
+      "value": "客服邮箱"
+    },
+    {
+      "name": "settings_developer_open_source",
+      "value": "开源主页"
+    },
+    {
+      "name": "settings_developer_contact",
+      "value": "联系方式"
+    },
+    {
+      "name": "settings_developer_copy",
+      "value": "复制"
+    },
+    {
+      "name": "settings_developer_copied",
+      "value": "已复制"
+    },
+    {
+      "name": "settings_developer_fork_tip_title",
+      "value": "开发者信息说明"
+    },
+    {
+      "name": "settings_developer_website",
+      "value": "公司官网"
+    },
+    {
+      "name": "settings_developer_homepage",
+      "value": "个人主页"
+    },
+    {
+      "name": "settings_developer_qr_hint",
+      "value": "用手机扫码打开"
+    },
+    {
+      "name": "settings_developer_fork_tip_body",
+      "value": "本页展示应用内置的公司与个人信息（来源：developer.json）。\n\n如果你基于本模板 fork 自己的产品，请替换为贵单位真实信息：\n· 公司全称、统一社会信用代码、ICP 备案号\n· 官方邮箱与开源主页（GitHub / Gitee / AtomGit）\n· 开发者姓名、职务、简介与个人链接\n\n替换位置：commons/AppSettings/src/main/resources/rawfile/developer.json"
+    },
+    {
+      "name": "settings_sdk_list",
+      "value": "第三方 SDK 清单"
+    },
+    {
+      "name": "settings_info_replace_hint",
+      "value": "模板自带的真实信息，可直接参考；fork 后请替换为你自己的项目信息"
+    },
+    {
+      "name": "settings_sdk_list_desc",
+      "value": "应用使用的第三方组件与来源"
+    },
+    {
+      "name": "settings_share",
+      "value": "分享给朋友"
+    },
+    {
+      "name": "settings_share_desc",
+      "value": "把应用推荐给身边的人"
+    },
+    {
+      "name": "settings_system_settings",
+      "value": "系统设置"
+    },
+    {
+      "name": "settings_system_settings_desc",
+      "value": "通知、权限等系统侧配置"
+    },
+    {
+      "name": "settings_data_invalid",
+      "value": "内容暂不可用，请稍后再试"
+    },
+    {
+      "name": "settings_footer_copyright",
+      "value": "© %s %s"
+    },
+    {
+      "name": "settings_footer_icp",
+      "value": ""
+    },
+    {
+      "name": "settings_group_privacy",
+      "value": "隐私与合规"
+    },
+    {
+      "name": "settings_check_update_desc",
+      "value": "与已上架版本比对；不可用时跳转应用市场"
+    },
+    {
+      "name": "settings_rate_desc",
+      "value": "应用内评分，不离开当前应用"
+    },
+    {
+      "name": "settings_privacy_desc",
+      "value": "离线副本，可在页内浏览在线版"
+    },
+    {
+      "name": "settings_terms_desc",
+      "value": "离线副本，可在页内浏览在线版"
+    },
+    {
+      "name": "settings_privacy_revoke",
+      "value": "撤销授权"
+    },
+    {
+      "name": "settings_privacy_revoke_desc",
+      "value": "撤回后检查更新、评分等服务将不可用"
+    },
+    {
+      "name": "settings_privacy_revoke_msg",
+      "value": "撤销后可随时重新签署。撤销期间，检查更新、应用内评分等能力不可用。确定撤销吗？"
+    },
+    {
+      "name": "settings_privacy_revoked",
+      "value": "已撤回隐私授权"
+    },
+    {
+      "name": "settings_privacy_unavailable",
+      "value": "当前环境不支持或未接入隐私托管服务"
+    },
+    {
+      "name": "settings_privacy_local",
+      "value": "网络不可用，已显示离线副本"
+    },
+    {
+      "name": "settings_update_checking",
+      "value": "检查中…"
+    },
+    {
+      "name": "settings_update_latest",
+      "value": "已是最新"
+    },
+    {
+      "name": "settings_update_available",
+      "value": "发现新版本"
+    },
+    {
+      "name": "settings_update_unavailable",
+      "value": "暂不可用"
+    },
+    {
+      "name": "settings_update_none",
+      "value": "已是最新版本"
+    },
+    {
+      "name": "settings_update_failed",
+      "value": "已跳转应用市场，可在详情页更新"
+    },
+    {
+      "name": "settings_update_not_foreground",
+      "value": "请保持应用在前台后重试"
+    },
+    {
+      "name": "settings_update_privacy",
+      "value": "请先同意隐私协议"
+    },
+    {
+      "name": "settings_update_network",
+      "value": "网络异常，请稍后重试"
+    },
+    {
+      "name": "settings_update_throttled",
+      "value": "操作过于频繁，请稍后再试"
+    },
+    {
+      "name": "settings_rate_not_signed_in",
+      "value": "请先登录华为账号"
+    },
+    {
+      "name": "settings_rate_already",
+      "value": "你已评价过，感谢支持"
+    },
+    {
+      "name": "settings_rate_failed",
+      "value": "已跳转应用市场，可在详情页评价"
+    },
+    {
+      "name": "settings_icon_title",
+      "value": "应用图标"
+    },
+    {
+      "name": "settings_icon_desc",
+      "value": "由应用市场配置的动态图标，切换后桌面生效"
+    },
+    {
+      "name": "settings_icon_default",
+      "value": "默认图标"
+    },
+    {
+      "name": "settings_icon_item",
+      "value": "图标 %d"
+    },
+    {
+      "name": "settings_icon_applied",
+      "value": "图标已切换"
+    },
+    {
+      "name": "settings_icon_failed",
+      "value": "图标切换失败，已恢复原选择"
+    },
+    {
+      "name": "settings_privacy_revoke_ok",
+      "value": "撤回"
+    },
+    {
+      "name": "settings_theme_preset_title",
+      "value": "主题包"
+    },
+    {
+      "name": "settings_theme_preset_desc",
+      "value": "一套主题包 = 一整套配色基线（含深色变体），选中后所有页面与系统组件同步换色；强调色可在其上单点微调。"
+    },
+    {
+      "name": "settings_app_matrix",
+      "value": "应用矩阵"
+    },
+    {
+      "name": "settings_app_matrix_desc",
+      "value": "趣开发系列 · 4 个应用"
+    },
+    {
+      "name": "apps_intro",
+      "value": "这四个应用共用同一套 ArkTS 基线：quizzyjoy 三库 + commons 应用域 + features 业务域，各自只替换产品层。"
+    },
+    {
+      "name": "apps_easystart_name",
+      "value": "趣开发"
+    },
+    {
+      "name": "apps_easystart_desc",
+      "value": "四端模板与组件演示，内置开发教程与开发工具"
+    },
+    {
+      "name": "apps_easymath_name",
+      "value": "数易"
+    },
+    {
+      "name": "apps_easymath_desc",
+      "value": "题库、教材精选与每日一题"
+    },
+    {
+      "name": "apps_vibestereo_name",
+      "value": "临境声场"
+    },
+    {
+      "name": "apps_vibestereo_desc",
+      "value": "音乐可视化播放器，本地曲库与频谱"
+    },
+    {
+      "name": "apps_easytools_name",
+      "value": "随易工具箱"
+    },
+    {
+      "name": "apps_easytools_desc",
+      "value": "随机决策 / 计算编码 / 生活效率 / 传感工具：56 项本地工具，即点即用"
+    },
+    {
+      "name": "apps_status_self",
+      "value": "当前应用"
+    },
+    {
+      "name": "apps_status_published",
+      "value": "已上架"
+    },
+    {
+      "name": "apps_fork_tip",
+      "value": "本页是模板自带的产品矩阵示例，fork 后替换为你自己的应用列表（AppMatrix.ets）。"
+    },
+    {
+      "name": "apps_status_unpublished",
+      "value": "待上架"
+    },
+    {
+      "name": "settings_offline_open_online",
+      "value": "浏览在线版"
+    },
+    {
+      "name": "settings_privacy_query_link",
+      "value": "查询隐私链接"
+    },
+    {
+      "name": "apps_site_open_failed",
+      "value": "无法打开官网，请检查网络或稍后再试"
+    },
+    {
+      "name": "apps_intro_sheet_title",
+      "value": "应用介绍"
+    },
+    {
+      "name": "apps_intro_shot_caption",
+      "value": "产品截图"
+    },
+    {
+      "name": "apps_intro_open_site",
+      "value": "打开产品官网"
+    },
+    {
+      "name": "apps_intro_site_tip",
+      "value": "应用尚未上架或本机未安装，可先到产品官网了解功能与进展。"
+    },
+    {
+      "name": "apps_intro_open_app",
+      "value": "打开应用"
+    },
+    {
+      "name": "apps_intro_app_missing",
+      "value": "本机未安装该应用"
+    },
+    {
+      "name": "apps_intro_qq_title",
+      "value": "交流群"
+    },
+    {
+      "name": "apps_intro_qq_join",
+      "value": "一键加群"
+    },
+    {
+      "name": "apps_intro_qq_failed",
+      "value": "无法打开 QQ 群链接，请检查是否安装 QQ"
+    },
+    {
+      "name": "apps_intro_seg_intro",
+      "value": "简介"
+    },
+    {
+      "name": "apps_intro_seg_group",
+      "value": "交流群"
+    },
+    {
+      "name": "apps_intro_seg_detail",
+      "value": "详情"
+    },
+    {
+      "name": "apps_intro_group_tip",
+      "value": "使用问题、建议与 bug 反馈都欢迎发在群里；也可以扫码或用群号搜索加入。"
+    },
+    {
+      "name": "apps_intro_group_number_label",
+      "value": "群号"
+    },
+    {
+      "name": "apps_intro_group_copy",
+      "value": "复制群号"
+    },
+    {
+      "name": "apps_intro_group_copied",
+      "value": "群号已复制，可在 QQ 中搜索加入"
+    },
+    {
+      "name": "apps_intro_group_qr_tip",
+      "value": "手机 QQ 扫码入群，或点按钮直接跳转。"
+    },
+    {
+      "name": "apps_intro_group_search_tip",
+      "value": "该群未提供扫码入口，复制群号后到 QQ 搜索加入。"
+    },
+    {
+      "name": "apps_intro_detail_source",
+      "value": "以上内容取自产品官网的介绍卡片。"
+    },
+    {
+      "name": "apps_intro_join_invite_test",
+      "value": "参加内测"
+    },
+    {
+      "name": "apps_intro_invite_test_tip",
+      "value": "内测名额有限：链接会在浏览器打开，登录华为账号后点「参加」即可安装测试版。"
+    },
+    {
+      "name": "apps_intro_invite_test_copied",
+      "value": "已将内测链接复制到剪贴板"
+    },
+    {
+      "name": "apps_intro_invite_test_failed",
+      "value": "无法打开浏览器，已复制链接，请手动到浏览器打开"
+    },
+    {
+      "name": "apps_intro_invite_test_copy",
+      "value": "复制链接"
+    },
+    {
+      "name": "settings_privacy_state_title",
+      "value": "隐私政策状态"
+    },
+    {
+      "name": "settings_privacy_intro",
+      "value": "本页不再内置政策全文：政策由应用市场托管并可能更新，内置副本必然过期。这里只做三件事——查看状态、同意、随时查看在线版。"
+    },
+    {
+      "name": "settings_privacy_agree",
+      "value": "同意隐私政策"
+    },
+    {
+      "name": "settings_privacy_reconfirm",
+      "value": "重新确认隐私政策"
+    },
+    {
+      "name": "settings_privacy_view_online",
+      "value": "查看隐私政策在线版"
+    },
+    {
+      "name": "settings_privacy_not_subscribed_tip",
+      "value": "本应用未接入应用市场隐私托管服务（错误码 1006700003）：系统侧没有可用的签署记录，授权与撤回暂不可用，仅可查看在线版。接入方式见 AGC「隐私政策」。"
+    },
+    {
+      "name": "settings_privacy_granted_tip",
+      "value": "撤销后，检查更新、应用内评分等上架后能力会随之不可用，直到你重新同意。"
+    },
+    {
+      "name": "settings_privacy_state_label",
+      "value": "隐私政策状态"
+    },
+    {
+      "name": "settings_privacy_st_unsupported",
+      "value": "当前设备不支持隐私服务"
+    },
+    {
+      "name": "settings_privacy_st_not_subscribed",
+      "value": "未接入应用市场隐私托管"
+    },
+    {
+      "name": "settings_privacy_st_none",
+      "value": "未签署"
+    },
+    {
+      "name": "settings_privacy_st_agreed",
+      "value": "已签署"
+    },
+    {
+      "name": "settings_privacy_st_revoked",
+      "value": "已撤回"
+    },
+    {
+      "name": "settings_privacy_authorize",
+      "value": "隐私政策授权"
+    },
+    {
+      "name": "settings_privacy_online_link",
+      "value": "查看隐私政策在线版"
+    },
+    {
+      "name": "settings_privacy_revoked_done",
+      "value": "已撤销隐私授权"
+    },
+    {
+      "name": "settings_privacy_revoke_failed",
+      "value": "撤销失败，请稍后重试"
+    },
+    {
+      "name": "settings_privacy_dialog_failed",
+      "value": "未能拉起隐私弹窗，可点下方「查看隐私政策在线版」"
+    },
+    {
+      "name": "settings_privacy_dialog_unsupported",
+      "value": "当前设备不支持系统隐私弹窗"
+    },
+    {
+      "name": "settings_privacy_dialog_not_subscribed",
+      "value": "本应用未接入应用市场隐私托管，暂时无法授权"
+    },
+    {
+      "name": "settings_privacy_open_failed",
+      "value": "无法获取隐私政策地址"
+    },
+    {
+      "name": "settings_privacy_hosted_title",
+      "value": "隐私政策"
+    },
+    {
+      "name": "settings_privacy_hosted_close",
+      "value": "关闭"
+    },
+    {
+      "name": "settings_privacy_hosted_loading",
+      "value": "正在加载…"
+    },
+    {
+      "name": "settings_privacy_hosted_fail",
+      "value": "加载失败，请检查网络后重试"
+    },
+    {
+      "name": "settings_privacy_hosted_retry",
+      "value": "重试"
+    },
+    {
+      "name": "settings_privacy_hosted_browser",
+      "value": "用浏览器打开"
+    },
+    {
+      "name": "settings_privacy_web_load_failed",
+      "value": "隐私政策加载失败，可重试或改用浏览器打开"
+    },
+    {
+      "name": "settings_privacy_browser_failed",
+      "value": "无法打开浏览器，请稍后重试"
+    },
+    {
+      "name": "apps_status_beta",
+      "value": "内测中"
+    },
+    {
+      "name": "settings_help_feedback_website",
+      "value": "公司官网"
+    },
+    {
+      "name": "settings_help_feedback_website_failed",
+      "value": "无法打开浏览器，请稍后重试"
+    }
+  ]
+}

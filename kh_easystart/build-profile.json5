@@ -1,0 +1,236 @@
+{
+  app: {
+    signingConfigs: [
+      {
+        name: 'default',
+        type: 'HarmonyOS',
+        material: {
+          certpath: 'C:\\Users\\GOODS-Laptop\\.ohos\\config\\default_hm_easystart_aMBDdlWKL97MUFOPYpRCseGbp2HgchKZVPVbbiBBUY=.cer',
+          keyAlias: 'debugKey',
+          keyPassword: '0000001bae3142f38c85476e75d9496f5d98163e6775d5a7e8ca36a46e3c36765718f52172dea021fbb939',
+          profile: 'C:\\Users\\GOODS-Laptop\\.ohos\\config\\default_hm_easystart_aMBDdlWKL97MUFOPYpRCseGbp2HgchKZVPVbbiBBUY=.p7b',
+          signAlg: 'SHA256withECDSA',
+          storeFile: 'C:\\Users\\GOODS-Laptop\\.ohos\\config\\default_hm_easystart_aMBDdlWKL97MUFOPYpRCseGbp2HgchKZVPVbbiBBUY=.p12',
+          storePassword: '0000001bae3142f38c85476e75d9496f5d98163e6775d5a7e8ca36a46e3c36765718f52172dea021fbb939',
+        },
+      },
+      {
+        name: 'release',
+        type: 'HarmonyOS',
+        material: {
+          storeFile: 'D:/Project/QuizzyJoy/Profile/hm/QuizzyJoy.p12',
+          storePassword: '0000001C6CF5A65E95C323C486F6D6297550F498949B3116C64F37D44B9F5A6FBFF1FE503428C949E99B8EA7',
+          keyAlias: 'QuizzyJoy',
+          keyPassword: '0000001C769E5C8DF4718F235061793F848E25F446062FA6DB35AE8FD73ABAA250FBD4813ED730A181D8B8E2',
+          signAlg: 'SHA256withECDSA',
+          profile: 'D:/Project/EasyStart/Profile/签名/hm/EasyStartProfileRelease.p7b',
+          certpath: 'D:/Project/QuizzyJoy/Profile/hm/QuizzyJoy发布证书.cer',
+        },
+      },
+    ],
+    products: [
+      {
+        name: 'default',
+        signingConfig: 'default',
+        compileSdkVersion: '6.1.0(23)',
+        targetSdkVersion: '6.1.0(23)',
+        compatibleSdkVersion: '6.1.0(23)',
+        runtimeOS: 'OpenHarmony',
+        buildOption: {
+          strictMode: {
+            caseSensitiveCheck: true,
+            useNormalizedOHMUrl: true,
+          },
+        },
+      },
+    ],
+    buildModeSet: [
+      {
+        name: 'debug',
+      },
+      {
+        name: 'release',
+      },
+    ],
+  },
+  modules: [
+    {
+      name: 'entry',
+      srcPath: './product/entry',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: [
+            'default',
+          ],
+        },
+      ],
+    },
+    {
+      name: 'entry_pc',
+      srcPath: './product/entry_pc',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: [
+            'default',
+          ],
+        },
+      ],
+    },
+    // v3.88 本版本暂缓 TV 端：模块从构建列表移除（目录与代码保留，恢复时把下面这块加回即可）。
+    // {
+    //   name: 'entry_tv',
+    //   srcPath: './product/entry_tv',
+    //   targets: [
+    //     { name: 'default', applyToProducts: ['default'] },
+    //   ],
+    // },
+    // v3.95 上架前准备：本版本只上手机 / 平板 / PC（三端两包 = entry + entry_pc），
+    // 手表模块从构建列表移除（目录与代码全部保留，恢复时把下面这块加回即可）。
+    // {
+    //   name: 'entry_wearable',
+    //   srcPath: './product/entry_wearable',
+    //   targets: [
+    //     {
+    //       name: 'default',
+    //       applyToProducts: [
+    //         'default',
+    //       ],
+    //     },
+    //   ],
+    // },
+    {
+      name: 'Foundation',
+      srcPath: './quizzyjoy/Foundation',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: [
+            'default',
+          ],
+        },
+      ],
+    },
+    {
+      name: 'Platform',
+      srcPath: './quizzyjoy/Platform',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: [
+            'default',
+          ],
+        },
+      ],
+    },
+    {
+      name: 'AppCommon',
+      srcPath: './commons/AppCommon',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: [
+            'default',
+          ],
+        },
+      ],
+    },
+    {
+      name: 'AppPreferences',
+      srcPath: './commons/AppPreferences',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: [
+            'default',
+          ],
+        },
+      ],
+    },
+    {
+      name: 'AppRoutes',
+      srcPath: './commons/AppRoutes',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: [
+            'default',
+          ],
+        },
+      ],
+    },
+    {
+      name: 'AppSettings',
+      srcPath: './commons/AppSettings',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: [
+            'default',
+          ],
+        },
+      ],
+    },
+    {
+      name: 'AppComponent',
+      srcPath: './commons/AppComponent',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: [
+            'default',
+          ],
+        },
+      ],
+    },
+    {
+      name: 'VitalUI',
+      srcPath: './quizzyjoy/VitalUI',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: [
+            'default',
+          ],
+        },
+      ],
+    },
+    {
+      name: 'HomeFeature',
+      srcPath: './features/HomeFeature',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: [
+            'default',
+          ],
+        },
+      ],
+    },
+    {
+      name: 'DemoFeature',
+      srcPath: './features/DemoFeature',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: [
+            'default',
+          ],
+        },
+      ],
+    },
+    {
+      name: 'WidgetCommon',
+      srcPath: './features/WidgetCommon',
+      targets: [
+        {
+          name: 'default',
+          applyToProducts: [
+            'default',
+          ],
+        },
+      ],
+    },
+  ],
+}

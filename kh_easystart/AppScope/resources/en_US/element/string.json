@@ -1,0 +1,24 @@
+{
+  "string": [
+    {
+      "name": "app_name",
+      "value": "EasyStart"
+    },
+    {
+      "name": "tab_home",
+      "value": "Examples"
+    },
+    {
+      "name": "tab_gallery",
+      "value": "Learn"
+    },
+    {
+      "name": "tab_demo",
+      "value": "Examples"
+    },
+    {
+      "name": "tab_device",
+      "value": "Dev Tools"
+    }
+  ]
+}

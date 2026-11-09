@@ -1,0 +1,52 @@
+{
+  "string": [
+    {
+      "name": "home_item_settings_title",
+      "value": "設定中心"
+    },
+    {
+      "name": "home_item_settings_desc",
+      "value": "顯示模式 / 強調色 / 語言 / 字號 / 觸感 / 螢幕方向 / 清快取 / 關於與政策許可"
+    },
+    {
+      "name": "home_item_detail_title",
+      "value": "詳情頁範式"
+    },
+    {
+      "name": "home_item_detail_desc",
+      "value": "「列表 → 詳情」標準骨架：徽標 + 元資訊 + 正文 + 操作條（寬螢幕落 Split 右欄）"
+    },
+    {
+      "name": "home_item_detail_tag_1",
+      "value": "詳情範式"
+    },
+    {
+      "name": "home_item_detail_tag_2",
+      "value": "Split 適配"
+    },
+    {
+      "name": "home_item_detail_tag_3",
+      "value": "分享接入"
+    },
+    {
+      "name": "home_item_detail_body_1",
+      "value": "本頁是「列表 → 詳情」標準範式：從能力目錄進入，寬螢幕（lg 以上）由 HdsNavigation 的 Split 模式自動落到右欄，窄螢幕為整頁 push。"
+    },
+    {
+      "name": "home_item_detail_body_2",
+      "value": "結構自上而下：品牌徽標 + 標題副標題 → 元資訊標籤列 → 正文段落 → 底部操作條（分享 / 收藏）。"
+    },
+    {
+      "name": "home_item_detail_body_3",
+      "value": "導航紀律：detail 視圖不感知路由（不 import RouterManager），點擊經 @Event 上拋給入口裝配層；分享機制由 Platform 的 ShareHelper 承擔，頁面只決定「分享什麼」。"
+    },
+    {
+      "name": "home_item_account_title",
+      "value": "帳號登入頁範式"
+    },
+    {
+      "name": "home_item_account_desc",
+      "value": "手機號 + 驗證碼 / 第三方登入 / 註銷入口的完整登入頁骨架（預覽態，未接帳號體系）"
+    }
+  ]
+}

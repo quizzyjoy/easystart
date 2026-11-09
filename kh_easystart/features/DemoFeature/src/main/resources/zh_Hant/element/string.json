@@ -1,0 +1,408 @@
+{
+  "string": [
+    {
+      "name": "examples_intro",
+      "value": "一次開發、四端部署的鴻蒙模板骨架：點開任一卡片進入下一級。"
+    },
+    {
+      "name": "examples_card_gallery_title",
+      "value": "元件範例"
+    },
+    {
+      "name": "examples_card_gallery_desc",
+      "value": "應用級單元件對照：按鈕 / 標籤 / 平台能力 / 控件工廠 / 動效"
+    },
+    {
+      "name": "examples_card_vitalui_title",
+      "value": "VitalUI 元件"
+    },
+    {
+      "name": "examples_card_vitalui_desc",
+      "value": "@quizzyjoy/vitalui 庫內元件：圖表 / 載入 / 取色器 / 狀態容器"
+    },
+    {
+      "name": "examples_card_scene_title",
+      "value": "場景範例"
+    },
+    {
+      "name": "examples_card_scene_desc",
+      "value": "可整體複製的頁面範式：回饋 / 看板 / 表單 / 列表 / 搜尋 / 分屏"
+    },
+    {
+      "name": "examples_card_capability_title",
+      "value": "模板能力"
+    },
+    {
+      "name": "examples_card_capability_desc",
+      "value": "設定中心 / 詳情頁範式 / 帳號登入頁：模板已裝好的三塊基礎設施"
+    },
+    {
+      "name": "examples_card_tokens_title",
+      "value": "設計權杖"
+    },
+    {
+      "name": "examples_card_tokens_desc",
+      "value": "字階 / 圓角 / 間距 / 描邊 / 陰影 / 觸控目標 / 色彩全量對照"
+    },
+    {
+      "name": "examples_card_about_title",
+      "value": "關於模板"
+    },
+    {
+      "name": "examples_card_about_desc",
+      "value": "這是什麼 / 怎麼用 / 如何 fork：上手路徑與目錄約定"
+    },
+    {
+      "name": "gallery_group_act_title",
+      "value": "操作與狀態"
+    },
+    {
+      "name": "gallery_group_act_desc",
+      "value": "按鈕六形態（含載入 / 停用）+ 標籤五檔語義（含可關閉）"
+    },
+    {
+      "name": "gallery_group_input_title",
+      "value": "輸入與檢索"
+    },
+    {
+      "name": "gallery_group_input_desc",
+      "value": "搜尋列受控 + 300ms 防抖，送出與取消分流回呼"
+    },
+    {
+      "name": "gallery_group_feedback_title",
+      "value": "回饋與容器"
+    },
+    {
+      "name": "gallery_group_feedback_desc",
+      "value": "輕提示 / 失敗提示 / 確認對話框 + ActionCard 卡片容器"
+    },
+    {
+      "name": "gallery_group_overlay_title",
+      "value": "彈層與選擇器"
+    },
+    {
+      "name": "gallery_group_overlay_desc",
+      "value": "日期 / 農曆 / 時間 / 日曆 / 文字輪播 + Sheet，另含 Popup / Menu / ContextMenu / ContentCover"
+    },
+    {
+      "name": "gallery_group_responsive_title",
+      "value": "響應式與權杖"
+    },
+    {
+      "name": "gallery_group_responsive_desc",
+      "value": "響應式 DSL 規則求值 + 折疊態折痕 + 49 色彩權杖對照"
+    },
+    {
+      "name": "gallery_group_platform_title",
+      "value": "平台能力"
+    },
+    {
+      "name": "gallery_group_platform_desc",
+      "value": "沉浸式避讓 / 系統分享 / 選圖 / 剪貼簿與安全元件"
+    },
+    {
+      "name": "gallery_group_app_title",
+      "value": "應用元件與動效"
+    },
+    {
+      "name": "gallery_group_app_desc",
+      "value": "AppComponent 回饋族 / modifier 族 / 控件工廠 + 動效規範"
+    },
+    {
+      "name": "vitalui_group_chart_title",
+      "value": "資料圖表"
+    },
+    {
+      "name": "vitalui_group_chart_desc",
+      "value": "四圖表聚合：玫瑰 / 餅 / 季度玫瑰 / 雷達（Canvas 自繪，可點選）"
+    },
+    {
+      "name": "vitalui_group_loading_title",
+      "value": "載入與骨架"
+    },
+    {
+      "name": "vitalui_group_loading_desc",
+      "value": "CommonLoading 四形態 + SkeletonBlock 骨架屏"
+    },
+    {
+      "name": "vitalui_group_color_title",
+      "value": "顏色選擇器"
+    },
+    {
+      "name": "vitalui_group_color_desc",
+      "value": "CommonColorPicker + ColorMath 色彩數學（Hex / RGB / HSL 互轉）"
+    },
+    {
+      "name": "vitalui_group_state_title",
+      "value": "狀態與列表"
+    },
+    {
+      "name": "vitalui_group_state_desc",
+      "value": "StateContainer 四態 + RefreshList 下拉刷新狀態機"
+    },
+    {
+      "name": "scene_feedback_title",
+      "value": "回饋流"
+    },
+    {
+      "name": "scene_feedback_desc",
+      "value": "提交失敗重試鏈路 / 危險確認 / 篩選 Sheet 多選回寫"
+    },
+    {
+      "name": "scene_charts_title",
+      "value": "資料看板"
+    },
+    {
+      "name": "scene_charts_desc",
+      "value": "四圖表斷點柵格 + 深淺色聯動重繪 + 選中詳情聯動"
+    },
+    {
+      "name": "scene_form_title",
+      "value": "表單範式"
+    },
+    {
+      "name": "scene_form_desc",
+      "value": "AppFormField 受控域 + 逐域校驗紅線 + 提交確認閉環"
+    },
+    {
+      "name": "scene_list_title",
+      "value": "列表四態"
+    },
+    {
+      "name": "scene_list_desc",
+      "value": "StateContainer 四態切換 + RefreshList 刷新與分頁"
+    },
+    {
+      "name": "scene_search_title",
+      "value": "搜尋場景"
+    },
+    {
+      "name": "scene_search_desc",
+      "value": "CommonSearchBar 防抖受控 + 熱詞 / 結果 / 空態"
+    },
+    {
+      "name": "scene_hover_title",
+      "value": "懸停態分屏"
+    },
+    {
+      "name": "scene_hover_desc",
+      "value": "折疊屏半折疊（帳篷態）真實折痕分屏範例"
+    },
+    {
+      "name": "examples_card_engineering_title",
+      "value": "工程能力"
+    },
+    {
+      "name": "examples_card_engineering_desc",
+      "value": "權限 / 長列表 / 無障礙：三道橫切能力的可運行範式"
+    },
+    {
+      "name": "engineering_permission_title",
+      "value": "執行時權限"
+    },
+    {
+      "name": "engineering_permission_desc",
+      "value": "申請 → 系統彈窗 → 拒絕 → 去設定，四段閉環"
+    },
+    {
+      "name": "engineering_network_title",
+      "value": "網路請求"
+    },
+    {
+      "name": "engineering_network_desc",
+      "value": "2xx / 非 2xx / 逾時三型收場，含回應體預覽"
+    },
+    {
+      "name": "engineering_listperf_title",
+      "value": "長列表效能"
+    },
+    {
+      "name": "engineering_listperf_desc",
+      "value": "ForEach 2000 列 vs LazyForEach 6 列的實測對照"
+    },
+    {
+      "name": "engineering_a11y_title",
+      "value": "無障礙"
+    },
+    {
+      "name": "engineering_a11y_desc",
+      "value": "text / level / group / description 的「錯誤 vs 正確」對照"
+    },
+    {
+      "name": "examples_card_layout_title",
+      "value": "佈局範例"
+    },
+    {
+      "name": "examples_card_layout_desc",
+      "value": "瀑布流 / 列表分組 / 網格跨格 / 自適應七能力：一多佈局的可運行範式"
+    },
+    {
+      "name": "layout_waterflow_title",
+      "value": "瀑布流"
+    },
+    {
+      "name": "layout_waterflow_desc",
+      "value": "不等高卡片 + 欄數 2/3/4 + SLIDING_WINDOW 切欄不重建"
+    },
+    {
+      "name": "layout_list_title",
+      "value": "列表佈局"
+    },
+    {
+      "name": "layout_list_desc",
+      "value": "分組吸頂 + lanes 多欄 + 側滑 + 分組定位"
+    },
+    {
+      "name": "layout_grid_title",
+      "value": "網格佈局"
+    },
+    {
+      "name": "layout_grid_desc",
+      "value": "只設欄可滾 / 欄列都設定死 / 跨列跨行"
+    },
+    {
+      "name": "layout_adaptive_title",
+      "value": "自適應七能力"
+    },
+    {
+      "name": "layout_adaptive_desc",
+      "value": "拉伸 / 均分 / 佔比 / 縮放 / 延伸 / 隱藏 / 折行"
+    },
+    {
+      "name": "demo_account_title",
+      "value": "帳號登錄"
+    },
+    {
+      "name": "demo_account_preview_note",
+      "value": "預覽模板：帳號体係尚未接入，以下操作仅作交互演示。"
+    },
+    {
+      "name": "demo_account_preview_toast",
+      "value": "預覽模板：該功能暂未接入"
+    },
+    {
+      "name": "demo_account_phone_hint",
+      "value": "請輸入手機號"
+    },
+    {
+      "name": "demo_account_code_hint",
+      "value": "請輸入驗證碼"
+    },
+    {
+      "name": "demo_account_get_code",
+      "value": "获取驗證碼"
+    },
+    {
+      "name": "demo_account_login",
+      "value": "登錄"
+    },
+    {
+      "name": "demo_account_third_party",
+      "value": "第三方登錄"
+    },
+    {
+      "name": "demo_account_delete",
+      "value": "註銷帳號"
+    },
+    {
+      "name": "demo_account_delete_desc",
+      "value": "註銷後帳號数据將被刪除"
+    },
+    {
+      "name": "layout_rtl_title",
+      "value": "RTL 與雙向文字"
+    },
+    {
+      "name": "layout_rtl_desc",
+      "value": "Direction.Rtl 鏡像 / 阿拉伯文混排 / 圖示鏡像 / 數字在地化"
+    },
+    {
+      "name": "layout_rtl_heading",
+      "value": "RTL 與雙向文字"
+    },
+    {
+      "name": "layout_rtl_intro",
+      "value": "阿拉伯語等 RTL 語言不需要寫第二套佈局，但也不是「把根容器方向改成 Rtl 就完事」：direction 在 Column 上不生效、left/right 不會鏡像、textAlign 的落位跟著方向走。本頁五塊，每塊對應一條容易寫錯的官方規則（依據 ts-universal-attributes-location 與 UI 國際化指南）。"
+    },
+    {
+      "name": "layout_rtl_bidi_sample",
+      "value": "مرحبا بالعالم — Hello 你好世界"
+    },
+    {
+      "name": "layout_rtl_bidi_hint",
+      "value": "實作要點：混合方向文字用 U+2067 RLI / U+2069 PDI 包住，避免「：」這類中性標點跳到錯誤一側。"
+    },
+    {
+      "name": "layout_rtl_footer",
+      "value": "fork 後接阿拉伯語：把 AppBootstrap 裡根容器的 direction 從 Ltr 改成 Rtl，並補 ar-EG / ar-SA 資源目錄；本頁的局部 RTL 寫法可整段刪掉。"
+    },
+    {
+      "name": "gesture_title",
+      "value": "手勢與拖曳"
+    },
+    {
+      "name": "gesture_desc",
+      "value": "拖曳排序 / 捏合縮放 / 組合手勢（Exclusive）"
+    },
+    {
+      "name": "gesture_heading",
+      "value": "手勢與拖曳"
+    },
+    {
+      "name": "gesture_intro",
+      "value": "手勢不是「加了就能用」的裝飾：拖曳要自己管狀態遷移、捏合要區分基準與增量、雙擊與長按同元素時必須顯式宣告互斥模式。本頁三塊各是一類真實寫法的完整閉環。"
+    },
+    {
+      "name": "gesture_footer",
+      "value": "fork 提示：拖曳排序若需要跨容器（列表之間搬條目），要把 onDragStart 的回傳值改成 CustomBuilder 並配合 onDrop 的 extraParams 傳來源標識；本頁演示的是同一容器內重排。"
+    },
+    {
+      "name": "rdb_title",
+      "value": "關聯式資料庫 RDB"
+    },
+    {
+      "name": "rdb_desc",
+      "value": "建表 / 增刪改查 / RdbPredicates 條件 / 寫後回查"
+    },
+    {
+      "name": "rdb_heading",
+      "value": "關聯式資料庫 RDB"
+    },
+    {
+      "name": "rdb_intro",
+      "value": "演示一條完整的持久化鏈路：進頁面開庫建表 → 增 → 寫後重新查詢 → 改 → 刪。所有寫操作完成都重新 query，因為 RDB 是外部真相，本地快取一旦不同步就會出現「刪了又回來」這種最難查的問題。"
+    },
+    {
+      "name": "rdb_footer",
+      "value": "fork 提示：單表 CRUD 只夠演示。真實業務要按 version 遞增寫遷移（ALTER TABLE），列表改成分頁查詢 + 局部刷新，敏感欄位用 SQLCipher 加密庫（StoreConfig.encrypt）。"
+    },
+    {
+      "name": "rdb_init_failed",
+      "value": "資料庫初始化失敗"
+    },
+    {
+      "name": "layout_grid_heading",
+      "value": "網格佈局 Grid"
+    },
+    {
+      "name": "layout_grid_intro",
+      "value": "Grid 出多列靠 columnsTemplate：切列數只改一行模板，網格自動重排。本頁 24 格假資料，頂部切 2/3/4/5 列，另附官方的「不等寬列」寫法 1fr 2fr 1fr。"
+    },
+    {
+      "name": "layout_grid_footer",
+      "value": "fork 提示：只設 columnsTemplate 時 Grid 可滾；同時設 rowsTemplate 就變成「定死不可滾」。跨格分兩套互斥方案——只設一個模板時用 irregularIndexes + onGetIrregularSizeByIndex，兩個模板都設時用 onGetRectByIndex。"
+    },
+    {
+      "name": "layout_list_heading",
+      "value": "列表佈局 List"
+    },
+    {
+      "name": "layout_list_intro",
+      "value": "List 出多列靠 lanes(n)——不是 Grid。等寬等高的條目流優先使用 List：它自帶懶加載與滾動，比 Grid 省記憶體。本頁 24 條假資料，頂部切 1/2/3 列。"
+    },
+    {
+      "name": "layout_list_footer",
+      "value": "fork 提示：列表「四態」（Loading / Empty / Error / Success）在「狀態與列表」頁已完整演示；分組吸頂用 ListItemGroup + sticky，側滑用 swipeAction。本頁只講多設備佈局，不重複那些內容。"
+    }
+  ]
+}

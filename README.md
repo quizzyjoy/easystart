@@ -19,6 +19,7 @@
 |---|---|
 | DevEco Studio | 6.1.0 及以上（或 26.x） |
 | HarmonyOS SDK | 6.1.0(23) 起，推荐 26.0.0 |
+| OpenHarmony SDK | 仅 `kh_easystart/`（开鸿线）需要：6.1.0(23)；`local.properties` 的 `sdk.dir` 指向 SDK 根（如 `C:/Develop/OpenHarmony`） |
 | Node.js | 18+ |
 
 ### 导入与构建
@@ -37,6 +38,30 @@ cd hm_easystart
 
 > **签名说明**：本仓库**不提供任何签名材料**。`signingConfigs` 默认为空数组，未配签名时只能产出未签名包。
 
+### 开鸿（OpenHarmony）线：`kh_easystart/`
+
+`kh_easystart/` 是 `hm_easystart/` 的**开鸿移植线**（`[kh]` 前缀），用于在 OpenHarmony 设备（本机验证机：Kaihong PC x86_64 / KaihongOS 6.1.1.12 / API 23）上运行同一套页面。
+
+与主线的差异只有平台适配，业务与信息架构保持一致：
+
+- **运行时**：`runtimeOS: OpenHarmony`，`compileSdkVersion / targetSdkVersion / compatibleSdkVersion` 均为 `6.1.0(23)`
+- **deviceTypes**：`entry` 的 `phone` → `default`（OpenHarmony schema 无 `phone` 枚举）
+- **已剥离的华为独占能力**（编译期清零，`grep` 无残留 import）：
+  - `@kit.UIDesignKit`（HDS）：`HdsNavigation`/`HdsNavDestination`/`HdsTabs`/`HdsTabsController`/`HdsListItemCard`/`HdsSnackBar`/`HdsColorPicker`/`hdsDrawable` → 原生组件或本仓自绘组件；`titleBar` / `systemMaterialEffect` / `barFloatingStyle` / `ignoreLayoutSafeArea` 等 HDS 专有链式块整块删除
+  - `@kit.AppGalleryKit`：更新 / 评分 / 隐私托管 / 应用内详情面板 → 语义化降级（提示 + 原有市场跳转兜底链不变）
+  - `@kit.ShareKit`：`ShareHelper` 整类降级为 toast，公开签名不变
+  - `@kit.ScanKit`（二维码）：`QrCodeUtil.create` 恒返回 `undefined`，调用方原本就有「复制链接」降级
+- **视觉降级**（允许项）：材质 / 毛玻璃 / 悬浮页签 / 滚动渐变模糊 / 分层图标合成缺失；页面骨架、路由栈、分栏、Tab 结构与自绘顶栏保持不变
+
+构建与运行（与主线同流程，只是工程目录与 SDK 不同）：
+
+```bash
+cd kh_easystart
+node "<DevEco>/tools/hvigor/bin/hvigorw.js" --mode module -p product=default -p buildMode=debug assembleHap
+hdc install -r product/entry/build/default/outputs/default/entry-default-signed.hap
+hdc shell aa start -a EntryAbility -b com.quizzyjoy.easystart
+```
+
 ### 运行
 
 ```bash
@@ -53,6 +78,11 @@ EasyStart/
 │   ├── commons/             # 应用级：AppBootstrap / AppRoutes / AppSettings / AppComponent …
 │   ├── features/            # 业务域：HomeFeature / DemoFeature / WidgetCommon
 │   └── product/             # 入口 HAP：entry / entry_pc / entry_tv / entry_wearable
+├── kh_easystart/            # 开鸿（OpenHarmony）移植线（[kh]；已剥离华为独占 Kit，业务与 IA 与主线一致）
+│   ├── quizzyjoy/           # 同上三库（Platform 的市场/分享能力已降级实现）
+│   ├── commons/             # 同上应用级（AppSnackBar 改 toast 实现，签名不变）
+│   ├── features/            # 同上业务域（图标 Kit 页改普通图标渲染）
+│   └── product/             # 入口 HAP：entry / entry_pc（tv / wearable 保留但默认不参与构建）
 ├── docs/                    # 技术文档（快速启动 / 架构指南 / UX / 参考盘点）
 ├── 教程/                     # 教程集：每个专题一个目录（当前：主题）
 └── plan/                    # 内部规划区（.gitignore 忽略，不随公开仓分发）
