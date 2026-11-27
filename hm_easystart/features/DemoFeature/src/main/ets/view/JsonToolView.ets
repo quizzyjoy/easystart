@@ -1,3 +1,4 @@
+import { KeyboardAvoidMode } from '@kit.ArkUI';
 import { CommonButton, ButtonVariant } from '@easystart/app-component';
 import { AppFontSize, AppFontWeight, AppRadius, AppSpacing, DesignToken } from '@quizzyjoy/foundation';
 import { BreakpointManager, WindowAdapter } from '@quizzyjoy/platform';
@@ -11,6 +12,15 @@ import { JsonOutcome, ToolJson } from '../tools/ToolJson';
  */
 @ComponentV2
 export struct JsonToolView {
+  /** 键盘弹起时压缩页面高度，让下方操作按钮可滚动到可见（B03-UI-003）。 */
+  aboutToAppear(): void {
+    this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
+  }
+
+  aboutToDisappear(): void {
+    this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.OFFSET);
+  }
+
   @Local theme: UiThemeManager = UiThemeManager.getInstance();
   @Local breakpoint: BreakpointManager = BreakpointManager.getInstance();
   @Local windowAdapter: WindowAdapter = WindowAdapter.getInstance();
@@ -172,6 +182,8 @@ export struct JsonToolView {
               .fontSize(AppFontSize.CAPTION)
               .fontColor($r('app.color.app_text_primary'))
               .width('100%')
+              // 压缩后是单行超长 JSON，必须允许任意位置断行，否则窄屏被裁切（B03-UI-002）
+              .wordBreak(WordBreak.BREAK_ALL)
               .copyOption(CopyOptions.LocalDevice)
           }
           .width('100%')

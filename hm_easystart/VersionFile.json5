@@ -3,6 +3,7 @@
   "dependencies": {
     "hypium-version": "1.0.25",
     "hamock-version": "1.0.0",
-    "lv-markdown-in-version": "3.4.7"
+    "lv-markdown-in-version": "3.4.7",
+    "photoview-version": "2.1.3"
   }
 }

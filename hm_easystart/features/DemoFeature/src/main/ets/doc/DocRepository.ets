@@ -56,10 +56,29 @@ export class DocRepository {
         DocRepository.str(r, 'summary'),
         DocRepository.num(r, 'minutes'),
         sectionNames,
-        DocRepository.str(r, 'path')
+        DocRepository.str(r, 'path'),
+        DocRepository.str(r, 'category'),
+        DocRepository.str(r, 'publishedAt'),
+        DocRepository.str(r, 'series'),
+        DocRepository.num(r, 'seriesIndex'),
+        DocRepository.strArray(r, 'tags'),
+        DocRepository.str(r, 'coverImage')
       ));
     });
     return docs;
+  }
+
+  /** Record 取字符串数组字段（缺失回退空数组）。 */
+  private static strArray(r: Record<string, Object>, key: string): string[] {
+    const v: Object | undefined = r[key];
+    const out: string[] = [];
+    if (v === undefined || !Array.isArray(v)) {
+      return out;
+    }
+    (v as Object[]).forEach((item: Object): void => {
+      out.push(`${item}`);
+    });
+    return out;
   }
 
   /** Record 取字符串字段（缺失回退空串）。 */

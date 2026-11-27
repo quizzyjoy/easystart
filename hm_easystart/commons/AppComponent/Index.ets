@@ -24,6 +24,7 @@ export { AppSheetOptions, AppSheetContainer, AppSheetConfig } from './src/main/e
 export { CommonDialog, DialogAction } from './src/main/ets/feedback/CommonDialog';
 export { CommonButton, ButtonVariant } from './src/main/ets/control/CommonButton';
 export { CommonTag, TagTone } from './src/main/ets/control/CommonTag';
+export { CommonImagePreview } from './src/main/ets/control/CommonImagePreview';
 export { ActionCard } from './src/main/ets/layout/ActionCard';
 export { CommonToast } from './src/main/ets/feedback/CommonToast';
 export { AppProgressDialog } from './src/main/ets/feedback/AppProgressDialog';

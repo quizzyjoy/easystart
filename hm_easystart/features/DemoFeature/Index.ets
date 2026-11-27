@@ -43,6 +43,7 @@ export { RdbSampleView } from './src/main/ets/view/RdbSampleView';
 export { SectionNavView } from './src/main/ets/view/SectionNavView';
 export { TemplateAboutView } from './src/main/ets/view/TemplateAboutView';
 export { LearnView } from './src/main/ets/view/LearnView';
+export { LearnSearchState } from './src/main/ets/doc/LearnSearchState';
 export { LearnChapterView } from './src/main/ets/view/LearnChapterView';
 export { GALLERY_GROUPS, GalleryGroupEntry, galleryGroupTitle } from './src/main/ets/model/GalleryGroup';
 export { sectionNavTitle, sectionNavDesc, SCENE_NAV_ROWS, ENGINEERING_NAV_ROWS, LAYOUT_NAV_ROWS, SectionNavRow } from './src/main/ets/model/SectionNav';

@@ -318,14 +318,21 @@ export struct PolicyView {
       Blank()
     }
     .width('100%')
-    .height('100%')
     .alignItems(HorizontalAlign.Start)
   }
 
   build() {
     if (this.kind === 'privacy') {
       Column() {
-        this.privacyPanel()
+        // 隐私面板内容可滚动，保证短窗口 / 大字号下按钮可达（B04-UI-003）
+        Scroll() {
+          this.privacyPanel()
+        }
+        .width('100%')
+        .layoutWeight(1)
+        .align(Alignment.Top)
+        .scrollBar(BarState.Off)
+        .edgeEffect(EdgeEffect.Spring)
       }
       .width('100%')
       .height('100%')
@@ -334,7 +341,8 @@ export struct PolicyView {
         left: DesignToken.pagePadding(this.bp()),
         right: DesignToken.pagePadding(this.bp()),
         top: AppSpacing.MD,
-        bottom: DesignToken.tabPageBottomPadding(this.bp(), this.windowAdapter.bottomAvoidVp)
+        // 设置子页没有底部页签，只避让真实手势条 + 呼吸间距（B04-UI-003）
+        bottom: Math.max(this.windowAdapter.bottomAvoidVp, 0) + AppSpacing.LG
       })
       .backgroundColor($r('app.color.app_bg_page'))
     } else {

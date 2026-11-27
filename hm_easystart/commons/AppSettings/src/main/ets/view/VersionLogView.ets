@@ -103,6 +103,7 @@ export struct VersionLogView {
     }
     .width('100%')
     .height('100%')
+    .align(Alignment.Top)
     .backgroundColor($r('app.color.app_bg_page'))
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring)

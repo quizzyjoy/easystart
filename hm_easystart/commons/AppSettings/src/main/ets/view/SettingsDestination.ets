@@ -116,15 +116,19 @@ export struct SettingsDestination {
     return this.env.deviceType === 'tv';
   }
 
-  /** 左栏宽度：md 50%，lg/xl 36%（参考官方 NavigationSettings 的 navBarWidth 断点策略）。 */
-  private navBarWidthValue(): string {
-    if (this.breakpoint.breakpoint === BreakpointType.XL || this.breakpoint.breakpoint === BreakpointType.LG) {
-      return '36%';
+  /** 共享容器是否有足够宽度分栏：仅 lg/xl 分栏（md 及以下整页列表，B04-UI-001）。 */
+  private isSplit(): boolean {
+    return this.breakpoint.breakpoint === BreakpointType.XL || this.breakpoint.breakpoint === BreakpointType.LG;
+  }
+
+  /** 左栏宽度（vp）：按窗口宽 36% 并 clamp 到 300–420，与 navBarWidthRange 保持一致。 */
+  private navBarWidthValue(): Length {
+    if (!this.isSplit()) {
+      return '100%';
     }
-    if (this.breakpoint.breakpoint === BreakpointType.MD) {
-      return '50%';
-    }
-    return '100%';
+    const w: number = this.breakpoint.windowWidthVp;
+    const pct: number = w > 0 ? Math.round(w * 0.36) : 340;
+    return Math.min(420, Math.max(300, pct));
   }
 
   /** 双层栈返回：先退内层，内层空才退外层。 */
@@ -283,14 +287,17 @@ export struct SettingsDestination {
         // 根内容 = 设置主页：Split 时即左栏，Stack 时即整页
         SettingsView({ settingsStack: this.settingStack })
       }
-      // TV 强制单栏；其余设备按宽度自动分栏（≤600vp Stack / >600vp Split）
-      .mode(this.isTv() ? NavigationMode.Stack : NavigationMode.Auto)
+      // TV 强制单栏；md 及以下也单栏，仅 lg/xl 显式分栏（B04-UI-001）
+      .mode(this.isTv() || !this.isSplit() ? NavigationMode.Stack : NavigationMode.Split)
       .hideToolBar(true)
       .titleMode(HdsNavigationTitleMode.MINI)
       .hideBackButton(false)
       .navDestination(this.innerPageMap)
       .splitPlaceholder(this.getSplitPlaceholder())
       .navBarWidth(this.navBarWidthValue())
+      // 分栏宽度上下限与内容最小宽，避免窄右栏把设置行挤断（B04-UI-001）
+      .navBarWidthRange({ minWidth: 300, maxWidth: 420 })
+      .minContentWidth(320)
       .backgroundColor($r('app.color.app_bg_page'))
       .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP])
       .titleBar({

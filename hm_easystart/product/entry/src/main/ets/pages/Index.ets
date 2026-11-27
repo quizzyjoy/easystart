@@ -35,6 +35,7 @@ import {
   HoverSplitView,
   LearnChapterView,
   LearnView,
+  LearnSearchState,
   ListStateView,
   SearchView,
   TemplateAboutView,
@@ -117,6 +118,14 @@ struct Index {
   @Local theme: UiThemeManager = UiThemeManager.getInstance();
   /** 页签样式（BottomTabBarStyle 不响应状态，主题变化时用新颜色重建）。 */
   @Local tabsBar: BottomTabBarStyle[] = TabsBarModel.getTabBarByPage(UiThemeManager.getInstance().effectiveAccent());
+  /**
+   * 当前根页签（0 示例 / 1 学习 / 2 开发工具）。
+   * titleBar 的标题与副标题按它切换 —— 三个页签内容语义不同，共用一个「趣开发」标题会让
+   * 学习页/工具页没有自己的页头（用户 2026-11-27 要求解耦）。
+   */
+  @Local currentTab: number = 0;
+  /** 学习页搜索栏状态：收起时 titleBar 菜单槽里多一个放大镜（与齿轮并排，EasyMath 同款结构）。 */
+  @Local learnSearch: LearnSearchState = LearnSearchState.getInstance();
   /** Split 分栏右栏空态占位（aboutToAppear 中构建，getUIContext 就绪后可用） */
   private splitPlaceholder: ComponentContent<Object> | undefined = undefined;
 
@@ -170,35 +179,35 @@ struct Index {
 
   /** build 期取占位节点（aboutToAppear 必先于 build，兜底懒建消除非空断言）。 */
   /**
-   * 分栏左栏宽度（v3.46 修：Pura X Max 等阔折叠 bp=lg 时，Navigation 默认左栏仅 ~320vp，
-   * L1 大卡标题/描述被挤到 3 行并截断）。策略与 SettingsDestination 一致：
-   * lg/xl 取窗口宽 32%（clamp 340–420vp），md 取 44%，sm 不分栏故返回 100%。
+   * 首页分栏阈值（B01-UI-001，与 PcIndex 对齐）：**仅 xl（≥1440vp）分栏**。
+   *
+   * lg（840~1440vp）分栏后左栏只有 340~440vp，HdsTabs 页签被压到内容区上方并与
+   * Swiper 重叠、点击落到内容层（PcIndex 在 bp_2in1 lg 窗口的实测结论）。lg 及以下
+   * 改走 Stack，页签落到底部，交互与手机同构；xl 才具备双栏空间。
    */
+  private isSplit(): boolean {
+    return this.breakpoint.breakpoint === BreakpointType.XL;
+  }
+
   /** 分栏左栏的数值宽度（vp），0 = 当前未分栏；供子视图按容器宽算列数。 */
   private navPaneWidthVp(): number {
-    if (!this.breakpoint.isWide()) {
+    if (!this.isSplit()) {
       return 0;
     }
     const w: number = this.breakpoint.windowWidthVp;
     if (w <= 0) {
       return 400;
     }
-    if (this.breakpoint.breakpoint === BreakpointType.MD) {
-      return Math.round(w * 0.44);
-    }
     return Math.min(420, Math.max(340, Math.round(w * 0.32)));
   }
 
   private navBarWidthValue(): Length {
+    if (!this.isSplit()) {
+      return '100%';
+    }
     const w: number = this.breakpoint.windowWidthVp;
-    if (this.breakpoint.breakpoint === BreakpointType.XL || this.breakpoint.breakpoint === BreakpointType.LG) {
-      const pct: number = w > 0 ? Math.round(w * 0.32) : 400;
-      return Math.min(420, Math.max(340, pct));
-    }
-    if (this.breakpoint.breakpoint === BreakpointType.MD) {
-      return `44%`;
-    }
-    return `100%`;
+    const pct: number = w > 0 ? Math.round(w * 0.32) : 400;
+    return Math.min(420, Math.max(340, pct));
   }
 
   private getSplitPlaceholder(): ComponentContent<Object> {
@@ -377,6 +386,32 @@ struct Index {
    * 用具名方法返回菜单对象，保持 ArkTS 对象字面量类型推断清晰。
    */
   private titleBarMenu(): HdsNavigationMenuContentOptions {
+    // 学习页搜索条收起时，顶栏补一个放大镜（与齿轮并排）——点它展开页面内搜索条。
+    // 结构对齐 EasyMath 学习空间页的 AppHeader（顶栏画图标、页面内画搜索条）。
+    // 注意：菜单项必须在返回值里内联（数组字面量靠返回类型推断），
+    // 抽成带类型标注的 const 会触发 arkts-no-untyped-obj-literals。
+    if (this.currentTab === 1 && this.learnSearch.collapsed) {
+      return {
+        value: [
+          {
+            content: {
+              icon: $r('sys.symbol.magnifyingglass'),
+              action: (): void => {
+                this.learnSearch.requestExpand();
+              }
+            }
+          },
+          {
+            content: {
+              icon: $r('sys.symbol.gearshape_fill'),
+              action: (): void => {
+                this.openSettings();
+              }
+            }
+          }
+        ]
+      };
+    }
     return {
       value: [
         {
@@ -1144,6 +1179,31 @@ struct Index {
     }
   }
 
+  /**
+   * 页签级页头：三个页签各有自己的标题，不再共用「趣开发」。
+   * 示例页保留应用名 + 设备/断点信息（那是它的卖点）；学习页与开发工具页换成内容语义标题。
+   */
+  private titleMain(): ResourceStr {
+    if (this.currentTab === 1) {
+      return '跟着模板学鸿蒙';
+    }
+    if (this.currentTab === 2) {
+      return '开发工具';
+    }
+    return $r('app.string.app_name');
+  }
+
+  /** 与 titleMain 配套的副标题（学习/工具页给一句话说明，示例页仍展示运行形态）。 */
+  private titleSub(): string {
+    if (this.currentTab === 1) {
+      return '从安装配置查到多端适配，每篇都能照做';
+    }
+    if (this.currentTab === 2) {
+      return '设备检测 / 图标处理 / 转场动效 / Symbol / 数据处理，共 9 项';
+    }
+    return `device=${CapabilityManager.getDeviceType()} · bp=${this.breakpoint.breakpoint} · grid=${this.breakpoint.gridColumns()}`;
+  }
+
   build() {
     Column() {
       HdsNavigation(this.pathStack) {
@@ -1154,8 +1214,8 @@ struct Index {
       .titleBar({
         content: {
           title: {
-            mainTitle: $r('app.string.app_name'),
-            subTitle: `device=${CapabilityManager.getDeviceType()} · bp=${this.breakpoint.breakpoint} · grid=${this.breakpoint.gridColumns()}`
+            mainTitle: this.titleMain(),
+            subTitle: this.titleSub()
           },
           // 设置齿轮：所有 tab 常显（v3.12.1 用户裁定；HdsTitleBar 菜单槽，点击进 SETTINGS 独立子页）
           menu: this.titleBarMenu()
@@ -1177,11 +1237,14 @@ struct Index {
       })
       // 内容延伸系统安全区，状态栏/手势条避让由 HdsNavigation 协调（官方沉浸光感完整姿势）
       .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
-      .mode(this.breakpoint.isWide() ? NavigationMode.Split : NavigationMode.Stack)
-      // Split 分栏右栏空态占位（lg+ 平板/阔折叠；Stack 模式不生效，B01-UI-005）
+      .mode(this.isSplit() ? NavigationMode.Split : NavigationMode.Stack)
+      // Split 分栏右栏空态占位（xl 才分栏；Stack 模式不生效，B01-UI-001/005）
       .splitPlaceholder(this.getSplitPlaceholder())
       .navBarWidth(this.navBarWidthValue())
-      .navBarWidthRange({ minWidth: 300, maxWidth: 440 })
+      // 上下限与 navPaneWidthVp 的取值区间保持一致，避免拖动分隔条后列数错算（B01-UI-001）
+      .navBarWidthRange({ minWidth: 340, maxWidth: 420 })
+      // 右栏最小内容宽：防止系统按比例把内容区压到逐字竖排
+      .minContentWidth(360)
       .width('100%')
       .height('100%')
     }
@@ -1216,6 +1279,9 @@ struct Index {
         })
       }
       .tabBar(this.tabsBar[0])
+      .onWillShow((): void => {
+        this.currentTab = 0;
+      })
 
       TabContent() {
         LearnView({
@@ -1225,6 +1291,9 @@ struct Index {
         })
       }
       .tabBar(this.tabsBar[1])
+      .onWillShow((): void => {
+        this.currentTab = 1;
+      })
 
       TabContent() {
         ToolsView({
@@ -1235,6 +1304,9 @@ struct Index {
         })
       }
       .tabBar(this.tabsBar[2])
+      .onWillShow((): void => {
+        this.currentTab = 2;
+      })
     }
     .layoutWeight(1)
     // 页签恒在底部：宽屏走 Split 时页签落在左栏底部即可；

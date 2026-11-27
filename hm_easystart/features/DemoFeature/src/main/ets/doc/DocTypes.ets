@@ -1,11 +1,14 @@
 /**
- * 文档条目（学习 Tab 目录的数据模型）。
+ * 文档条目（学习/文章 Tab 目录的数据模型）。
  *
- * 数据来源：构建期由 `scripts/sync-docs.mjs` 从仓根 `教程/<专题>/<专题>.md` 生成，
+ * 数据来源：构建期由 `scripts/sync-docs.mjs` 从仓内 `文章/<分类>/<标题>/<标题>.md` 生成，
  * 落在各端 `resources/rawfile/docs/index.json`。应用侧只读，不写。
+ *
+ * v1.0.2：新增分类与系列字段（category / publishedAt / series / seriesIndex / tags / coverImage），
+ * 供列表页做「五分类 chips + 一多系列聚合 + 日期倒序」。派生自导入脚本产出的 `文章/.index.json`。
  */
 export class DocMeta {
-  /** 稳定 id，同时是 md 的相对路径（不含扩展名），如 `主题/主题`。 */
+  /** 稳定 id，形如 `一多适配/一多系列-总览`（= 分类/slug）。 */
   readonly id: string;
   /** 首个 H1。 */
   readonly title: string;
@@ -15,16 +18,36 @@ export class DocMeta {
   readonly minutes: number;
   /** 文中所有 H2 标题，用于大纲与检索。 */
   readonly sections: string[];
-  /** rawfile 内的 md 路径，如 `docs/主题/主题.md`。 */
+  /** rawfile 内的 md 路径，如 `docs/一多适配/一多系列-总览/一多系列-总览.md`。 */
   readonly path: string;
+  /** 分类：模板指南 / 一多适配 / 三方库与Kit / 开发提效 / 基础与组件。 */
+  readonly category: string;
+  /** 发布日期 `YYYY-MM-DD`；手写文章为空串（列表排最后）。 */
+  readonly publishedAt: string;
+  /** 系列名（目前只有「一多系列」），非系列文章为空串。 */
+  readonly series: string;
+  /** 系列内序号（1 基），非系列为 0。 */
+  readonly seriesIndex: number;
+  /** 原文标签（来自博客 front-matter）。 */
+  readonly tags: string[];
+  /** 封面图相对 rawfile 路径（如 `docs/.../图片/01-x.webp`），无封面为空串。 */
+  readonly coverImage: string;
 
-  constructor(id: string, title: string, summary: string, minutes: number, sections: string[], path: string) {
+  constructor(id: string, title: string, summary: string, minutes: number, sections: string[],
+    path: string, category: string, publishedAt: string, series: string, seriesIndex: number,
+    tags: string[], coverImage: string) {
     this.id = id;
     this.title = title;
     this.summary = summary;
     this.minutes = minutes;
     this.sections = sections;
     this.path = path;
+    this.category = category;
+    this.publishedAt = publishedAt;
+    this.series = series;
+    this.seriesIndex = seriesIndex;
+    this.tags = tags;
+    this.coverImage = coverImage;
   }
 }
 

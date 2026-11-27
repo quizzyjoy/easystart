@@ -29,20 +29,37 @@ export struct LayoutGridView {
   @Local cols: number = 2;
   /** 不等宽列模式（官方示例：'1fr 2fr 1fr'）。 */
   @Local uneven: boolean = false;
+  /** 网格容器实际宽度（vp），onAreaChange 回填（B02-UI-003）。 */
+  @Local containerW: number = 0;
+  /** 用户手动点过列数按钮后，容器宽变化不再覆盖其选择。 */
+  @Local manualCols: boolean = false;
 
   aboutToAppear(): void {
-    this.cols = this.colsForBreakpoint(this.breakpoint.breakpoint);
+    this.cols = this.colsForWidth(this.currentWidth());
   }
 
-  /** 初始列数按断点定，之后只由按钮改。 */
-  private colsForBreakpoint(bp: string): number {
-    if (bp === 'sm') {
+  /** 当前可用宽度：优先容器宽，未布局时回落窗口宽。 */
+  private currentWidth(): number {
+    return this.containerW > 0 ? this.containerW : this.breakpoint.windowWidthVp;
+  }
+
+  /** 按容器宽算列数：单格至少 120vp，2–4 列（B02-UI-003）。 */
+  private colsForWidth(widthVp: number): number {
+    if (widthVp <= 0) {
       return 2;
     }
-    if (bp === 'md') {
-      return 3;
+    const count: number = Math.floor((widthVp + AppSpacing.SM) / (120 + AppSpacing.SM));
+    return Math.min(4, Math.max(2, count));
+  }
+
+  private onContainerResize(width: number): void {
+    if (width <= 0 || Math.abs(width - this.containerW) < 0.5) {
+      return;
     }
-    return 4;
+    this.containerW = width;
+    if (!this.manualCols) {
+      this.cols = this.colsForWidth(width);
+    }
   }
 
   private colTemplate(): string {
@@ -99,6 +116,7 @@ export struct LayoutGridView {
               variant: !this.uneven && this.cols === n ? ButtonVariant.PRIMARY : ButtonVariant.SECONDARY,
               onAction: (): void => {
                 this.uneven = false;
+                this.manualCols = true;
                 this.cols = n;
               }
             })
@@ -168,6 +186,9 @@ export struct LayoutGridView {
         right: DesignToken.pagePadding(this.bp()),
         top: AppSpacing.MD,
         bottom: DesignToken.tabPageBottomPadding(this.bp(), this.windowAdapter.bottomAvoidVp)
+      })
+      .onAreaChange((_old: Area, area: Area): void => {
+        this.onContainerResize(Number(area.width));
       })
     }
     .width('100%')

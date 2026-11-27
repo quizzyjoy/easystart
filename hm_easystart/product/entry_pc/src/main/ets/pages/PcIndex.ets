@@ -35,6 +35,7 @@ import {
   HoverSplitView,
   LearnChapterView,
   LearnView,
+  LearnSearchState,
   ListStateView,
   SearchView,
   TemplateAboutView,
@@ -111,6 +112,10 @@ struct PcIndex {
   @Local hoverStore: HoverStore = HoverStore.getInstance();
   @Local pathStack: NavPathStack = new NavPathStack();
   private tabController: HdsTabsController = new HdsTabsController();
+  /** 当前根页签（0 示例 / 1 学习 / 2 开发工具）：titleBar 按它切换标题（与 pages/Index 同源策略）。 */
+  @Local currentTab: number = 0;
+  /** 学习页搜索栏状态：收起时 titleBar 菜单槽补一个放大镜（与 pages/Index 同源）。 */
+  @Local learnSearch: LearnSearchState = LearnSearchState.getInstance();
   /** 运行时主题：页签选中色跟随换肤（传 hex，见 TabsBarModel 注释）。 */
   @Local theme: UiThemeManager = UiThemeManager.getInstance();
   /** 页签样式（BottomTabBarStyle 不响应状态，主题变化时用新颜色重建）。 */
@@ -369,6 +374,32 @@ struct PcIndex {
    * 用具名方法返回菜单对象，保持 ArkTS 对象字面量类型推断清晰。
    */
   private titleBarMenu(): HdsNavigationMenuContentOptions {
+    // 学习页搜索条收起时，顶栏补一个放大镜（与齿轮并排）——点它展开页面内搜索条。
+    // 结构对齐 EasyMath 学习空间页的 AppHeader（顶栏画图标、页面内画搜索条）。
+    // 注意：菜单项必须在返回值里内联（数组字面量靠返回类型推断），
+    // 抽成带类型标注的 const 会触发 arkts-no-untyped-obj-literals。
+    if (this.currentTab === 1 && this.learnSearch.collapsed) {
+      return {
+        value: [
+          {
+            content: {
+              icon: $r('sys.symbol.magnifyingglass'),
+              action: (): void => {
+                this.learnSearch.requestExpand();
+              }
+            }
+          },
+          {
+            content: {
+              icon: $r('sys.symbol.gearshape_fill'),
+              action: (): void => {
+                this.openSettings();
+              }
+            }
+          }
+        ]
+      };
+    }
     return {
       value: [
         {
@@ -1132,6 +1163,27 @@ struct PcIndex {
     }
   }
 
+  /** 页签级页头：2in1 入口的示例页保留应用名 + 设备信息，学习/工具页给内容语义标题。 */
+  private titleMain(): ResourceStr {
+    if (this.currentTab === 1) {
+      return '跟着模板学鸿蒙';
+    }
+    if (this.currentTab === 2) {
+      return '开发工具';
+    }
+    return $r('app.string.app_name');
+  }
+
+  private titleSub(): string {
+    if (this.currentTab === 1) {
+      return '从安装配置查到多端适配，每篇都能照做';
+    }
+    if (this.currentTab === 2) {
+      return '设备检测 / 图标处理 / 转场动效 / Symbol / 数据处理，共 9 项';
+    }
+    return `2in1 入口 · device=${CapabilityManager.getDeviceType()} · bp=${this.breakpoint.breakpoint} · grid=${this.breakpoint.gridColumns()}`;
+  }
+
   build() {
     Column() {
       HdsNavigation(this.pathStack) {
@@ -1142,8 +1194,8 @@ struct PcIndex {
       .titleBar({
         content: {
           title: {
-            mainTitle: $r('app.string.app_name'),
-            subTitle: `2in1 入口 · device=${CapabilityManager.getDeviceType()} · bp=${this.breakpoint.breakpoint} · grid=${this.breakpoint.gridColumns()}`
+            mainTitle: this.titleMain(),
+            subTitle: this.titleSub()
           },
           // 设置齿轮：仅首页 tab 可见（HdsTitleBar 菜单槽，点击进 SETTINGS 独立子页）
           menu: this.titleBarMenu()
@@ -1212,6 +1264,9 @@ struct PcIndex {
         })
       }
       .tabBar(this.tabsBar[0])
+      .onWillShow((): void => {
+        this.currentTab = 0;
+      })
 
       TabContent() {
         LearnView({
@@ -1221,6 +1276,9 @@ struct PcIndex {
         })
       }
       .tabBar(this.tabsBar[1])
+      .onWillShow((): void => {
+        this.currentTab = 1;
+      })
 
       TabContent() {
         ToolsView({
@@ -1231,6 +1289,9 @@ struct PcIndex {
         })
       }
       .tabBar(this.tabsBar[2])
+      .onWillShow((): void => {
+        this.currentTab = 2;
+      })
     }
     .layoutWeight(1)
     .barPosition(this.isPcSplit() ? BarPosition.Start : BarPosition.End)

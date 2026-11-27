@@ -48,9 +48,17 @@ export struct ChartsDashboardView {
   @Local colorMode: ColorModeManager = ColorModeManager.getInstance();
   /** 选中详情联动行（图表 onSelect 回写）。 */
   @Local selectedLabel: string = '';
+  /** 内容容器实际宽度（vp），onAreaChange 回填，驱动图表列数（B03-UI-005）。 */
+  @Local containerW: number = 0;
 
   private bp(): string {
     return `${this.breakpoint.breakpoint}`;
+  }
+
+  /** 图表列数：按容器宽判定（单图最小约 280vp），最多 2 列（B03-UI-005）。 */
+  private chartColumns(): number {
+    const w: number = this.containerW > 0 ? this.containerW : this.breakpoint.windowWidthVp;
+    return DesignToken.gridColumns(w, 280) >= 2 ? 2 : 1;
   }
 
   @Builder
@@ -82,7 +90,7 @@ export struct ChartsDashboardView {
           }
 
           AppSection({ sectionTitle: '四图表看板', description: 'GridRow 断点列数：宽屏 2 列 / 窄屏单列；gutter 走 DesignToken.gridGap' }) {
-            GridRow({ columns: this.breakpoint.isWide() ? 2 : 1, gutter: DesignToken.gridGap(this.bp()) }) {
+            GridRow({ columns: this.chartColumns(), gutter: DesignToken.gridGap(this.bp()) }) {
               GridCol({ span: 1 }) {
                 Column() {
                   RoseChart({
@@ -149,8 +157,9 @@ export struct ChartsDashboardView {
           }
 
           AppSection({ sectionTitle: '色卡全量取色（20 色 · 常量轨）', description: 'C01~C20 一次取满：色卡即图表默认分类色板（ChartEntry 不指定 color 时按序取色），深浅切换经 ColorModeManager 注入重绘' }) {
-            GridRow({ columns: this.breakpoint.isWide() ? 2 : 1, gutter: DesignToken.gridGap(this.bp()) }) {
-              GridCol({ span: 1 }) {
+            GridRow({ columns: this.chartColumns(), gutter: DesignToken.gridGap(this.bp()) }) {
+              // 本区只有一个图表：两列时跨满，避免右半屏空白（B03-UI-005）
+              GridCol({ span: this.chartColumns() }) {
                 Column() {
                   RoseChart({
                     data: PALETTE_DATA,
@@ -185,6 +194,9 @@ export struct ChartsDashboardView {
           right: DesignToken.pagePadding(this.bp()),
           top: AppSpacing.LG,
           bottom: DesignToken.tabPageBottomPadding(this.bp(), this.windowAdapter.bottomAvoidVp)
+        })
+        .onAreaChange((_old: Area, area: Area): void => {
+          this.containerW = Number(area.width);
         })
       }
       .width('100%')

@@ -1,0 +1,555 @@
+{
+  "generatedAt": "2026-11-27T02:13:54.146Z",
+  "sourceRoot": "D:/Project/BrainStorage/BrainStorage/70-发布/10-技术类",
+  "articles": [
+    {
+      "slug": "鸿蒙应用实战-饼状图组件与幸运转盘页面",
+      "title": "Next 应用开发实战-随易App 幸运转盘页面 & 饼状图组件",
+      "category": "基础与组件",
+      "publishedAt": "2024-09-24",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "完整示例代码：Gitee源码地址（本实战页面位于 product/default/src/main/ets/pages/",
+      "tags": [],
+      "srcHash": "4d2acf334d8cb0c26bf366a3d83078c8d7c2dfa7",
+      "src": "90-归档-(已发布）/2024-09-24-鸿蒙应用实战 饼状图组件与幸运转盘页面/Next应用开发实战-随易App 幸运转盘页面&饼状图组件.md"
+    },
+    {
+      "slug": "探索-ArkTS开启高效多端开发之旅",
+      "title": "《探索 ArkTS：开启高效多端开发之旅》",
+      "category": "基础与组件",
+      "publishedAt": "2024-09-25",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "在过去的两个月里，我作为一名大四在读的前端开发初学者，成功开发上架了一款纯血鸿蒙应用——随易App。下面将通过我两个月来",
+      "tags": [
+        "HarmonyOS",
+        "ArkTS",
+        "开发体验",
+        "多端部署",
+        "一多",
+        "随易App"
+      ],
+      "srcHash": "72ed41d96c1e4e05513ad28d5f7fdeb04889253e",
+      "src": "90-归档-(已发布）/2024-09-25-《探索 ArkTS：开启高效多端开发之旅》/《探索 ArkTS：开启高效多端开发之旅》.md"
+    },
+    {
+      "slug": "个人开发者上架APP准备工作",
+      "title": "[经验分享] 个人开发者上架APP的准备工作",
+      "category": "开发提效",
+      "publishedAt": "2024-10-15",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "在一款APP的生命周期里，除了开发之外还有重要的设计、上架以及后续的维护等工作要做。作为一个个人开发者，给大家串一下上架",
+      "tags": [
+        "App开发",
+        "AppGallery Connect",
+        "HarmonyOS",
+        "应用上架",
+        "备案"
+      ],
+      "srcHash": "95395aa31cbe442e27115a2c862a4335ec12eba5",
+      "src": "90-归档-(已发布）/2024-10-15-个人开发者上架APP准备工作/个人开发者上架APP的准备工作.md"
+    },
+    {
+      "slug": "鸿蒙Swiper页面设计开发",
+      "title": "[鸿蒙原生开发] Swiper 页面设计开发",
+      "category": "基础与组件",
+      "publishedAt": "2024-10-15",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "项目地址：app EasyRandom: 随易app (gitee.com)",
+      "tags": [
+        "HarmonyOS",
+        "Swiper",
+        "响应式布局",
+        "随易App",
+        "ArkTS"
+      ],
+      "srcHash": "e4e06156be96413d42ff11ce4ee48cc602b49223",
+      "src": "90-归档-(已发布）/2024-10-15-鸿蒙Swiper页面设计开发/鸿蒙Swiper页面设计开发.md"
+    },
+    {
+      "slug": "鸿蒙国际化适配",
+      "title": "[应用开发] 进行国际化适配 —— 随易App开发实战之应用国际化（多语言适配）",
+      "category": "基础与组件",
+      "publishedAt": "2024-10-15",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "项目地址：app EasyRandom: 随易app (gitee.com)",
+      "tags": [
+        "HarmonyOS",
+        "ArkTS",
+        "国际化",
+        "多语言",
+        "随易App",
+        "resource"
+      ],
+      "srcHash": "1b86e96759bc4afc7802573747611c62465c59e4",
+      "src": "90-归档-(已发布）/2024-10-15-鸿蒙国际化适配/鸿蒙国际化适配.md"
+    },
+    {
+      "slug": "鸿蒙弹窗技术选型",
+      "title": "[应用开发] 技术选择之页面弹窗",
+      "category": "基础与组件",
+      "publishedAt": "2024-10-16",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "项目地址：app EasyRandom: 随易app (gitee.com)",
+      "tags": [
+        "HarmonyOS",
+        "ArkUI",
+        "弹窗",
+        "CustomDialog",
+        "PromptAction",
+        "bindSheet"
+      ],
+      "srcHash": "0ded7400807c14e755bef57aba7c738f0b811103",
+      "src": "90-归档-(已发布）/2024-10-16-鸿蒙弹窗技术选型/鸿蒙弹窗技术选型.md"
+    },
+    {
+      "slug": "鸿蒙页面路由选型",
+      "title": "[应用开发] 技术选择之页面路由",
+      "category": "基础与组件",
+      "publishedAt": "2024-10-16",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "app EasyRandom: 随易app (gitee.com)",
+      "tags": [
+        "HarmonyOS",
+        "页面路由",
+        "navigation",
+        "router",
+        "随易App",
+        "ArkTS"
+      ],
+      "srcHash": "61b788b67f9e93bc75412e0181aec7a77e70f24f",
+      "src": "90-归档-(已发布）/2024-10-16-鸿蒙页面路由选型/鸿蒙页面路由选型.md"
+    },
+    {
+      "slug": "鸿蒙Want跳转汇总",
+      "title": "[应用开发] 常用Want跳转汇总 —— 随易App开发实战",
+      "category": "基础与组件",
+      "publishedAt": "2024-10-17",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "项目地址：app EasyRandom: 随易app (gitee.com)",
+      "tags": [
+        "HarmonyOS",
+        "Want",
+        "跳转",
+        "随易App",
+        "ArkTS"
+      ],
+      "srcHash": "bda971f7535a57dbab04dbfedba8654657ebdd27",
+      "src": "90-归档-(已发布）/2024-10-17-鸿蒙Want跳转汇总/鸿蒙Want跳转汇总.md"
+    },
+    {
+      "slug": "鸿蒙计数器选型",
+      "title": "[应用开发] 技术选择之计数器 —— 随易App开发实战",
+      "category": "基础与组件",
+      "publishedAt": "2024-10-17",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "项目地址：app EasyRandom: 随易app (gitee.com)​",
+      "tags": [
+        "HarmonyOS",
+        "Counter",
+        "随易App",
+        "ArkTS"
+      ],
+      "srcHash": "1a0e1071eee51238bd9e94d2f63e5f2d6e651cd9",
+      "src": "90-归档-(已发布）/2024-10-17-鸿蒙计数器选型/鸿蒙计数器选型.md"
+    },
+    {
+      "slug": "鸿蒙暗夜模式适配",
+      "title": "[应用开发] 便捷适配暗夜模式 —— 随易App开发实战之暗夜模式（深色模式）",
+      "category": "基础与组件",
+      "publishedAt": "2024-10-18",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "项目地址：app EasyRandom: 随易app (gitee.com)",
+      "tags": [
+        "HarmonyOS",
+        "暗夜模式",
+        "深色模式",
+        "随易App",
+        "ArkTS"
+      ],
+      "srcHash": "ef4316ace716cf1e098e4021b036acecc2acab6d",
+      "src": "90-归档-(已发布）/2024-10-18-鸿蒙暗夜模式适配/鸿蒙暗夜模式适配.md"
+    },
+    {
+      "slug": "鸿蒙GridCol布局",
+      "title": "[应用开发] 分享一种Grid布局 —— 随易App开发实战之GridCol组件设计开发",
+      "category": "基础与组件",
+      "publishedAt": "2024-10-19",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "项目地址：app EasyRandom: 随易app (gitee.com)本页面位于项目AllasOne页面中",
+      "tags": [
+        "HarmonyOS",
+        "GridCol",
+        "GridRow",
+        "响应式布局",
+        "随易App",
+        "ArkTS"
+      ],
+      "srcHash": "5fff6c06f28e04ac89ed351193d9b0d91dc99cd2",
+      "src": "90-归档-(已发布）/2024-10-19-鸿蒙GridCol布局/鸿蒙GridCol布局.md"
+    },
+    {
+      "slug": "鸿蒙List页面设计开发",
+      "title": "[鸿蒙原生应用] List 页面设计开发",
+      "category": "基础与组件",
+      "publishedAt": "2024-10-29",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "项目地址：app EasyRandom: 随易app (gitee.com)",
+      "tags": [
+        "HarmonyOS",
+        "List",
+        "响应式布局",
+        "随易App",
+        "ArkTS"
+      ],
+      "srcHash": "24515430846bc5929e915966e0cc8f933b82dae4",
+      "src": "90-归档-(已发布）/2024-10-29-鸿蒙List页面设计开发/鸿蒙List页面设计开发.md"
+    },
+    {
+      "slug": "鸿蒙卡片组件开发",
+      "title": "[经验分享]如何开发卡片组件",
+      "category": "基础与组件",
+      "publishedAt": "2024-11-04",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "以本人开发的随易APP举例，如何快速进行桌面卡片开发。",
+      "tags": [
+        "HarmonyOS",
+        "服务卡片",
+        "ServiceWidget",
+        "随易App",
+        "ArkTS"
+      ],
+      "srcHash": "2bb1f0d8edfb0c6689b33ff3f309b40f2037e37b",
+      "src": "90-归档-(已发布）/2024-11-04-鸿蒙卡片组件开发/鸿蒙卡片组件开发.md"
+    },
+    {
+      "slug": "鸿蒙实战-手表端万能基础框架",
+      "title": "鸿蒙实战：穿戴手表设备自适应开发框架",
+      "category": "一多适配",
+      "publishedAt": "2026-06-08",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "",
+      "tags": [],
+      "srcHash": "261b41cd5677f6200d82265827e5f291c1f55a4f",
+      "src": "90-归档-(已发布）/2026-06-08-鸿蒙实战-手表端万能基础框架/鸿蒙实战-手表端自适应基础框架.md"
+    },
+    {
+      "slug": "数易接入小艺智能体",
+      "title": "给小艺装上数学能力：数易 App 接入智能体 FunctionComponent 与 A2A 双通路实战",
+      "category": "三方库与Kit",
+      "publishedAt": "2026-10-29",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "数易是什么 ：数易（EasyMath）是一款数学可视化应用，五个 Tab：函数拟合、学习空间、数学之美、计算工具、练习挑",
+      "tags": [
+        "征文",
+        "中小IT网",
+        "小艺",
+        "智能体",
+        "AI能力接入",
+        "数易"
+      ],
+      "srcHash": "dd70d935f939c97de8ea911328661e07d94657d2",
+      "src": "90-归档-(已发布）/2026-10-29-数易接入小艺智能体/数易接入小艺智能体.md"
+    },
+    {
+      "slug": "用-CLI-Skill-重构鸿蒙发布工作流",
+      "title": "用 CLI Skill 重构鸿蒙发布工作流 #1024·向光而行·码向未来#",
+      "category": "开发提效",
+      "publishedAt": "2026-10-29",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "读者画像 ：已能本地出包、准备或正在上架鸿蒙应用的个人/独立开发者。本文不解释 AGC 概念，只讲链路与坑。",
+      "tags": [
+        "征文",
+        "51CTO",
+        "上架审核",
+        "CLI",
+        "开发效率"
+      ],
+      "srcHash": "a838ae8f02d27e958a4a6f559cd31c996ffe8c10",
+      "src": "90-归档-(已发布）/2026-10-29-用 CLI Skill 重构鸿蒙发布工作流/鸿蒙应用一次过审实录.md"
+    },
+    {
+      "slug": "临境声场一多适配",
+      "title": "用 HarmonyOS Dev Assistant 做多设备形态适配优化",
+      "category": "开发提效",
+      "publishedAt": "2026-11-10",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "本教程走 DevEco Studio + DevEco Studio 插件 这条路径。装好后 右侧边栏 会出现「Harm",
+      "tags": [
+        "教程",
+        "征文",
+        "开发助手挑战活动",
+        "一多适配",
+        "临境声场",
+        "EasyMusic",
+        "多分辨率",
+        "AI使能"
+      ],
+      "srcHash": "3997b51c4d7bc728b48e59045cd27bbacb1d1d49",
+      "src": "90-归档-(已发布）/2026-11-10-临境声场一多适配/临境声场一多适配.md"
+    },
+    {
+      "slug": "着色器库鸿蒙化",
+      "title": "用 HarmonyOS Dev Assistant 做三方库鸿蒙化：48 个 WebGPU 效果搬进鸿蒙",
+      "category": "开发提效",
+      "publishedAt": "2026-11-10",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "把任何非鸿蒙的库搬进鸿蒙，本质是同时换掉三样东西：",
+      "tags": [
+        "征文",
+        "开发助手挑战活动",
+        "三方库鸿蒙化",
+        "shaderport",
+        "GLES",
+        "着色器",
+        "AI使能"
+      ],
+      "srcHash": "e29783275dc965dedb48e55e6d1b8b6af65fde95",
+      "src": "90-归档-(已发布）/2026-11-10-着色器库鸿蒙化/着色器库鸿蒙化.md"
+    },
+    {
+      "slug": "ohpm-lint",
+      "title": "ohpm-lint",
+      "category": "开发提效",
+      "publishedAt": "2026-11-19",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "装好后打开插件面板（DevEco Studio 在 右侧边栏 ，VS Code 在 左侧活动栏 ），用 已实名认证 的华",
+      "tags": [
+        "教程",
+        "征文",
+        "开发助手挑战活动",
+        "三方库鸿蒙化",
+        "ohpm-lint",
+        "工具链",
+        "AI使能"
+      ],
+      "srcHash": "73e5e1089411eb6d8f21266a16f6881e969f5227",
+      "src": "90-归档-(已发布）/2026-11-19-ohpm-lint/ohpm-lint-v2-DevAssistant主线.md"
+    },
+    {
+      "slug": "趣开发多端适配",
+      "title": "用 HarmonyOS Dev Assistant 做多端适配：一次开发、四端部署的架构体检",
+      "category": "开发提效",
+      "publishedAt": "2026-11-19",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "装好后打开插件面板（DevEco Studio 在 右侧边栏 ，VS Code 在 左侧活动栏 ），用 已实名认证 的华",
+      "tags": [
+        "教程",
+        "征文",
+        "开发助手挑战活动",
+        "多端适配",
+        "趣开发",
+        "EasyStart",
+        "架构评审",
+        "AI使能"
+      ],
+      "srcHash": "4aa0ba24040d512eaaf684eac3da5e7f36edac68",
+      "src": "90-归档-(已发布）/2026-11-19-趣开发多端适配/趣开发多端适配.md"
+    },
+    {
+      "slug": "插件安装教程",
+      "title": "HarmonyOS Dev Assistant 全流程实践：装、配、用",
+      "category": "开发提效",
+      "publishedAt": "2026-11-21",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "HarmonyOS Dev Assistant 是华为官方出的 AI 编码助手，覆盖鸿蒙开发的主要环节。它的能力分两层：",
+      "tags": [
+        "教程",
+        "鸿蒙",
+        "插件",
+        "Dev Assistant",
+        "VS Code",
+        "HBuilderX",
+        "DevEco Studio",
+        "安装配置",
+        "实操"
+      ],
+      "srcHash": "423828c27a0e52f7e9cc52724d8a8593284d8a06",
+      "src": "90-归档-(已发布）/2026-11-21-插件安装教程/插件安装教程.md"
+    },
+    {
+      "slug": "随易工具箱穿戴适配",
+      "title": "用 HarmonyOS Dev Assistant 做多端适配：随易工具箱智能穿戴完善",
+      "category": "开发提效",
+      "publishedAt": "2026-11-24",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "这篇不复述安装。装、登录、配模型、把 DevEco 路径填对这几步，上一篇已经写全了，直接看那篇：",
+      "tags": [
+        "鸿蒙",
+        "多端适配",
+        "智能穿戴",
+        "HarmonyOS Dev Assistant",
+        "ArkUI",
+        "圆屏",
+        "教程"
+      ],
+      "srcHash": "ceb49f7f22318f5417de5deea5c26dbdbf3c3fcd",
+      "src": "90-归档-(已发布）/2026-11-24-随易工具箱穿戴适配/随易工具箱智能穿戴完善-v6.md"
+    },
+    {
+      "slug": "一多系列-工程层",
+      "title": "一多系列-工程层",
+      "category": "一多适配",
+      "publishedAt": "2026-11-20",
+      "series": "一多系列",
+      "seriesIndex": 4,
+      "summary": "症状一：feature 互相 import。 首页要展示演示页的数据，最省事的做法是 import { DemoVM }",
+      "tags": [
+        "教程",
+        "征文",
+        "多端适配",
+        "趣开发",
+        "EasyStart",
+        "工程架构",
+        "分层设计",
+        "分包"
+      ],
+      "srcHash": "94302e273d4dfa1de3f950b8e1019a9504a631de",
+      "src": "10-工作区/10-技术博客/2026-11-21-一多系列-工程层/一多系列04-工程层-v2.md"
+    },
+    {
+      "slug": "一多系列-总览",
+      "title": "一多系列 · 结构规划（2026-11-26 定稿）",
+      "category": "一多适配",
+      "publishedAt": "2026-11-26",
+      "series": "一多系列",
+      "seriesIndex": 1,
+      "summary": "一套代码跑手机 / 折叠屏 / 平板 / 2in1 / 智慧屏 / 手表，不是一个开关。本系列拆解「一次开发，多端部署」",
+      "tags": [
+        "系列规划",
+        "一多",
+        "多端适配",
+        "趣开发",
+        "EasyStart"
+      ],
+      "srcHash": "0bc1b0af95dc29ecbd67db3f69f956f9b54ba23a",
+      "src": "10-工作区/10-技术博客/2026-11-21-一多系列-总览/00-系列规划.md"
+    },
+    {
+      "slug": "一多系列-构建层",
+      "title": "一多系列-构建层",
+      "category": "一多适配",
+      "publishedAt": "2026-11-21",
+      "series": "一多系列",
+      "seriesIndex": 5,
+      "summary": "假设只做一个入口，靠运行时判断设备类型来分支，会发生什么：",
+      "tags": [
+        "教程",
+        "系列",
+        "多端适配",
+        "一多",
+        "趣开发",
+        "EasyStart",
+        "构建",
+        "分包",
+        "HAR",
+        "HSP"
+      ],
+      "srcHash": "010dea2c697346a18a9dee668c3b859320f0fac4",
+      "src": "10-工作区/10-技术博客/2026-11-21-一多系列-构建层/一多系列05-构建层-v2.md"
+    },
+    {
+      "slug": "一多系列-界面层",
+      "title": "一多系列-界面层",
+      "category": "一多适配",
+      "publishedAt": "2026-11-21",
+      "series": "一多系列",
+      "seriesIndex": 2,
+      "summary": "「一次开发，多端部署」听起来像 Web 的响应式：屏幕宽了多排几列，窄了少排几列。真做起来会发现三处硬骨头：",
+      "tags": [
+        "教程",
+        "系列",
+        "多端适配",
+        "一多",
+        "趣开发",
+        "EasyStart",
+        "界面设计",
+        "断点体系",
+        "栅格"
+      ],
+      "srcHash": "b604c537854972de1999fee4e1b14c6c25c09636",
+      "src": "10-工作区/10-技术博客/2026-11-21-一多系列-界面层/一多系列02-界面层-v2.md"
+    },
+    {
+      "slug": "一多系列-能力层",
+      "title": "一多系列-能力层",
+      "category": "一多适配",
+      "publishedAt": "2026-11-21",
+      "series": "一多系列",
+      "seriesIndex": 6,
+      "summary": "多端项目里，能力差异有三个来源，且容易被混为一谈。",
+      "tags": [
+        "教程",
+        "系列",
+        "多端适配",
+        "一多",
+        "趣开发",
+        "EasyStart",
+        "能力检测",
+        "降级"
+      ],
+      "srcHash": "e372fdbff25bf505528cde2eb9852f4b4903695f",
+      "src": "10-工作区/10-技术博客/2026-11-21-一多系列-能力层/一多系列06-能力层-v2.md"
+    },
+    {
+      "slug": "一多系列-设计层",
+      "title": "鸿蒙开发实战 · 一多能力专题（四）：设计层 —— 令牌体系与组件封装",
+      "category": "一多适配",
+      "publishedAt": "2026-11-21",
+      "series": "一多系列",
+      "seriesIndex": 3,
+      "summary": "Text().fontColor(' 666666')",
+      "tags": [
+        "教程",
+        "系列",
+        "多端适配",
+        "一多",
+        "趣开发",
+        "EasyStart",
+        "设计令牌",
+        "组件封装"
+      ],
+      "srcHash": "fa36b61087a9da5970c4c32cc4e5775287ccf17d",
+      "src": "10-工作区/10-技术博客/2026-11-21-一多系列-设计层/一多系列03-设计层-v2.md"
+    },
+    {
+      "slug": "audio-dsp三方库鸿蒙化",
+      "title": "用 HarmonyOS Dev Assistant 做三方库鸿蒙化：从零到 OHPM 上架",
+      "category": "开发提效",
+      "publishedAt": "2026-11-25",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "@quizzyjoy/audio dsp 是一个鸿蒙端的音频分析库，定位很窄： 只做分析，不做解码、不做播放 。解码交给",
+      "tags": [
+        "鸿蒙",
+        "三方库鸿蒙化",
+        "HarmonyOS Dev Assistant",
+        "OHPM",
+        "教程"
+      ],
+      "srcHash": "c8e9969adc55cb92a4b301c4d3bb75ecabbb29d7",
+      "src": "10-工作区/10-技术博客/2026-11-24-audio-dsp音频频谱/audio-dsp三方库鸿蒙化-v6.md"
+    }
+  ]
+}
