@@ -164,6 +164,36 @@ export struct SettingsDestination {
     });
   }
 
+  /**
+   * 用户协议页 titleBar 的「说明」按钮回调：小弹窗说明本页是离线副本、在线版本为准。
+   * 与开发者页的 showForkTip 同构（HdsNavDestination.titleBar 的 menu 项，
+   * 点击回调必须放在 content.action 里）。
+   */
+  /** 哪些子页需要在 titleBar 右侧放「说明」按钮：开发者信息页 + 用户协议页。 */
+  private hasInfoEntry(name: string, param: string): boolean {
+    if (name === SettingsRoute.DEVELOPER) {
+      return true;
+    }
+    return name === SettingsRoute.POLICY && param === 'terms';
+  }
+
+  private showPolicyTip(): void {
+    const uiCtx: UIContext = this.getUIContext();
+    const host = uiCtx.getHostContext();
+    let title: string = '用户协议说明';
+    let body: string = '';
+    if (host !== undefined) {
+      try {
+        title = host.resourceManager.getStringSync($r('app.string.settings_terms_tip_title'));
+        body = host.resourceManager.getStringSync($r('app.string.settings_terms_tip_body'));
+      } catch (err) {
+        body = '';
+      }
+    }
+    AppDialog.open(uiCtx, DialogSemantic.CONFIRM, title, body, (): void => {
+    });
+  }
+
   /** 按路由名给出子页标题（策略文本子页按 param 区分三态）。 */
   private titleOf(name: string, param: string): ResourceStr {
     if (name === SettingsRoute.APPEARANCE) {
@@ -254,15 +284,19 @@ export struct SettingsDestination {
         title: {
           mainTitle: this.titleOf(name, `${param}`)
         },
-        // 开发者页专用：titleBar 右侧「信息」按钮（点击弹出 fork 替换说明）。
+        // 开发者信息页 / 用户协议页：titleBar 右侧「信息」按钮（点击弹小窗）。
         // 点击回调必须放在 content.action（HdsNavigationIconOptions.action）。
-        menu: name === SettingsRoute.DEVELOPER ? {
+        menu: this.hasInfoEntry(name, `${param}`) ? {
           value: [{
             content: {
               icon: $r('sys.symbol.info_circle'),
-              label: 'forkTip',
+              label: 'pageTip',
               action: (): void => {
-                this.showForkTip();
+                if (name === SettingsRoute.DEVELOPER) {
+                  this.showForkTip();
+                } else {
+                  this.showPolicyTip();
+                }
               }
             }
           }],

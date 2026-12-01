@@ -1,17 +1,17 @@
 import { Markdown, MarkdownController } from '@luvi/lv-markdown-in';
 import { common } from '@kit.AbilityKit';
+import componentUtils from '@ohos.arkui.componentUtils';
 import { image } from '@kit.ImageKit';
 import { fileIo } from '@kit.CoreFileKit';
-import { webview } from '@kit.ArkWeb';
 import { UiThemeManager } from '@quizzyjoy/vitalui';
 import { AppFontSize, AppFontWeight, AppRadius, AppSpacing, DesignToken, Logger } from '@quizzyjoy/foundation';
 import { BreakpointManager, WindowAdapter } from '@quizzyjoy/platform';
-import { CommonImagePreview, CommonToast } from '@easystart/app-component';
+import { CommonToast } from '@easystart/app-component';
 import { DocMeta } from '../doc/DocTypes';
 import { DocRepository } from '../doc/DocRepository';
 import { DocTheme } from '../doc/DocTheme';
 import {
-  DOC_PREVIEW_CODE, DOC_PREVIEW_IMAGE, DOC_PREVIEW_NONE, DOC_PREVIEW_TABLE, DOC_PREVIEW_WEB,
+  DOC_PREVIEW_CODE, DOC_PREVIEW_NONE, DOC_PREVIEW_TABLE,
   docPreviewPadding, docPreviewScale
 } from '../doc/DocPreview';
 
@@ -36,6 +36,13 @@ export struct LearnChapterView {
   @Local windowAdapter: WindowAdapter = WindowAdapter.getInstance();
   /** 章节 id（路由参数）。 */
   @Param chapterId: string = '';
+  /**
+   * 打开图片预览（图片走入口层的 HdsNavDestination，不再用 bindSheet）。
+   * 由宿主传入：`(uri, caption) => pathStack.pushPath({ name: 'docImage', param })`。
+   */
+  @Param onOpenImage: (uri: string, caption: string) => void =
+    (_uri: string, _caption: string): void => {
+    };
   @Local doc: DocMeta | undefined = undefined;
   /** 正文渲染控制器。 */
   @Local controller: MarkdownController = DocTheme.style(UiThemeManager.getInstance());
@@ -52,13 +59,13 @@ export struct LearnChapterView {
   @Local tableMd: string = '';
   @Local codeText: string = '';
   @Local codeLang: string = '';
-  /** 链接预览：URL + 标题 + 内置 Web 控制器。 */
-  @Local webUrl: string = '';
-  @Local webTitle: string = '';
-  private webCtl: webview.WebviewController = new webview.WebviewController();
   /** 弹层可用尺寸（onAreaChange 回填），决定内容宽与图片舞台。 */
   @Local stageW: number = 0;
   @Local stageH: number = 0;
+  /** 正文 Scroll 控制器：目录内链跳转用。 */
+  private contentScroller: Scroller = new Scroller();
+  /** Scroll 容器顶部的屏幕 Y（onAreaChange 回填），把锚点的屏幕坐标换算成内容坐标。 */
+  @Local scrollTopY: number = 0;
 
   private bp(): string {
     return `${this.breakpoint.breakpoint}`;
@@ -98,12 +105,17 @@ export struct LearnChapterView {
       (ok: boolean): void => {
         this.toast(ok ? '代码已复制' : '复制失败');
       });
-    // 超链接：拦截后用内置 Web 组件在 sheet 内全屏打开（库自带的 WebDialog 只给半屏，大屏上太小）
-    this.controller.setHyperlinkClickListener((title: string, src: string): boolean => {
+    // 超链接：内链（`#锚点`）滚到对应标题；外链交给系统浏览器（用户 2026-12-01 裁定）
+    this.controller.setHyperlinkClickListener((title: string, src: string,
+      anchorInfo?: componentUtils.ComponentInfo): boolean => {
       Logger.error('0x1001', 'LearnChapter', 'link click src=[' + src + '] title=[' + title + ']');
-      this.webUrl = src;
-      this.webTitle = title.length > 0 ? title : src;
-      this.sheetKind = DOC_PREVIEW_WEB;
+      // 目录内链：库已经解析出目标标题的组件信息（anchorInfo），据此把外层 Scroll 滚过去。
+      // 注意 src 可能形如 `#背景：播控断在应用切走那一刻`，也可能只有 anchorInfo 无 src。
+      if (src.startsWith('#') || anchorInfo !== undefined) {
+        this.scrollToAnchor(anchorInfo);
+        return true;
+      }
+      this.openExternally(src);
       return true;
     });
     this.controller.setTableExpandClickListener((rawTable: string): void => {
@@ -166,10 +178,60 @@ export struct LearnChapterView {
       // photoview 内部 Image 不认 PixelMap（onComplete 不触发），落成缓存文件后用 file:// URI
       const uri: string = await this.writePreviewFile(pixel);
       this.previewUri = uri;
-      this.sheetKind = DOC_PREVIEW_IMAGE;
+      // 图片预览交给入口层：push 一个 docImage 的 HdsNavDestination（自带返回箭头与转场）
+      this.onOpenImage(uri, this.previewCaption);
     } catch (err) {
       Logger.error('0x1001', 'LearnChapter', 'image decode failed: ' + rawPath);
       this.toast('图片加载失败');
+    }
+  }
+
+  /** 用系统浏览器打开链接（替代原来的应用内网页预览）。 */
+  private openExternally(url: string): void {
+    if (url.length === 0) {
+      return;
+    }
+    this.hostContext().openLink(url, { appLinkingOnly: false }).catch((): void => {
+      this.toast('无法打开链接');
+    });
+  }
+
+  /**
+   * 目录内链跳转（真实滚动定位）。
+   *
+   * 库的 `setHyperlinkClickListener` 第三参 `anchorInfo` 是**目标标题组件**的 `ComponentInfo`：
+   * `screenOffset` 是它在屏幕坐标系里的 Y（库已经替我们解析完 `#锚点` → 对应标题）。
+   * 换算成外层 Scroll 的内容坐标：
+   *   targetY = 当前滚动偏移 + (锚点屏幕Y − Scroll 容器顶部屏幕Y)
+   * 然后用 `scrollTo` 带 300ms 动画平滑滚过去。
+   */
+  private scrollToAnchor(anchorInfo?: componentUtils.ComponentInfo): void {
+    if (anchorInfo === undefined) {
+      this.toast('该章节暂不支持跳转');
+      return;
+    }
+    try {
+      const cur: number = this.contentScroller.currentOffset().yOffset;
+      // scrollTopY 由 Scroll 的 onAreaChange 回填（Scroll 容器自身在屏幕上的 Y）
+      const delta: number = anchorInfo.screenOffset.y - this.scrollTopY;
+      // 校准结论（实测三步定死）：
+      //   scrollTo(1431.63) 的实际落点 = 1431.63（diff≈0，没有系统偏移），
+      //   但视口顶部显示的是章节**第一段正文**，不是章节标题 —— 说明库给的 `anchorInfo`
+      //   指向"标题后第一个文本块"，标题本身还在它上方约 40vp。
+      //   退 80vp = 40（标题高度）+ 40（呼吸），标题正好落到视口顶部。
+      const target: number = Math.max(0, cur + delta - 80);
+      this.contentScroller.scrollTo({ xOffset: 0, yOffset: target, animation: { duration: 300, curve: Curve.EaseOut } });
+      Logger.error('0x1001', 'LearnChapter',
+        'anchor jump cur=' + cur + ' screenY=' + anchorInfo.screenOffset.y + ' top=' + this.scrollTopY +
+          ' target=' + target);
+      // 动画结束后回读实际偏移：用来校准 target 与实际落点的偏差（调试期保留）
+      setTimeout((): void => {
+        const actual: number = this.contentScroller.currentOffset().yOffset;
+        Logger.error('0x1001', 'LearnChapter', 'anchor actual=' + actual + ' target=' + target +
+          ' diff=' + (actual - target));
+      }, 600);
+    } catch (err) {
+      Logger.error('0x1001', 'LearnChapter', 'scrollToAnchor failed: ' + err);
     }
   }
 
@@ -201,8 +263,6 @@ export struct LearnChapterView {
     this.tableMd = '';
     this.codeText = '';
     this.codeLang = '';
-    this.webUrl = '';
-    this.webTitle = '';
   }
 
   /**
@@ -329,46 +389,18 @@ export struct LearnChapterView {
     return out.join('\n');
   }
 
-  /** 链接预览：内置 Web 组件全屏，sheet 宽度吃满（库自带 WebDialog 只给半屏，大屏上太小）。 */
-  @Builder
-  webSheet() {
-    Column({ space: AppSpacing.SM }) {
-      this.sheetHeader('网页预览', this.webTitle)
-      Web({ src: this.webUrl, controller: this.webCtl })
-        .width('100%')
-        .layoutWeight(1)
-        .javaScriptAccess(false)
-        .domStorageAccess(false)
-        .backgroundColor($r('app.color.app_bg_page'))
-    }
-    .width('100%')
-    .height('100%')
-    .backgroundColor($r('app.color.app_bg_page'))
-  }
-
-  /** 统一弹层：图片 / 表格 / 代码 / 网页。 */
+  /** 统一弹层：表格 / 代码（图片走入口层的 HdsNavDestination，链接走系统浏览器）。 */
   @Builder
   docSheet() {
-    if (this.sheetKind === DOC_PREVIEW_IMAGE) {
-      CommonImagePreview({
-        pixelMap: this.previewPixel,
-        uri: this.previewUri,
-        caption: this.previewCaption,
-        onClose: (): void => {
-          this.closePreview();
-        }
-      })
-    } else if (this.sheetKind === DOC_PREVIEW_TABLE) {
+    if (this.sheetKind === DOC_PREVIEW_TABLE) {
       this.tableSheet()
-    } else if (this.sheetKind === DOC_PREVIEW_WEB) {
-      this.webSheet()
     } else {
       this.codeSheet()
     }
   }
 
   build() {
-    Scroll() {
+    Scroll(this.contentScroller) {
       Column({ space: DesignToken.sectionSpacing() }) {
         if (this.doc === undefined) {
           Text('未找到该文档，请返回学习 Tab 重新选择。')
@@ -402,6 +434,12 @@ export struct LearnChapterView {
     .backgroundColor($r('app.color.app_bg_page'))
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.Spring)
+    // 记录 Scroll 容器顶部在屏幕上的 Y：目录内链的 anchorInfo.screenOffset 是屏幕坐标，
+    // 要减掉这个基准才能换算成「内容坐标系里的偏移」。
+    .onAreaChange((_old: Area, now: Area): void => {
+      // globalPosition.y 是 Length（number | string），统一转成 number
+      this.scrollTopY = Number(now.globalPosition.y);
+    })
     .bindSheet(this.sheetKind !== DOC_PREVIEW_NONE, this.docSheet(), {
       height: '100%',
       width: '100%',

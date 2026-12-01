@@ -44,7 +44,7 @@ const DRY = process.argv.includes('--dry');
 /** 归档目录里不进的（与鸿蒙主题无关，用户 2026-11-26 裁定） */
 const EXCLUDE_DIR = [/Claw-HyperV/i];
 /** 同一文章目录里的衍生版：一律不进应用 */
-const DERIVED = /发布版|文字目录版|_迭代备份|_过程文件|\.bak-|_已拆分-勿用/i;
+const DERIVED = /发布版|_迭代备份|_过程文件|\.bak-|_已拆分-勿用/i;
 
 /**
  * 分类覆盖表（按目录名去日期前缀后匹配，优先级最高）。
@@ -60,6 +60,8 @@ const CATEGORY_OVERRIDE = {
   // 这两篇标题同样是「用 HarmonyOS Dev Assistant 做…」，但目录名是主题词，规则会先命中一多适配
   '临境声场一多适配': '开发提效',
   '趣开发多端适配': '开发提效',
+  // 闪控窗这篇的 H1 也是「HarmonyOS Dev Assistant 助力…」，目录名不含该词 → 显式归类
+  '临境声场闪控窗接入': '开发提效',
 };
 
 /** 分类规则：自上而下第一条命中即止，兜底「基础与组件」 */
@@ -70,6 +72,23 @@ const CATEGORY_RULES = [
   [/插件|ohpm-lint|CLI Skill|上架/, '开发提效'],
 ];
 const DEFAULT_CATEGORY = '基础与组件';
+
+/**
+ * 副标题硬编码表（slug → 一句话摘要）。
+ *
+ * 为什么需要：自动摘要取正文第一个像句子的行，但有些文章开头就是代码/路径/HTML，
+ * 取出来是 Text().fontColor(' 666666')、product/wearable/src/main/ets/ 这种东西。
+ * 这里按 slug 指定人工挑过的句子（都取自正文，不编造）。
+ */
+const SUMMARY_OVERRIDE = {
+  '一多系列-总览': '一款产品要同时活在六种屏幕上，难的不是适配，是代码该以什么形状存在。',
+  '一多系列-工程层': 'feature 互相 import、公共层被业务污染——分层怎么切、依赖怎么保持单向。',
+  '一多系列-界面层': '断点不能硬编码：官方阈值按应用窗口宽判定，分屏、折叠、自由窗口都会落进不同档。',
+  '一多系列-设计层': '颜色写死在组件里，切到深色就看不见——令牌体系要解决的就是这类只在某一种形态下暴露的问题。',
+  '一多系列-构建层': '多端项目最常见的死法不是跑不起来，是跑起来了装不下、或者压根发不出去。',
+  '一多系列-能力层': '能力差异有三个来源：系统能力、设备形态、系统版本，混在一起谈就会漏掉降级路径。',
+  '鸿蒙实战-手表端万能基础框架': '手表只有 233vp 圆屏，布局、触摸目标、安全边距都要重新算——这套基础框架解决这些事。'
+};
 
 /** 一多系列：目录关键词 → 系列序号（1~6） */
 const SERIES_ORDER = [
@@ -87,6 +106,15 @@ function sha1(text) {
 
 function stripDatePrefix(name) {
   return name.replace(/^\d{4}-\d{2}-\d{2}-/, '');
+}
+
+/**
+ * 找官方 16:9 封面（技术博客的「封面三件套」：母版 2400×1350 / 封面 1200×675 / 缩略图 240×135）。
+ * 应用内卡片用 1200×675 这份生成 320×180 缩略图，比正文首图（多为竖屏截图）更适合做封面。
+ */
+function findCover(dir) {
+  const p = join(dir, '封面', '封面-1200x675.png');
+  return existsSync(p) ? p : '';
 }
 
 function walkMd(dir, out = []) {
@@ -152,7 +180,8 @@ function stripManualToc(body) {
       continue;
     }
     if (skipping) {
-      if (/^##\s+/.test(line)) {
+      // 目录结束标志：一到二级标题都算（手写目录后常直接接 # 文章大标题，只认 ## 会把 H1 一起吃掉）
+      if (/^#{1,2}\s+/.test(line)) {
         skipping = false;
         out.push(line);
       }
@@ -208,13 +237,22 @@ function collect() {
         console.warn(`[import] 跳过（无主稿）：${dirName}`);
         continue;
       }
-      // 主稿优先：文件名与目录名去日期后相同者；否则取最短名（衍生版已在上层排除）
+      // 主稿规则（2026-12-02 调整）：优先「文字目录版」（纯文字目录、无锚点链接），
+      // 其次文件名与目录名匹配的普通版，最后取最短名。文字目录版按版本号取最大。
       const stem = stripDatePrefix(dirName);
+      const verOf2 = (f) => {
+        const m = /-v(\d+)\.md$/.exec(basename(f));
+        return m ? Number(m[1]) : 0;
+      };
+      const textTocArchive = mdFiles
+        .filter((f) => basename(f).includes('文字目录版'))
+        .sort((a, b) => verOf2(b) - verOf2(a));
       const exact = mdFiles.find((f) => basename(f, '.md').replace(/-v\d+$/, '') === stem
         || basename(f, '.md') === stem);
-      const picked = exact ?? mdFiles.sort((a, b) => a.length - b.length)[0];
+      const picked = textTocArchive[0] ?? exact ?? mdFiles.sort((a, b) => a.length - b.length)[0];
       items.push({
         src: picked,
+        coverSrc: findCover(join(ARCHIVE, dirName)),
         dirName,
         slug: toSlug(dirName),
         category: categorize(dirName),
@@ -230,9 +268,7 @@ function collect() {
     for (const dirName of series) {
       const mdFiles = walkMd(join(WORKSPACE, dirName));
       if (mdFiles.length === 0) continue;
-      const stem = stripDatePrefix(dirName);
-      const picked = mdFiles.find((f) => basename(f, '.md').replace(/-文字目录版$/, '') === stem)
-        ?? mdFiles[0];
+      // 先定系列序号（下面选主稿要用它匹配 `一多系列0N-` 前缀）
       let seriesIndex = 0;
       for (const [re, idx] of SERIES_ORDER) {
         if (re.test(dirName)) {
@@ -240,13 +276,44 @@ function collect() {
           break;
         }
       }
+      // 主稿规则：**同序号里版本号最大的那篇**。
+      // 原来用「文件名 === 目录名」匹配，但实际文件叫 `一多系列02-界面层-v24.md`（带序号与版本），
+      // 匹配不上就退化成"路径最短"→ 取到 v10 旧版；「总览」甚至取到了 `00-系列规划.md`（写作规划文档）。
+      const prefix = `一多系列${String(seriesIndex).padStart(2, '0')}-`;
+      const verOf = (f) => {
+        const m = /-v(\d+)\.md$/.exec(basename(f));
+        return m ? Number(m[1]) : 0;
+      };
+      const sameSeries = mdFiles.filter((f) => basename(f).startsWith(prefix));
+      // 用户 2026-12-02 裁定：优先取「文字目录版」（目录是纯文字、不带 [标题](#锚点) 链接，
+      // 应用内不再需要锚点跳转）；没有文字目录版时才回退普通版。两者都按版本号取最大。
+      const textToc = sameSeries.filter((f) => basename(f).includes('文字目录版'));
+      const candidates = (textToc.length > 0 ? textToc : sameSeries).sort((a, b) => verOf(b) - verOf(a));
+      const picked = candidates[0] ?? mdFiles[0];
+      // 发布顺序取标题里的中文编号（一/二/三…）：文件序号 01-06 是写作顺序，
+      // 与对外编号不一致（工程层是「二」但文件是 04），不按它排会变成 (一)(三)(四)(二)。
+      let publishOrder = seriesIndex;
+      try {
+        const head0 = readFileSync(picked, 'utf8').slice(0, 4000);
+        const h1 = /^#\s+(.+)$/m.exec(head0.replace(/```[\s\S]*?```/g, ''));
+        const cn = h1 ? /（([一二三四五六七八九十])）/.exec(h1[1]) : null;
+        const CN = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 };
+        if (cn && CN[cn[1]] !== undefined) {
+          publishOrder = CN[cn[1]];
+        }
+      } catch {
+        // 读失败就用文件序号兜底
+      }
+      console.log(`[import] 系列 ${seriesIndex} 主稿：${basename(picked)}（发布序 ${publishOrder}，候选 ${candidates.length} 个）`);
       items.push({
         src: picked,
+        coverSrc: findCover(join(WORKSPACE, dirName)),
         dirName,
         slug: toSlug(dirName),
         category: '一多适配',
         series: '一多系列',
         seriesIndex,
+        publishOrder,
       });
     }
   }
@@ -264,6 +331,21 @@ function collect() {
     });
   } else {
     console.warn(`[import] 未找到 audio-dsp v6：${audio}`);
+  }
+
+  // 4) 临境声场闪控窗（工作区，取 v9 主稿；`-文字目录版` 与 `_导入版` 都属衍生版，不取）
+  const flash = join(WORKSPACE, '2026-11-27-临境声场闪控窗', '临境声场闪控窗接入-v9.md');
+  if (existsSync(flash)) {
+    items.push({
+      src: flash,
+      dirName: '2026-11-27-临境声场闪控窗接入',
+      slug: toSlug('2026-11-27-临境声场闪控窗接入'),
+      category: categorize('临境声场闪控窗接入'),
+      series: 'HarmonyOS Dev Assistant',
+      seriesIndex: 0,
+    });
+  } else {
+    console.warn(`[import] 未找到闪控窗 v9：${flash}`);
   }
 
   return items;
@@ -369,7 +451,7 @@ function main() {
       publishedAt,
       status: meta.status ?? '',
       tags: meta.tags ?? [],
-      summary: makeSummary(finalBody),
+      summary: SUMMARY_OVERRIDE[item.slug] ?? makeSummary(finalBody),
       imageKept: kept,
       imageDropped: dropped,
       srcHash: hash,
@@ -417,7 +499,15 @@ function main() {
   }
 
   // 写 meta
-  const articles = plan.map((p) => ({
+  const articles = plan
+    .slice()
+    .sort((a, b) => {
+      if (a.series && b.series) {
+        return (a.publishOrder ?? 99) - (b.publishOrder ?? 99);
+      }
+      return 0;
+    })
+    .map((p) => ({
     slug: p.slug,
     title: p.title,
     category: p.category,
@@ -428,6 +518,8 @@ function main() {
     tags: p.tags ?? [],
     srcHash: p.srcHash,
     src: relative(BRAIN, p.src).replace(/\\/g, '/'),
+    // 官方 16:9 封面源（BrainStorage 的 封面/封面-1200x675.png），给 gen-covers.mjs 用
+    coverSrc: p.coverSrc && p.coverSrc.length > 0 ? relative(BRAIN, p.coverSrc).replace(/\\/g, '/') : '',
   }));
 
   if (!DRY) {

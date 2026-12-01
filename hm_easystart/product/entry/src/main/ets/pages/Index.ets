@@ -34,6 +34,7 @@ import {
   FormSampleView,
   HoverSplitView,
   LearnChapterView,
+  DocImageParam,
   LearnView,
   LearnSearchState,
   ListStateView,
@@ -43,6 +44,7 @@ import {
   galleryGroupTitle,
   sectionNavTitle
 } from '@easystart/demo-feature';
+import { CommonImagePreview } from '@easystart/app-component';
 import {
   HomeDetailView,
   HomeItem,
@@ -107,6 +109,9 @@ function splitPlaceholderBuilder() {
  *    因此这里用 Column 包一层。
  * 2. 自定义组件带尾随构建闭包时不能再链式调用属性，需要外层容器承载样式。
  */
+/** 图片预览路由名（入口 pageMap 的 docImage destination）。 */
+const DOC_IMAGE_ROUTE: string = 'learndoc.image';
+
 @Entry
 @ComponentV2
 struct Index {
@@ -882,7 +887,12 @@ struct Index {
     } else if (name === AppRoute.LEARN_CHAPTER) {
       // 学习 Tab 章节详情（v3.38）：param = 章节 id，标题取章节标题
       HdsNavDestination() {
-        LearnChapterView({ chapterId: `${param}` })
+        LearnChapterView({
+          chapterId: `${param}`,
+          onOpenImage: (uri: string, caption: string): void => {
+            this.pathStack.pushPath({ name: DOC_IMAGE_ROUTE, param: new DocImageParam(uri, caption) });
+          }
+        })
       }
       .titleBar({
         content: {
@@ -901,6 +911,34 @@ struct Index {
         enableComponentSafeArea: true
       })
       .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
+    } else if (name === DOC_IMAGE_ROUTE) {
+      // 图片预览：独立 HdsNavDestination 页（自带返回箭头与转场），不再走 bindSheet。
+      // 参数 DocImageParam{ uri, caption } 由 LearnChapterView 的 onOpenImage 传入。
+      HdsNavDestination() {
+        CommonImagePreview({
+          uri: param instanceof DocImageParam ? param.uri : '',
+          caption: param instanceof DocImageParam ? param.caption : '',
+          onClose: (): void => {
+            this.pathStack.pop();
+          }
+        })
+      }
+      .titleBar({
+        content: {
+          title: {
+            mainTitle: '图片预览'
+          }
+        },
+        style: {
+          systemMaterialEffect: {
+            materialType: hdsMaterial.MaterialType.ADAPTIVE,
+            materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
+          }
+        },
+        avoidLayoutSafeArea: true,
+        enableComponentSafeArea: true
+      })
+      .hideBackButton(false)
     } else if (name === AppRoute.ACCOUNT_SAMPLE) {
       // 账号登录页范式（v3.40 从设置域迁出）：作为模板页面范式展示，不再属于设置
       HdsNavDestination() {

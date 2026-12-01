@@ -41,6 +41,8 @@ export struct LearnView {
   @Local keyword: string = '';
   /** 搜索栏跨组件状态：顶栏（Index）画搜索图标、本页画搜索条，两者靠它同步。 */
   @Local searchState: LearnSearchState = LearnSearchState.getInstance();
+  /** 分栏左栏宽（vp）：>0 表示当前在 PC 分栏窄栏里，底部需额外让出页签栏高度。 */
+  @Param paneWidthVp: number = 0;
   /** 打开章节（由宿主路由）。 */
   @Param onOpenChapter: (chapterId: string) => void = (_chapterId: string): void => {
   };
@@ -210,8 +212,18 @@ export struct LearnView {
     return this.containerW >= 680;
   }
 
+  /**
+   * 卡片宽度按容器宽分档：
+   * - ≥1024vp（2in1 全屏 / 平板横屏）：三列，避免两列时单卡过宽、摘要行被拉长；
+   * - 680~1024vp：两列；
+   * - 更窄：单列。
+   * 卡高给固定值，保证 Flex wrap 下同一行的卡等高，不出现右列下方空一块。
+   */
   private cardWidth(): string {
-    return this.isTwoColumn() ? '48.5%' : '100%';
+    if (this.containerW >= 1024) {
+      return '31.8%';
+    }
+    return this.containerW >= 680 ? '48.5%' : '100%';
   }
 
   // —————————————— 视图 ——————————————
@@ -290,23 +302,38 @@ export struct LearnView {
   articleCard(item: LearnItem, index: number) {
     if (item.doc !== undefined) {
       Column({ space: AppSpacing.XS }) {
-        Row({ space: AppSpacing.SM }) {
-          Text(this.indexLabel(index))
-            .fontSize(AppFontSize.CAPTION)
-            .fontWeight(AppFontWeight.MEDIUM)
-            .fontColor(this.theme.brandColor())
-            .width(24)
-            .textAlign(TextAlign.Center)
-          Text(item.title)
-            .fontSize(AppFontSize.BODY)
-            .fontWeight(AppFontWeight.MEDIUM)
-            .fontColor($r('app.color.app_text_primary'))
-            .layoutWeight(1)
-            .maxLines(2)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-        }
-        .width('100%')
-        .alignItems(VerticalAlign.Top)
+        Row({ space: AppSpacing.MD }) {
+          // ── 左侧封面缩略图（96×72 / 4:3）：只有 coverImage 非空时才占位，
+          //    没有封面的文章文字直接左对齐（用户 2026-12-01 裁定：无封面不显示占位图）。
+          if (item.doc.coverImage.length > 0) {
+            Image($rawfile(item.doc.coverImage))
+              // 只给高度 + aspectRatio：宽度按 16:9 自动算（76 → ≈135），避免 width/height 互相打架
+              .height(76)
+              .aspectRatio(16 / 9)
+              .objectFit(ImageFit.Cover)
+              .borderRadius(AppRadius.MD)
+              .backgroundColor($r('app.color.app_fill_subtle'))
+              .flexShrink(0)
+          }
+
+          Column({ space: AppSpacing.XS }) {
+            Row({ space: AppSpacing.SM }) {
+              Text(this.indexLabel(index))
+                .fontSize(AppFontSize.CAPTION)
+                .fontWeight(AppFontWeight.MEDIUM)
+                .fontColor(this.theme.brandColor())
+                .width(24)
+                .textAlign(TextAlign.Center)
+              Text(item.title)
+                .fontSize(AppFontSize.BODY)
+                .fontWeight(AppFontWeight.MEDIUM)
+                .fontColor($r('app.color.app_text_primary'))
+                .layoutWeight(1)
+                .maxLines(2)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+            }
+            .width('100%')
+            .alignItems(VerticalAlign.Top)
 
         Text(item.doc.summary)
           .fontSize(AppFontSize.CAPTION)
@@ -336,7 +363,15 @@ export struct LearnView {
         .padding({ left: 24 + AppSpacing.SM })
         .alignItems(VerticalAlign.Center)
       }
+      .layoutWeight(1)
+      .alignItems(HorizontalAlign.Start)
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+      }
       .width(this.cardWidth())
+      // 固定卡高：Flex wrap 下同一行的卡自动等高，不会出现右列下方空一块
+      .height(140)
       .padding(AppSpacing.MD)
       .borderRadius(AppRadius.XL)
       .backgroundColor($r('app.color.app_bg_card'))
@@ -544,7 +579,9 @@ export struct LearnView {
         left: DesignToken.pagePadding(this.bp()),
         right: DesignToken.pagePadding(this.bp()),
         top: AppSpacing.LG,
-        bottom: DesignToken.tabPageBottomPadding(this.bp(), this.windowAdapter.bottomAvoidVp)
+        // 分栏窄栏里页签栏占独立高度（实测含底部安全区约 96vp），整窗算的 tabPageBottomPadding 不含它 → 额外补 104vp
+        bottom: DesignToken.tabPageBottomPadding(this.bp(), this.windowAdapter.bottomAvoidVp) +
+          (this.paneWidthVp > 0 ? 104 : 0)
       })
       .onAreaChange((_old: Area, area: Area): void => {
         this.containerW = Number(area.width);

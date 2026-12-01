@@ -843,6 +843,14 @@
     {
       "name": "settings_help_feedback_website_failed",
       "value": "无法打开浏览器，请稍后重试"
+    },
+    {
+      "name": "settings_terms_tip_title",
+      "value": "用户协议说明"
+    },
+    {
+      "name": "settings_terms_tip_body",
+      "value": "本页是「趣开发」用户协议的离线副本，便于在没有网络或无法打开浏览器时阅读。\n\n在线版本为最终依据，可在下方「查看在线版本」打开。\n\n如对条款有疑问或异议，可通过 3014551329@qq.com 联系开发者。"
     }
   ]
 }

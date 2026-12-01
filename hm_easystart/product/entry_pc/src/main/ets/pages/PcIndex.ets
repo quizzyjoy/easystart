@@ -34,6 +34,7 @@ import {
   FormSampleView,
   HoverSplitView,
   LearnChapterView,
+  DocImageParam,
   LearnView,
   LearnSearchState,
   ListStateView,
@@ -43,6 +44,7 @@ import {
   galleryGroupTitle,
   sectionNavTitle,
 } from '@easystart/demo-feature';
+import { CommonImagePreview } from '@easystart/app-component';
 import {
   HomeDetailView,
   HomeItem,
@@ -103,6 +105,9 @@ function splitPlaceholderBuilder() {
  * 差异定位：PC 自由窗口可任意调整大小，断点逻辑必须保留（窗口拉窄即回 sm/md 布局）；
  * PC 专属交互（键鼠 hover、右键菜单、快捷键）在业务视图内按 CapabilityManager 分支扩展。
  */
+/** 图片预览路由名（入口 pageMap 的 docImage destination）。 */
+const DOC_IMAGE_ROUTE: string = 'learndoc.image';
+
 @Entry
 @ComponentV2
 struct PcIndex {
@@ -130,6 +135,14 @@ struct PcIndex {
    * HdsTabs 页签被压到内容区上方并与 Swiper 重叠——`uiInput click` 落在内容层，
    * 页签实际不可点（点「首页」反而触发画廊内部视图切换）。同窗口改用 Stack 后
    * 页签落到底部、与手机/平板同构，交互正常。故 PC 只在 xl 具备双栏空间时拆分。
+   */
+  /**
+   * 是否分栏（xl 全屏才分）。
+   *
+   * 2026-12-01 用户实测：分栏本身要保留（列表 + 详情并排），但左栏不能太窄 ——
+   * 早先 640~900 时学习页只能单列、右侧大片「暂无内容」，观感是"左侧过窄"。
+   * 现按"原宽度 +50%"取 **960~1280**（全屏 1450vp 下约占 66%~88%，默认落中间 ~1120，
+   * 学习页能在左栏排到三列，右栏仍留 300vp 以上给详情）。
    */
   private isPcSplit(): boolean {
     return this.breakpoint.breakpoint === BreakpointType.XL;
@@ -868,7 +881,12 @@ struct PcIndex {
       .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
     } else if (name === AppRoute.LEARN_CHAPTER) {
       HdsNavDestination() {
-        LearnChapterView({ chapterId: `${param}` })
+        LearnChapterView({
+          chapterId: `${param}`,
+          onOpenImage: (uri: string, caption: string): void => {
+            this.pathStack.pushPath({ name: DOC_IMAGE_ROUTE, param: new DocImageParam(uri, caption) });
+          }
+        })
       }
       .titleBar({
         content: {
@@ -887,6 +905,32 @@ struct PcIndex {
         enableComponentSafeArea: true
       })
       .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
+    } else if (name === DOC_IMAGE_ROUTE) {
+      // 图片预览：独立 HdsNavDestination 页（自带返回箭头与转场），不再走 bindSheet
+      HdsNavDestination() {
+        CommonImagePreview({
+          uri: param instanceof DocImageParam ? param.uri : '',
+          caption: param instanceof DocImageParam ? param.caption : '',
+          onClose: (): void => {
+            this.pathStack.pop();
+          }
+        })
+      }
+      .titleBar({
+        content: {
+          title: {
+            mainTitle: '图片预览'
+          }
+        },
+        style: {
+          systemMaterialEffect: {
+            materialType: hdsMaterial.MaterialType.ADAPTIVE,
+            materialLevel: hdsMaterial.MaterialLevel.ADAPTIVE
+          }
+        },
+        avoidLayoutSafeArea: true,
+        enableComponentSafeArea: true
+      })
     } else if (name === AppRoute.ACCOUNT_SAMPLE) {
       // 账号登录页范式（v3.40 从设置域迁出）
       HdsNavDestination() {
@@ -1221,7 +1265,7 @@ struct PcIndex {
       .mode(this.isPcSplit() ? NavigationMode.Split : NavigationMode.Stack)
       // 分栏宽度约束（xl 分栏时生效）：左栏 ≥320vp、右栏 ≥360vp，避免系统按窗口比例
       // 把左栏压到约 152vp（bp_2in1 lg 实测值），导致内容逐字竖排。
-      .navBarWidthRange({ minWidth: 320, maxWidth: 440 })
+      .navBarWidthRange({ minWidth: 600, maxWidth: 720 })
       .minContentWidth(360)
       // Split 分栏右栏空态占位（PC 恒为 wide，占位在 2in1 上最常驻；B01-UI-005）
       .splitPlaceholder(this.getSplitPlaceholder())
@@ -1270,6 +1314,7 @@ struct PcIndex {
 
       TabContent() {
         LearnView({
+          paneWidthVp: this.navPaneWidthVp(),
           onOpenChapter: (chapterId: string): void => {
             RouterManager.getInstance().push(AppRoute.LEARN_CHAPTER, chapterId);
           }
@@ -1294,10 +1339,13 @@ struct PcIndex {
       })
     }
     .layoutWeight(1)
-    .barPosition(this.isPcSplit() ? BarPosition.Start : BarPosition.End)
-    // 沉浸光感完整姿势（官方总览指南）：barOverlap 内容延伸至 bar 之下 + 悬浮态 barFloatingStyle
-    .barOverlap(true)
-    .barFloatingStyle({
+    // 页签恒在底部：分栏时若用 BarPosition.Start，页签栏会压在内容区顶部、
+    // 与学习页的搜索框重叠（用户 2026-12-01 实测反馈）。
+    .barPosition(BarPosition.End)
+    // 分栏时页签栏**独立占位**（不悬浮、不覆盖内容）：barOverlap(true) 会把页签栏压在
+    // 列表最后一张卡片上（用户 2026-12-01 全屏实测）。非分栏仍保留沉浸悬浮观感。
+    .barOverlap(!this.isPcSplit())
+    .barFloatingStyle(this.isPcSplit() ? undefined : {
       // 智感握姿（官方 SmartReach 示例）：页签栏自动跟随交互手切换左右位置，零代码无需权限
       adaptToHandedness: true,
       // 官方示例：bar 底边距 = 小白条避让高度（无小白条设备回落 padding_level8）

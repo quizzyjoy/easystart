@@ -126,7 +126,12 @@ function parseDoc(file, meta) {
     series: m?.series || '',
     seriesIndex: m?.seriesIndex || 0,
     tags: m?.tags || [],
-    coverImage: cover ? `docs/${parts[0]}/${parts[1]}/${cover[1]}` : '',
+    // 封面优先级：①import 阶段生成的 320×240 缩略图（meta.coverImage）
+    //              ②文章目录下的 封面.webp（手写文章如模板指南也走这条）
+    //              ③正文首图；都没有则为空（卡片不显示封面区）
+    coverImage: m?.coverImage || (existsSync(join(dirname(file), '封面.webp'))
+      ? `docs/${parts[0]}/${parts[1]}/封面.webp`
+      : (cover ? `docs/${parts[0]}/${parts[1]}/${cover[1]}` : '')),
   };
 }
 
@@ -218,10 +223,19 @@ function categoryRank(cat) {
   const i = CATEGORY_ORDER.indexOf(cat);
   return i < 0 ? CATEGORY_ORDER.length : i;
 }
+/** 标题里的中文序号（一/二/三…）→ 数字；取不到返回 99。 */
+function titleOrder(title) {
+  const m = /（([一二三四五六七八九十])）/.exec(title || '');
+  const CN = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9, '十': 10 };
+  return m && CN[m[1]] !== undefined ? CN[m[1]] : 99;
+}
+
 docs.sort((a, b) => {
   const byCat = categoryRank(a.category) - categoryRank(b.category);
   if (byCat !== 0) return byCat;
-  if (a.series && a.series === b.series) return a.seriesIndex - b.seriesIndex;
+  // 同一系列内按**标题编号**排（文件序号 01-06 是写作顺序，与对外的「一/二/三…」不一致：
+  // 工程层文件是 04 但对外是「二」，按 seriesIndex 排会变成 (一)(三)(四)(二)）。
+  if (a.series && a.series === b.series) return titleOrder(a.title) - titleOrder(b.title);
   if (a.publishedAt !== b.publishedAt) return (b.publishedAt || '').localeCompare(a.publishedAt || '');
   return a.id.localeCompare(b.id);
 });
@@ -243,6 +257,9 @@ for (const target of TARGETS) {
     writeFileSync(dst, rewriteImages(readFileSync(file, 'utf8'), relDir), 'utf8');
     const imgDir = join(dirname(file), '图片');
     if (existsSync(imgDir)) copyDir(imgDir, join(dirname(dst), '图片'));
+    // 封面缩略图（import 阶段生成）随文章一起同步
+    const coverFile = join(dirname(file), '封面.webp');
+    if (existsSync(coverFile)) copyFileSync(coverFile, join(dirname(dst), '封面.webp'));
   }
   writeFileSync(join(target, 'index.json'), JSON.stringify(index, null, 2), 'utf8');
 

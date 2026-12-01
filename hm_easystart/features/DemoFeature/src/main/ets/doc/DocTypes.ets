@@ -61,3 +61,17 @@ export class DocIndex {
     this.docs = docs;
   }
 }
+
+/**
+ * 图片预览路由参数（入口层 pageMap 的 docImage destination 用）。
+ * 图片预览已从 bindSheet 改为独立 HdsNavDestination 页，参数需要能跨路由传递。
+ */
+export class DocImageParam {
+  uri: string = '';
+  caption: string = '';
+
+  constructor(uri: string, caption: string) {
+    this.uri = uri;
+    this.caption = caption;
+  }
+}

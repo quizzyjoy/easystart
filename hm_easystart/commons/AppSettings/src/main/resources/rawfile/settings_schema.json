@@ -130,17 +130,6 @@
               "subtitle": "$r:settings_privacy_desc"
             },
             {
-              "id": "terms",
-              "type": "action",
-              "actionId": "userAgreement",
-              "icon": {
-                "symbol": "doc_text_fill",
-                "tint": "c13"
-              },
-              "title": "$r:settings_terms",
-              "subtitle": "$r:settings_terms_desc"
-            },
-            {
               "id": "sdk_list",
               "type": "nav",
               "route": "policy",
