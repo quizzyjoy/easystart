@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T20:00:15.185Z",
+  "generatedAt": "2026-12-01T20:42:21.697Z",
   "sourceRoot": "D:/Project/BrainStorage/BrainStorage/70-发布/10-技术类",
   "articles": [
     {
@@ -277,7 +277,7 @@
     {
       "slug": "数易接入小艺智能体",
       "title": "给小艺装上数学能力：数易 App 接入智能体 FunctionComponent 与 A2A 双通路实战",
-      "category": "三方库与Kit",
+      "category": "鸿蒙特性",
       "publishedAt": "2026-10-29",
       "series": null,
       "seriesIndex": 0,
@@ -293,7 +293,7 @@
       "srcHash": "dd70d935f939c97de8ea911328661e07d94657d2",
       "src": "90-归档-(已发布）/2026-10-29-数易接入小艺智能体/数易接入小艺智能体.md",
       "coverSrc": "90-归档-(已发布）/2026-10-29-数易接入小艺智能体/封面/封面-1200x675.png",
-      "coverImage": "docs/三方库与Kit/数易接入小艺智能体/封面.webp"
+      "coverImage": "docs/鸿蒙特性/数易接入小艺智能体/封面.webp"
     },
     {
       "slug": "用-CLI-Skill-重构鸿蒙发布工作流",
@@ -562,8 +562,8 @@
         "构建",
         "分包"
       ],
-      "srcHash": "936b7218d4b1b93a9c2e7933d4c85004c9cb8238",
-      "src": "10-工作区/10-技术博客/2026-11-21-一多系列-构建层/一多系列05-构建层-文字目录版-v21.md",
+      "srcHash": "f994d6898df8b6610b5e58bf8fb0cbcae1ee791a",
+      "src": "10-工作区/10-技术博客/2026-11-21-一多系列-构建层/一多系列05-构建层-文字目录版-v22.md",
       "coverSrc": "10-工作区/10-技术博客/2026-11-21-一多系列-构建层/封面/封面-1200x675.png",
       "coverImage": "docs/一多适配/一多系列-构建层/封面.webp"
     },
@@ -585,8 +585,8 @@
         "能力检测",
         "降级"
       ],
-      "srcHash": "f365dbd0b32bab9086be8f78e985b9d758808506",
-      "src": "10-工作区/10-技术博客/2026-11-21-一多系列-能力层/一多系列06-能力层-文字目录版-v18.md",
+      "srcHash": "49b076e7a0b6ad38df9ae608b0ecb2aab0df7a87",
+      "src": "10-工作区/10-技术博客/2026-11-21-一多系列-能力层/一多系列06-能力层-文字目录版-v19.md",
       "coverSrc": "10-工作区/10-技术博客/2026-11-21-一多系列-能力层/封面/封面-1200x675.png",
       "coverImage": "docs/一多适配/一多系列-能力层/封面.webp"
     },
@@ -607,8 +607,8 @@
       ],
       "srcHash": "78aa5b475e6a3e3968f78e4f0bca61559f146799",
       "src": "10-工作区/10-技术博客/2026-11-24-audio-dsp音频频谱/audio-dsp三方库鸿蒙化-v6.md",
-      "coverSrc": "",
-      "coverImage": ""
+      "coverSrc": "10-工作区/10-技术博客/2026-11-24-audio-dsp音频频谱/封面/封面-1200x675.png",
+      "coverImage": "docs/开发提效/audio-dsp三方库鸿蒙化/封面.webp"
     },
     {
       "slug": "临境声场闪控窗接入",
@@ -631,8 +631,54 @@
       ],
       "srcHash": "97a57975f28bd76fd119a2aafaa85752c3783d6a",
       "src": "10-工作区/10-技术博客/2026-11-27-临境声场闪控窗/临境声场闪控窗接入-v9.md",
-      "coverSrc": "",
-      "coverImage": ""
+      "coverSrc": "10-工作区/10-技术博客/2026-11-27-临境声场闪控窗/封面/封面-1200x675.png",
+      "coverImage": "docs/开发提效/临境声场闪控窗接入/封面.webp"
+    },
+    {
+      "slug": "闪控窗HarmonyOS7",
+      "title": "鸿蒙开发实战·HarmonyOS7专题：闪控窗——临境声场悬浮播控实战",
+      "category": "鸿蒙特性",
+      "publishedAt": "2026-12-01",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "音乐类 App 想在“用户用别的应用时”还能控播，有三种做法，我全试过：",
+      "tags": [
+        "教程",
+        "鸿蒙",
+        "HarmonyOS7",
+        "闪控窗",
+        "悬浮窗",
+        "AVSession",
+        "ACL",
+        "临境声场"
+      ],
+      "srcHash": "e4b8166395cb1eb309c5ce9671e5b410bcc69e5e",
+      "src": "10-工作区/10-技术博客/2026-12-01-HarmonyOS7闪控窗/鸿蒙开发实战·HarmonyOS7专题-闪控窗-v14-文字目录版.md",
+      "coverSrc": "10-工作区/10-技术博客/2026-12-01-HarmonyOS7闪控窗/封面/封面-1200x675.png",
+      "coverImage": "docs/鸿蒙特性/闪控窗HarmonyOS7/封面.webp"
+    },
+    {
+      "slug": "鸿蒙AI工具链接入工作流",
+      "title": "接入鸿蒙生态多元 AI 开发能力，搭建自己的鸿蒙开发工作流 —— 以 DeepSeek Harness 为例",
+      "category": "开发提效",
+      "publishedAt": "2026-12-01",
+      "series": null,
+      "seriesIndex": 0,
+      "summary": "大模型本身只会生成文本。要让它改代码、跑构建、传包，必须给它「手」。目前业界给 AI 编程工具装手的方式，基本收敛成三种",
+      "tags": [
+        "教程",
+        "鸿蒙",
+        "AI编程",
+        "工具链",
+        "DevEco",
+        "MCP",
+        "Skill",
+        "工作流"
+      ],
+      "srcHash": "5b4bb4a71138b8d8c81215f81a368f59a2b5ea10",
+      "src": "10-工作区/10-技术博客/2026-12-01-鸿蒙AI工具链接入工作流/正文-v8-文字目录版.md",
+      "coverSrc": "10-工作区/10-技术博客/2026-12-01-鸿蒙AI工具链接入工作流/封面/封面-1200x675.png",
+      "coverImage": "docs/开发提效/鸿蒙AI工具链接入工作流/封面.webp"
     }
   ]
 }

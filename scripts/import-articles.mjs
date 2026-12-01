@@ -62,13 +62,16 @@ const CATEGORY_OVERRIDE = {
   '趣开发多端适配': '开发提效',
   // 闪控窗这篇的 H1 也是「HarmonyOS Dev Assistant 助力…」，目录名不含该词 → 显式归类
   '临境声场闪控窗接入': '开发提效',
+  // 2026-12-02：HarmonyOS7 专题闪控窗（比 11-27 那篇更完整，v14）归「鸿蒙特性」
+  '闪控窗HarmonyOS7': '鸿蒙特性',
+  '鸿蒙AI工具链接入工作流': '开发提效',
 };
 
 /** 分类规则：自上而下第一条命中即止，兜底「基础与组件」 */
 const CATEGORY_RULES = [
   [/Dev\s*Assistant|DevAssistant|开发助手/, '开发提效'],
   [/一多|多端适配|穿戴适配|手表端/, '一多适配'],
-  [/鸿蒙化|接入小艺/, '三方库与Kit'],
+  [/鸿蒙化|接入小艺/, '鸿蒙特性'],
   [/插件|ohpm-lint|CLI Skill|上架/, '开发提效'],
 ];
 const DEFAULT_CATEGORY = '基础与组件';
@@ -323,6 +326,7 @@ function collect() {
   if (existsSync(audio)) {
     items.push({
       src: audio,
+      coverSrc: findCover(join(WORKSPACE, '2026-11-24-audio-dsp音频频谱')),
       dirName: '2026-11-24-audio-dsp三方库鸿蒙化',
       slug: toSlug('2026-11-24-audio-dsp三方库鸿蒙化'),
       category: categorize('audio-dsp三方库鸿蒙化'),
@@ -338,6 +342,7 @@ function collect() {
   if (existsSync(flash)) {
     items.push({
       src: flash,
+      coverSrc: findCover(join(WORKSPACE, '2026-11-27-临境声场闪控窗')),
       dirName: '2026-11-27-临境声场闪控窗接入',
       slug: toSlug('2026-11-27-临境声场闪控窗接入'),
       category: categorize('临境声场闪控窗接入'),
@@ -346,6 +351,39 @@ function collect() {
     });
   } else {
     console.warn(`[import] 未找到闪控窗 v9：${flash}`);
+  }
+
+  // 5) HarmonyOS7 专题 · 闪控窗（2026-12-01，比 11-27 那篇更完整的正式版 v14）
+  //    主稿取「文字目录版 v14」，归「鸿蒙特性」分类
+  const flash7 = join(WORKSPACE, '2026-12-01-HarmonyOS7闪控窗', '鸿蒙开发实战·HarmonyOS7专题-闪控窗-v14-文字目录版.md');
+  if (existsSync(flash7)) {
+    items.push({
+      src: flash7,
+      coverSrc: findCover(join(WORKSPACE, '2026-12-01-HarmonyOS7闪控窗')),
+      dirName: '2026-12-01-闪控窗HarmonyOS7',
+      slug: toSlug('2026-12-01-闪控窗HarmonyOS7'),
+      category: categorize('闪控窗HarmonyOS7'),
+      series: null,
+      seriesIndex: 0,
+    });
+  } else {
+    console.warn(`[import] 未找到 HarmonyOS7 闪控窗 v14：${flash7}`);
+  }
+
+  // 6) 鸿蒙 AI 工作流（2026-12-01，DeepSeek Harness 实战，v8 文字目录版）
+  const aiFlow = join(WORKSPACE, '2026-12-01-鸿蒙AI工具链接入工作流', '正文-v8-文字目录版.md');
+  if (existsSync(aiFlow)) {
+    items.push({
+      src: aiFlow,
+      coverSrc: findCover(join(WORKSPACE, '2026-12-01-鸿蒙AI工具链接入工作流')),
+      dirName: '2026-12-01-鸿蒙AI工具链接入工作流',
+      slug: toSlug('2026-12-01-鸿蒙AI工具链接入工作流'),
+      category: categorize('鸿蒙AI工具链接入工作流'),
+      series: null,
+      seriesIndex: 0,
+    });
+  } else {
+    console.warn(`[import] 未找到 AI 工作流 v8：${aiFlow}`);
   }
 
   return items;

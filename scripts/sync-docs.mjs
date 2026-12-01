@@ -218,7 +218,7 @@ if (broken > 0) {
 }
 
 // 排序：先分类（固定顺序），分类内 publishedAt 倒序（无日期排最后），系列内按 seriesIndex
-const CATEGORY_ORDER = ['模板指南', '一多适配', '三方库与Kit', '开发提效', '基础与组件'];
+const CATEGORY_ORDER = ['模板指南', '一多适配', '鸿蒙特性', '开发提效', '基础与组件'];
 function categoryRank(cat) {
   const i = CATEGORY_ORDER.indexOf(cat);
   return i < 0 ? CATEGORY_ORDER.length : i;

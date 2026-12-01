@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T20:00:21.648Z",
+  "generatedAt": "2026-12-01T20:42:26.262Z",
   "categories": [
     {
       "name": "模板指南",
@@ -10,12 +10,12 @@
       "count": 7
     },
     {
-      "name": "三方库与Kit",
-      "count": 1
+      "name": "鸿蒙特性",
+      "count": 2
     },
     {
       "name": "开发提效",
-      "count": 10
+      "count": 11
     },
     {
       "name": "基础与组件",
@@ -318,7 +318,39 @@
       "coverImage": "docs/一多适配/鸿蒙实战-手表端万能基础框架/封面.webp"
     },
     {
-      "id": "三方库与Kit/数易接入小艺智能体",
+      "id": "鸿蒙特性/闪控窗HarmonyOS7",
+      "title": "鸿蒙开发实战·HarmonyOS7专题：闪控窗——临境声场悬浮播控实战",
+      "summary": "音乐类 App 想在“用户用别的应用时”还能控播，有三种做法，我全试过：",
+      "minutes": 20,
+      "sections": [
+        "一、先想清楚：你到底该不该用闪控窗",
+        "二、权限：它是 system_basic，不是普通权限",
+        "三、教程：从零跑通常规态",
+        "四、两种形态：常规态给信息，mini 态给不打扰",
+        "五、六个高频坑",
+        "六、结论：什么场景别用它",
+        "七、上线前检查清单",
+        "参考"
+      ],
+      "path": "docs/鸿蒙特性/闪控窗HarmonyOS7/闪控窗HarmonyOS7.md",
+      "category": "鸿蒙特性",
+      "publishedAt": "2026-12-01",
+      "series": "",
+      "seriesIndex": 0,
+      "tags": [
+        "教程",
+        "鸿蒙",
+        "HarmonyOS7",
+        "闪控窗",
+        "悬浮窗",
+        "AVSession",
+        "ACL",
+        "临境声场"
+      ],
+      "coverImage": "docs/鸿蒙特性/闪控窗HarmonyOS7/封面.webp"
+    },
+    {
+      "id": "鸿蒙特性/数易接入小艺智能体",
       "title": "给小艺装上数学能力：数易 App 接入智能体 FunctionComponent 与 A2A 双通路实战",
       "summary": "数易是什么 ：数易（EasyMath）是一款数学可视化应用，五个 Tab：函数拟合、学习空间、数学之美、计算工具、练习挑",
       "minutes": 18,
@@ -332,8 +364,8 @@
         "参考资料",
         "🔗 发布链接"
       ],
-      "path": "docs/三方库与Kit/数易接入小艺智能体/数易接入小艺智能体.md",
-      "category": "三方库与Kit",
+      "path": "docs/鸿蒙特性/数易接入小艺智能体/数易接入小艺智能体.md",
+      "category": "鸿蒙特性",
       "publishedAt": "2026-10-29",
       "series": "",
       "seriesIndex": 0,
@@ -345,7 +377,40 @@
         "AI能力接入",
         "数易"
       ],
-      "coverImage": "docs/三方库与Kit/数易接入小艺智能体/封面.webp"
+      "coverImage": "docs/鸿蒙特性/数易接入小艺智能体/封面.webp"
+    },
+    {
+      "id": "开发提效/鸿蒙AI工具链接入工作流",
+      "title": "接入鸿蒙生态多元 AI 开发能力，搭建自己的鸿蒙开发工作流 —— 以 DeepSeek Harness 为例",
+      "summary": "大模型本身只会生成文本。要让它改代码、跑构建、传包，必须给它「手」。目前业界给 AI 编程工具装手的方式，基本收敛成三种",
+      "minutes": 20,
+      "sections": [
+        "一、三条路：Agent 怎么接上第三方能力",
+        "二、方式一 · MCP：让 AI 查得到官方文档",
+        "三、方式二 · CLI：让 AI 会构建、装机、验证",
+        "四、方式三 · Skill：让 AI 会签名、上传、发测试",
+        "五、把三种方式收进一个 Agent：给 DSH 建「Harmony 开发模式」",
+        "六、复用与选型：更多能力、跨工具、选 Agent、选模式",
+        "七、边界与坑",
+        "八、结语",
+        "参考资料"
+      ],
+      "path": "docs/开发提效/鸿蒙AI工具链接入工作流/鸿蒙AI工具链接入工作流.md",
+      "category": "开发提效",
+      "publishedAt": "2026-12-01",
+      "series": "",
+      "seriesIndex": 0,
+      "tags": [
+        "教程",
+        "鸿蒙",
+        "AI编程",
+        "工具链",
+        "DevEco",
+        "MCP",
+        "Skill",
+        "工作流"
+      ],
+      "coverImage": "docs/开发提效/鸿蒙AI工具链接入工作流/封面.webp"
     },
     {
       "id": "开发提效/临境声场闪控窗接入",
@@ -377,7 +442,7 @@
         "HarmonyOS7",
         "音视频"
       ],
-      "coverImage": "docs/开发提效/临境声场闪控窗接入/图片/01-01a-第1轮-需求与适配报告.webp"
+      "coverImage": "docs/开发提效/临境声场闪控窗接入/封面.webp"
     },
     {
       "id": "开发提效/audio-dsp三方库鸿蒙化",
@@ -408,7 +473,7 @@
         "OHPM",
         "教程"
       ],
-      "coverImage": "docs/开发提效/audio-dsp三方库鸿蒙化/图片/01-14-AtomGit仓库.webp"
+      "coverImage": "docs/开发提效/audio-dsp三方库鸿蒙化/封面.webp"
     },
     {
       "id": "开发提效/随易工具箱穿戴适配",
