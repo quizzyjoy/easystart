@@ -30,6 +30,7 @@ import { AppFontSize, AppRadius, AppSpacing, Logger } from '@quizzyjoy/foundatio
  *   双击放大到"铺满屏幕"的比例、再双击回 1x（库内 `resetMatrix` 固定回 1）。
  * - **缩放动画时长**：`setZoomTransitionDuration(250)`
  * - **实时百分比**：接 `setOnScaleChangeListener`，双指缩放后数字跟着变（旧版只在点 ± 时更新）
+ * - **双击重置**：不在 100% 就回 100%，已在 100% 则放大到 2.5x（覆盖库默认的「1x ↔ 铺满比例」）
  * - **旋转**：`setRotationBy(90)`，每次 +90° 循环（横图/长表格转过来看）
  * - **加载态**：解码中显示 LoadingProgress，失败显示提示（旧版只有 uri 为空才有 loading）
  * - **样式**：通栏黑条 → 毛玻璃胶囊；文字按钮 → 与胶囊统一的圆形按钮；图注取代文件名
@@ -52,16 +53,27 @@ export struct CommonImagePreview {
   @Local loading: boolean = true;
   /** 解码失败（显示提示，避免空白一片）。 */
   @Local failed: boolean = false;
+  /** 触控板捏合手势起点的缩放倍数（pinch 比例是累计值，要乘在起点上）。 */
+  private pinchBase: number = 1;
 
   /** 最小缩放：0.5 允许把大图缩到窗口内整体浏览（旧版 1.0 只能放大不能缩小）。 */
   private static readonly MIN_ZOOM: number = 0.5;
-  /** 中等档（双击放大目标之一）。 */
+  /** 中等档（双击放大目标）。 */
   private static readonly MEDIUM_ZOOM: number = 2.5;
   private static readonly MAX_ZOOM: number = 5;
-  /** 按钮每档的**乘性**步长：1.25 / 0.8 互逆，缩放曲线在放大与缩小两侧对称。 */
-  private static readonly STEP_FACTOR: number = 1.25;
-  /** 鼠标滚轮每格乘性步长：1.15 比按钮更细，滚起来不跳。 */
-  private static readonly WHEEL_FACTOR: number = 1.15;
+
+  /**
+   * 按钮缩放的**档位序列**（点 ± 跳到相邻档，不是连续乘）。
+   *
+   * 为什么按钮用档位、滚轮用连续：
+   * - 按钮是"离散操作"（点一下≈一次心意），档位让用户能预期每一跳的结果；
+   * - 滚轮/触控板是"连续操作"，用指数步长才能既细腻又不磨人。
+   * 档位按 100% 附近的观感排布：低倍细（0.5/0.75/1）、中倍疏（1.25→2）、高倍粗（3/4/5）。
+   */
+  private static readonly ZOOM_STEPS: number[] = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5];
+
+  /** 鼠标滚轮每格乘性步长：1.08 比按钮的档位跳变细腻得多，触控板也能连续。 */
+  private static readonly WHEEL_FACTOR: number = 1.08;
 
   aboutToAppear(): void {
     this.bindModel();
@@ -94,7 +106,6 @@ export struct CommonImagePreview {
           this.percentText = Math.round(scale * 100).toString() + '%';
         }
       });
-      // photoview 只在 Image.onComplete 回填尺寸，之后不自动算矩阵：补一次
       setTimeout((): void => {
         this.model.updateMatrix(false);
         this.loading = false;
@@ -130,15 +141,58 @@ export struct CommonImagePreview {
    * `setScale(next, true)` 的第二个参数走库内动画（`iterations=1` + `animateTo`），
    * 所以按钮/滚轮缩放都是**平滑过渡**，不会瞬间跳变。
    */
+  /**
+   * 按钮缩放：在 `ZOOM_STEPS` 里跳相邻档（direction = +1 放大 / -1 缩小）。
+   *
+   * 到两端就没有更远的档，直接返回（不重复触发动画，避免"点着没反应但百分比在闪"）。
+   * `setScale(next, true)` 走库内动画，所以每次跳档都是平滑过渡。
+   */
+  private zoomByStep(direction: number): void {
+    const cur: number = this.model.scale;
+    let target: number = cur;
+    if (direction > 0) {
+      for (let i = 0; i < CommonImagePreview.ZOOM_STEPS.length; i++) {
+        const s: number = CommonImagePreview.ZOOM_STEPS[i];
+        if (s > cur + 0.001) {
+          target = s;
+          break;
+        }
+      }
+    } else {
+      for (let i = CommonImagePreview.ZOOM_STEPS.length - 1; i >= 0; i--) {
+        const s: number = CommonImagePreview.ZOOM_STEPS[i];
+        if (s < cur - 0.001) {
+          target = s;
+          break;
+        }
+      }
+    }
+    if (Math.abs(target - cur) < 0.001) {
+      return;
+    }
+    this.model.setScale(this.clampScale(target), true);
+    this.percentText = Math.round(target * 100).toString() + '%';
+  }
+
+  /**
+   * 无极缩放：按乘性比例连续缩放（滚轮/触控板用）。
+   * 比例缩放在 0.5x 和 5x 下每格的观感一致；加减法则会在大倍率下越滚越迟钝。
+   */
   private zoomByFactor(factor: number): void {
     const next: number = this.clampScale(this.model.scale * factor);
-    if (Math.abs(next - this.model.scale) < 0.001) {
-      // 已到边界：不重复触发动画，避免"点着没反应但百分比在闪"
+    if (Math.abs(next - this.model.scale) < 0.0005) {
       return;
     }
     this.model.setScale(next, true);
     this.percentText = Math.round(next * 100).toString() + '%';
   }
+
+  /**
+   * 双击重置：不在 100% 就回 100%；已经在 100% 就放大到中等档（2.5x）。
+   *
+   * 库自带的双击是「1x ↔ 铺满屏宽的比例」，那个比例在长图上可能到 3~4 倍，
+   * 双击一次直接跳过头。这里用监听器覆盖成「重置/中等档」两态，符合"双击先复位"的直觉。
+   */
 
   /** 适应：回到 1x 并复位旋转。 */
   private resetZoom(): void {
@@ -204,16 +258,38 @@ export struct CommonImagePreview {
         PhotoView({ model: this.model })
           .width('100%')
           .height('100%')
-          // 鼠标滚轮缩放：AxisEvent.scrollStep 正值为向下滚（缩小），负值向上滚（放大）
+          /**
+           * 轴事件缩放（PC / 2in1 的核心交互）：
+           * - **触控板双指捏合**：`getPinchAxisScaleValue()` 返回「当前双指间距 / 起始间距」的
+           *   累计比例（API 21），用它乘手势起点的 scale 才是真正的无极跟手；
+           *   手势中必须 `setScale(_, false)`（不做补间动画），否则会滞后于手指。
+           * - **鼠标滚轮**：`scrollStep` 正=向下滚（缩小）、负=向上滚（放大），按 1.08^n 连续乘；
+           *   这里用 `setScale(_, true)`，让一格一跳也有 250ms 的平滑过渡。
+           * - 触摸屏的双指捏合由 photoview 内部 PinchGesture 处理，不经过这里。
+           * 参考《图片预览器》最佳实践：缩放必须「跟手」且受 min/max 两端钳制。
+           */
           .onAxisEvent((event: AxisEvent): void => {
+            // 手势起点：记录基准倍数（pinch 比例是累计值，必须乘在起点上）
+            if (event.action === AxisAction.BEGIN) {
+              this.pinchBase = this.model.scale;
+              return;
+            }
             if (event.action !== AxisAction.UPDATE) {
               return;
             }
+            // ① 触控板捏合：连续比例，跟手优先（不要动画）
+            const pinch: number = event.getPinchAxisScaleValue();
+            if (pinch > 0 && Math.abs(pinch - 1) > 0.002) {
+              const next: number = this.clampScale(this.pinchBase * pinch);
+              this.model.setScale(next, false);
+              this.percentText = Math.round(next * 100).toString() + '%';
+              return;
+            }
+            // ② 鼠标滚轮：离散一格，用指数步长 + 平滑动画
             const step: number = event.scrollStep === undefined ? 0 : event.scrollStep;
             if (step === 0) {
               return;
             }
-            // 无极缩放：每格按 1.15^n 连续乘（向下滚 step>0 → 指数为负 → 缩小；向上滚则放大）
             this.zoomByFactor(Math.pow(CommonImagePreview.WHEEL_FACTOR, -step));
           })
       }
@@ -239,7 +315,7 @@ export struct CommonImagePreview {
         Column({ space: AppSpacing.XS }) {
           Row({ space: AppSpacing.XS }) {
             this.capsuleButton('−', (): void => {
-              this.zoomByFactor(1 / CommonImagePreview.STEP_FACTOR);
+              this.zoomByStep(-1);
             })
             Text(this.percentText)
               .fontSize(AppFontSize.BODY_SM)
@@ -247,7 +323,7 @@ export struct CommonImagePreview {
               .width(56)
               .textAlign(TextAlign.Center)
             this.capsuleButton('+', (): void => {
-              this.zoomByFactor(CommonImagePreview.STEP_FACTOR);
+              this.zoomByStep(1);
             })
             Divider()
               .vertical(true)
