@@ -48,7 +48,9 @@ export struct CommonImagePreview {
   };
 
   @Local model: PhotoView.Model = new PhotoView.Model();
-  @Local percentText: string = '100%';
+  /** 当前缩放百分比（数字）：用 animateTo 对数字做补间，动画期间百分比会逐帧变化，
+   *  比直接跳到终值更「实时」——这是用户在 PC 上能明显感知的差异。 */
+  @Local displayPercent: number = 100;
   /** 图片解码中（显示 LoadingProgress）。 */
   @Local loading: boolean = true;
   /** 解码失败（显示提示，避免空白一片）。 */
@@ -96,7 +98,7 @@ export struct CommonImagePreview {
       this.model.setOnScaleChangeListener({
         onScaleChange: (scaleFactor: number, _focusX: number, _focusY: number): void => {
           const scale: number = Math.round(scaleFactor * 100) / 100;
-          this.percentText = Math.round(scale * 100).toString() + '%';
+          this.displayPercent = scaleFactor * 100;
         }
       });
       setTimeout((): void => {
@@ -143,10 +145,14 @@ export struct CommonImagePreview {
     };
     if (animate) {
       animateTo({ duration: 200, curve: Curve.EaseOut }, write);
+      // 百分比与缩放同步补间：点 + 时数字从 100 滚到 125，而不是瞬间跳到终值
+      animateTo({ duration: 200, curve: Curve.EaseOut }, (): void => {
+        this.displayPercent = target * 100;
+      });
     } else {
       write();
+      this.displayPercent = target * 100;
     }
-    this.percentText = Math.round(target * 100).toString() + '%';
   }
 
   /**
@@ -224,20 +230,28 @@ export struct CommonImagePreview {
     this.model.setRotationBy(90);
   }
 
-  /** 胶囊内的圆形按钮（−/+/⟳ 共用）。 */
+  /**
+   * 胶囊内的圆形按钮（− / + / ⤢ / ⟳ 共用）。
+   *
+   * 用 `Stack(Alignment.Center)` 承载文字：`Text.height(36)` 只保证盒子高度，
+   * 文字基线不会自动垂直居中（实测偏上 2~3vp）。Stack 的 alignContent 才是真居中。
+   */
   @Builder
   capsuleButton(label: string, action: () => void) {
-    Text(label)
-      .fontSize(AppFontSize.BODY)
-      .fontColor(Color.White)
-      .width(36)
-      .height(36)
-      .textAlign(TextAlign.Center)
-      .borderRadius(AppRadius.FULL)
-      .backgroundColor('#26FFFFFF')
-      .onClick((): void => {
-        action();
-      })
+    Stack({ alignContent: Alignment.Center }) {
+      Text(label)
+        .fontSize(AppFontSize.BODY)
+        .fontColor(Color.White)
+        .textAlign(TextAlign.Center)
+        .includeFontPadding(false)
+    }
+    .width(36)
+    .height(36)
+    .borderRadius(AppRadius.FULL)
+    .backgroundColor('#26FFFFFF')
+    .onClick((): void => {
+      action();
+    })
   }
 
   /** 顶部贴边圆形按钮（× / ⤢ 共用）。 */
@@ -346,7 +360,7 @@ export struct CommonImagePreview {
             this.capsuleButton('−', (): void => {
               this.zoomByStep(-1);
             })
-            Text(this.percentText)
+            Text(Math.round(this.displayPercent).toString() + '%')
               .fontSize(AppFontSize.BODY_SM)
               .fontColor(Color.White)
               .width(56)
