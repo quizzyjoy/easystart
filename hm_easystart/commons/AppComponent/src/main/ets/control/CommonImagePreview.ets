@@ -91,14 +91,7 @@ export struct CommonImagePreview {
       // 三档缩放：双击在 1x ↔ 2.5x ↔ 4x 之间切换（比只跳 2 倍更顺）
       this.model.setScaleLevels(CommonImagePreview.MIN_ZOOM, CommonImagePreview.MEDIUM_ZOOM,
         CommonImagePreview.MAX_ZOOM);
-      // 缩放动画时长：长图上默认值偏拖沓
-      this.model.setZoomTransitionDuration(250);
       this.model.setImageFit(ImageFit.Contain);
-      this.model.setOnOutsidePhotoTapListener({
-        onOutsidePhotoTap: (): void => {
-          this.onClose();
-        }
-      });
       // 双指缩放后实时更新百分比（旧版只在点 ± 时更新，缩放时数字是死的）
       this.model.setOnScaleChangeListener({
         onScaleChange: (scaleFactor: number, _focusX: number, _focusY: number): void => {
@@ -129,6 +122,31 @@ export struct CommonImagePreview {
       v = CommonImagePreview.MAX_ZOOM;
     }
     return v;
+  }
+
+  /**
+   * 统一的缩放落点（**不用 photoview 的 `setScale(x, true)`**）。
+   *
+   * 为什么弃用库内动画：`setScale(scale, animate)` 只是把 `model.scale` 和 `iterations` 置位，
+   * 真正的插值依赖库自己的渲染循环。实测（2026-12-02）在 `setScale(0.5, true)` 之后
+   * 库的状态机会停住 —— 之后按钮、滚轮、手势**全部失效**，正是用户反馈的「缩到 50% 卡死」。
+   *
+   * 这里改成直接写 `model.scale` + `updateMatrix(false)`（一次性重算矩阵，库内部走的是
+   * 经过验证的 `onScale`/边界钳制路径），再用 ArkUI 的 `animateTo` 给补间 —— 动画在外层，
+   * 库的状态机不参与，既平滑又不会残留。
+   */
+  private applyScale(next: number, animate: boolean): void {
+    const target: number = this.clampScale(next);
+    const write = (): void => {
+      this.model.scale = target;
+      this.model.updateMatrix(false);
+    };
+    if (animate) {
+      animateTo({ duration: 200, curve: Curve.EaseOut }, write);
+    } else {
+      write();
+    }
+    this.percentText = Math.round(target * 100).toString() + '%';
   }
 
   /**
@@ -170,8 +188,8 @@ export struct CommonImagePreview {
     if (Math.abs(target - cur) < 0.001) {
       return;
     }
-    this.model.setScale(this.clampScale(target), true);
-    this.percentText = Math.round(target * 100).toString() + '%';
+    this.applyScale(target, true);
+
   }
 
   /**
@@ -183,8 +201,8 @@ export struct CommonImagePreview {
     if (Math.abs(next - this.model.scale) < 0.0005) {
       return;
     }
-    this.model.setScale(next, true);
-    this.percentText = Math.round(next * 100).toString() + '%';
+    this.applyScale(next, true);
+
   }
 
   /**
@@ -197,8 +215,8 @@ export struct CommonImagePreview {
   /** 适应：回到 1x 并复位旋转。 */
   private resetZoom(): void {
     // 适应 = 回到 1 倍（不是 MIN_ZOOM 0.5）：0.5 是"再缩小看全图"的手动档位
-    this.model.setScale(1, true);
-    this.percentText = '100%';
+    this.applyScale(1, true);
+
   }
 
   /** 旋转：每次 +90°（横图、长表格转过来看）。方法名不能叫 rotate —— 与 ArkUI 通用属性同名会报冲突。 */
@@ -258,6 +276,14 @@ export struct CommonImagePreview {
         PhotoView({ model: this.model })
           .width('100%')
           .height('100%')
+          // 双击重置到 100%：priorityGesture 抢在 photoview 内部的 TapGesture(count:2) 之前，
+          // 否则双击会被库当成「双击缩放」（用户反馈：双击被识别成双指缩放）
+          .priorityGesture(
+            TapGesture({ count: 2, fingers: 1 })
+              .onAction((): void => {
+                this.applyScale(1, true);
+              })
+          )
           /**
            * 轴事件缩放（PC / 2in1 的核心交互）：
            * - **触控板双指捏合**：`getPinchAxisScaleValue()` 返回「当前双指间距 / 起始间距」的
@@ -281,16 +307,19 @@ export struct CommonImagePreview {
             const pinch: number = event.getPinchAxisScaleValue();
             if (pinch > 0 && Math.abs(pinch - 1) > 0.002) {
               const next: number = this.clampScale(this.pinchBase * pinch);
-              this.model.setScale(next, false);
-              this.percentText = Math.round(next * 100).toString() + '%';
+              this.applyScale(next, false);
+
               return;
             }
-            // ② 鼠标滚轮：离散一格，用指数步长 + 平滑动画
-            const step: number = event.scrollStep === undefined ? 0 : event.scrollStep;
-            if (step === 0) {
+            // ② 鼠标滚轮：用 getVerticalAxisValue() 判方向（API 17）。
+            //    scrollStep 只是"步数"、符号在不同设备上不可靠（实测上下滚都返回同号，
+            //    导致只能缩小不能放大）；垂直轴值才带明确正负。
+            const vertical: number = event.getVerticalAxisValue();
+            if (vertical === 0) {
               return;
             }
-            this.zoomByFactor(Math.pow(CommonImagePreview.WHEEL_FACTOR, -step));
+            // 约定：向下滚（vertical > 0）= 缩小，向上滚 = 放大（与浏览器/看图软件一致）
+            this.zoomByFactor(Math.pow(CommonImagePreview.WHEEL_FACTOR, vertical > 0 ? -1 : 1));
           })
       }
 
