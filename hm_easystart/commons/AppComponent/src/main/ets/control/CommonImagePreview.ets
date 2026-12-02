@@ -145,14 +145,12 @@ export struct CommonImagePreview {
     };
     if (animate) {
       animateTo({ duration: 200, curve: Curve.EaseOut }, write);
-      // 百分比与缩放同步补间：点 + 时数字从 100 滚到 125，而不是瞬间跳到终值
-      animateTo({ duration: 200, curve: Curve.EaseOut }, (): void => {
-        this.displayPercent = target * 100;
-      });
     } else {
       write();
-      this.displayPercent = target * 100;
     }
+    // 百分比**不做补间**：试过用 animateTo 让数字从 100 滚到 125，200ms 内 @Local 数字
+    // 每帧 setter 都会触发整组件 rebuild（含 photoview），实测缩放明显卡顿 —— 已回退为直接赋值。
+    this.displayPercent = target * 100;
   }
 
   /**
