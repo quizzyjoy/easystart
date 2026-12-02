@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T20:42:21.697Z",
+  "generatedAt": "2026-12-01T20:51:48.866Z",
   "sourceRoot": "D:/Project/BrainStorage/BrainStorage/70-发布/10-技术类",
   "articles": [
     {
@@ -13,6 +13,7 @@
       "tags": [],
       "srcHash": "4d2acf334d8cb0c26bf366a3d83078c8d7c2dfa7",
       "src": "90-归档-(已发布）/2024-09-24-鸿蒙应用实战 饼状图组件与幸运转盘页面/Next应用开发实战-随易App 幸运转盘页面&饼状图组件.md",
+      "platforms": [],
       "coverSrc": "",
       "coverImage": ""
     },
@@ -34,6 +35,16 @@
       ],
       "srcHash": "72ed41d96c1e4e05513ad28d5f7fdeb04889253e",
       "src": "90-归档-(已发布）/2024-09-25-《探索 ArkTS：开启高效多端开发之旅》/《探索 ArkTS：开启高效多端开发之旅》.md",
+      "platforms": [
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/142632084"
+        },
+        {
+          "name": "华为开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/forum/topic/0201162686152926843?fid=0109140870620153026"
+        }
+      ],
       "coverSrc": "",
       "coverImage": ""
     },
@@ -54,6 +65,12 @@
       ],
       "srcHash": "95395aa31cbe442e27115a2c862a4335ec12eba5",
       "src": "90-归档-(已发布）/2024-10-15-个人开发者上架APP准备工作/个人开发者上架APP的准备工作.md",
+      "platforms": [
+        {
+          "name": "华为开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/forum/topic/0202164022697190266?fid=0103702273237470024"
+        }
+      ],
       "coverSrc": "",
       "coverImage": ""
     },
@@ -74,6 +91,16 @@
       ],
       "srcHash": "e4e06156be96413d42ff11ce4ee48cc602b49223",
       "src": "90-归档-(已发布）/2024-10-15-鸿蒙Swiper页面设计开发/鸿蒙Swiper页面设计开发.md",
+      "platforms": [
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/143472953"
+        },
+        {
+          "name": "华为开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/forum/topic/0201164367700106237?fid=0101591351254000314"
+        }
+      ],
       "coverSrc": "",
       "coverImage": ""
     },
@@ -95,6 +122,12 @@
       ],
       "srcHash": "1b86e96759bc4afc7802573747611c62465c59e4",
       "src": "90-归档-(已发布）/2024-10-15-鸿蒙国际化适配/鸿蒙国际化适配.md",
+      "platforms": [
+        {
+          "name": "华为开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/forum/topic/0201164412449716290?fid=0109140870620153026"
+        }
+      ],
       "coverSrc": "",
       "coverImage": ""
     },
@@ -116,6 +149,12 @@
       ],
       "srcHash": "0ded7400807c14e755bef57aba7c738f0b811103",
       "src": "90-归档-(已发布）/2024-10-16-鸿蒙弹窗技术选型/鸿蒙弹窗技术选型.md",
+      "platforms": [
+        {
+          "name": "华为开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/forum/topic/0204164402445973143?fid=0101587866109860105"
+        }
+      ],
       "coverSrc": "",
       "coverImage": ""
     },
@@ -137,6 +176,12 @@
       ],
       "srcHash": "61b788b67f9e93bc75412e0181aec7a77e70f24f",
       "src": "90-归档-(已发布）/2024-10-16-鸿蒙页面路由选型/鸿蒙页面路由选型.md",
+      "platforms": [
+        {
+          "name": "华为开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/forum/topic/0202164399510107127?fid=0101587866109860105"
+        }
+      ],
       "coverSrc": "",
       "coverImage": ""
     },
@@ -157,6 +202,12 @@
       ],
       "srcHash": "bda971f7535a57dbab04dbfedba8654657ebdd27",
       "src": "90-归档-(已发布）/2024-10-17-鸿蒙Want跳转汇总/鸿蒙Want跳转汇总.md",
+      "platforms": [
+        {
+          "name": "华为开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/forum/topic/0201164411433845286?fid=0101587866109860105"
+        }
+      ],
       "coverSrc": "",
       "coverImage": ""
     },
@@ -176,6 +227,12 @@
       ],
       "srcHash": "1a0e1071eee51238bd9e94d2f63e5f2d6e651cd9",
       "src": "90-归档-(已发布）/2024-10-17-鸿蒙计数器选型/鸿蒙计数器选型.md",
+      "platforms": [
+        {
+          "name": "华为开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/forum/topic/0204164502009737216?fid=0102683795438680754"
+        }
+      ],
       "coverSrc": "",
       "coverImage": ""
     },
@@ -196,6 +253,12 @@
       ],
       "srcHash": "ef4316ace716cf1e098e4021b036acecc2acab6d",
       "src": "90-归档-(已发布）/2024-10-18-鸿蒙暗夜模式适配/鸿蒙暗夜模式适配.md",
+      "platforms": [
+        {
+          "name": "华为开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/forum/topic/0204164414122121148?fid=0109140870620153026"
+        }
+      ],
       "coverSrc": "",
       "coverImage": ""
     },
@@ -217,6 +280,12 @@
       ],
       "srcHash": "5fff6c06f28e04ac89ed351193d9b0d91dc99cd2",
       "src": "90-归档-(已发布）/2024-10-19-鸿蒙GridCol布局/鸿蒙GridCol布局.md",
+      "platforms": [
+        {
+          "name": "华为开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/forum/topic/0204164415424946149?fid=0101591351254000314"
+        }
+      ],
       "coverSrc": "",
       "coverImage": ""
     },
@@ -237,6 +306,16 @@
       ],
       "srcHash": "24515430846bc5929e915966e0cc8f933b82dae4",
       "src": "90-归档-(已发布）/2024-10-29-鸿蒙List页面设计开发/鸿蒙List页面设计开发.md",
+      "platforms": [
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/143328947"
+        },
+        {
+          "name": "华为开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/forum/topic/0201164383853377259?fid=0101587866109860105"
+        }
+      ],
       "coverSrc": "",
       "coverImage": ""
     },
@@ -257,6 +336,12 @@
       ],
       "srcHash": "2bb1f0d8edfb0c6689b33ff3f309b40f2037e37b",
       "src": "90-归档-(已发布）/2024-11-04-鸿蒙卡片组件开发/鸿蒙卡片组件开发.md",
+      "platforms": [
+        {
+          "name": "华为开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/forum/topic/0207166143095594339?fid=0109140870620153026"
+        }
+      ],
       "coverSrc": "",
       "coverImage": ""
     },
@@ -271,6 +356,7 @@
       "tags": [],
       "srcHash": "261b41cd5677f6200d82265827e5f291c1f55a4f",
       "src": "90-归档-(已发布）/2026-06-08-鸿蒙实战-手表端万能基础框架/鸿蒙实战-手表端自适应基础框架.md",
+      "platforms": [],
       "coverSrc": "90-归档-(已发布）/2026-06-08-鸿蒙实战-手表端万能基础框架/封面/封面-1200x675.png",
       "coverImage": "docs/一多适配/鸿蒙实战-手表端万能基础框架/封面.webp"
     },
@@ -292,6 +378,16 @@
       ],
       "srcHash": "dd70d935f939c97de8ea911328661e07d94657d2",
       "src": "90-归档-(已发布）/2026-10-29-数易接入小艺智能体/数易接入小艺智能体.md",
+      "platforms": [
+        {
+          "name": "中小企业IT网",
+          "url": "https://www.cbismb.com/harmonyos/article/rzxgY2"
+        },
+        {
+          "name": "鸿蒙开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/blog/topic/03229304836431016"
+        }
+      ],
       "coverSrc": "90-归档-(已发布）/2026-10-29-数易接入小艺智能体/封面/封面-1200x675.png",
       "coverImage": "docs/鸿蒙特性/数易接入小艺智能体/封面.webp"
     },
@@ -312,6 +408,12 @@
       ],
       "srcHash": "a838ae8f02d27e958a4a6f559cd31c996ffe8c10",
       "src": "90-归档-(已发布）/2026-10-29-用 CLI Skill 重构鸿蒙发布工作流/鸿蒙应用一次过审实录.md",
+      "platforms": [
+        {
+          "name": "51CTO",
+          "url": "https://ost.51cto.com/posts/61512"
+        }
+      ],
       "coverSrc": "90-归档-(已发布）/2026-10-29-用 CLI Skill 重构鸿蒙发布工作流/封面/封面-1200x675.png",
       "coverImage": "docs/开发提效/用-CLI-Skill-重构鸿蒙发布工作流/封面.webp"
     },
@@ -335,6 +437,16 @@
       ],
       "srcHash": "eff1e7503be7ae7afc80bb223c249c6498192a36",
       "src": "90-归档-(已发布）/2026-11-10-临境声场一多适配/临境声场一多适配-文字目录版.md",
+      "platforms": [
+        {
+          "name": "鸿蒙开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/blog/topic/03230215788624134"
+        },
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/170566803"
+        }
+      ],
       "coverSrc": "90-归档-(已发布）/2026-11-10-临境声场一多适配/封面/封面-1200x675.png",
       "coverImage": "docs/开发提效/临境声场一多适配/封面.webp"
     },
@@ -357,6 +469,16 @@
       ],
       "srcHash": "8254a99df776bed271fe415f57ad783d82ffb0fd",
       "src": "90-归档-(已发布）/2026-11-10-着色器库鸿蒙化/着色器库鸿蒙化-文字目录版.md",
+      "platforms": [
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/170925674"
+        },
+        {
+          "name": "鸿蒙开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/blog/topic/03230215788624134"
+        }
+      ],
       "coverSrc": "90-归档-(已发布）/2026-11-10-着色器库鸿蒙化/封面/封面-1200x675.png",
       "coverImage": "docs/开发提效/着色器库鸿蒙化/封面.webp"
     },
@@ -379,6 +501,16 @@
       ],
       "srcHash": "6f590f60c48b9d718f1994750b7b2311ab09bbea",
       "src": "90-归档-(已发布）/2026-11-19-ohpm-lint/ohpm-lint-v2-文字目录版.md",
+      "platforms": [
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/171055677"
+        },
+        {
+          "name": "鸿蒙开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/blog/topic/03230526212952111"
+        }
+      ],
       "coverSrc": "90-归档-(已发布）/2026-11-19-ohpm-lint/封面/封面-1200x675.png",
       "coverImage": "docs/开发提效/ohpm-lint/封面.webp"
     },
@@ -402,6 +534,16 @@
       ],
       "srcHash": "fc144f559b6582ba2ed2860ca6fb70910236b190",
       "src": "90-归档-(已发布）/2026-11-19-趣开发多端适配/趣开发多端适配-文字目录版.md",
+      "platforms": [
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/171047212"
+        },
+        {
+          "name": "鸿蒙开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/blog/topic/03230512478722107"
+        }
+      ],
       "coverSrc": "90-归档-(已发布）/2026-11-19-趣开发多端适配/封面/封面-1200x675.png",
       "coverImage": "docs/开发提效/趣开发多端适配/封面.webp"
     },
@@ -426,6 +568,16 @@
       ],
       "srcHash": "f0aecd0472ae3dc5cd92a133e392f7ecbf3a7098",
       "src": "90-归档-(已发布）/2026-11-21-插件安装教程/插件安装教程-文字目录版.md",
+      "platforms": [
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/171205174"
+        },
+        {
+          "name": "鸿蒙开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/blog/topic/03230792754731256"
+        }
+      ],
       "coverSrc": "90-归档-(已发布）/2026-11-21-插件安装教程/封面/封面-1200x675.png",
       "coverImage": "docs/开发提效/插件安装教程/封面.webp"
     },
@@ -448,6 +600,16 @@
       ],
       "srcHash": "ceb49f7f22318f5417de5deea5c26dbdbf3c3fcd",
       "src": "90-归档-(已发布）/2026-11-24-随易工具箱穿戴适配/随易工具箱智能穿戴完善-v6.md",
+      "platforms": [
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/171290375"
+        },
+        {
+          "name": "鸿蒙开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/blog/topic/03230895308032272"
+        }
+      ],
       "coverSrc": "90-归档-(已发布）/2026-11-24-随易工具箱穿戴适配/封面/封面-1200x675.png",
       "coverImage": "docs/开发提效/随易工具箱穿戴适配/封面.webp"
     },
@@ -471,6 +633,16 @@
       ],
       "srcHash": "114207a1f9c9afa68720d2f9fb05ae3c5e3850e1",
       "src": "10-工作区/10-技术博客/2026-11-21-一多系列-总览/一多系列01-能力全景-文字目录版-v20.md",
+      "platforms": [
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/171655873"
+        },
+        {
+          "name": "鸿蒙开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/blog/topic/03231423289360268"
+        }
+      ],
       "coverSrc": "10-工作区/10-技术博客/2026-11-21-一多系列-总览/封面/封面-1200x675.png",
       "coverImage": "docs/一多适配/一多系列-总览/封面.webp"
     },
@@ -492,8 +664,18 @@
         "分层设计",
         "分包"
       ],
-      "srcHash": "55df40ffc5ae5a4293ae4b8dc7d75b34dcad02f1",
-      "src": "10-工作区/10-技术博客/2026-11-21-一多系列-工程层/一多系列04-工程层-文字目录版-v19.md",
+      "srcHash": "5ee886584ae28c232fcc17992fcbf5c684e2622b",
+      "src": "10-工作区/10-技术博客/2026-11-21-一多系列-工程层/一多系列04-工程层-文字目录版-v20.md",
+      "platforms": [
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/171611851"
+        },
+        {
+          "name": "鸿蒙开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/blog/topic/03231421107740364"
+        }
+      ],
       "coverSrc": "10-工作区/10-技术博客/2026-11-21-一多系列-工程层/封面/封面-1200x675.png",
       "coverImage": "docs/一多适配/一多系列-工程层/封面.webp"
     },
@@ -518,6 +700,16 @@
       ],
       "srcHash": "18049812c34ca0335e5bc28120f929af22787af3",
       "src": "10-工作区/10-技术博客/2026-11-21-一多系列-界面层/一多系列02-界面层-文字目录版-v24.md",
+      "platforms": [
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/171611942"
+        },
+        {
+          "name": "鸿蒙开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/blog/topic/03231420581195363"
+        }
+      ],
       "coverSrc": "10-工作区/10-技术博客/2026-11-21-一多系列-界面层/封面/封面-1200x675.png",
       "coverImage": "docs/一多适配/一多系列-界面层/封面.webp"
     },
@@ -541,6 +733,16 @@
       ],
       "srcHash": "d1718182dca783e447c17c15be85ea1249bdd42c",
       "src": "10-工作区/10-技术博客/2026-11-21-一多系列-设计层/一多系列03-设计层-文字目录版-v18.md",
+      "platforms": [
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/171557492"
+        },
+        {
+          "name": "鸿蒙开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/blog/topic/03231325950730259"
+        }
+      ],
       "coverSrc": "10-工作区/10-技术博客/2026-11-21-一多系列-设计层/封面/封面-1200x675.png",
       "coverImage": "docs/一多适配/一多系列-设计层/封面.webp"
     },
@@ -564,6 +766,16 @@
       ],
       "srcHash": "f994d6898df8b6610b5e58bf8fb0cbcae1ee791a",
       "src": "10-工作区/10-技术博客/2026-11-21-一多系列-构建层/一多系列05-构建层-文字目录版-v22.md",
+      "platforms": [
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/171557173"
+        },
+        {
+          "name": "鸿蒙开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/blog/topic/03231292807015350"
+        }
+      ],
       "coverSrc": "10-工作区/10-技术博客/2026-11-21-一多系列-构建层/封面/封面-1200x675.png",
       "coverImage": "docs/一多适配/一多系列-构建层/封面.webp"
     },
@@ -587,6 +799,16 @@
       ],
       "srcHash": "49b076e7a0b6ad38df9ae608b0ecb2aab0df7a87",
       "src": "10-工作区/10-技术博客/2026-11-21-一多系列-能力层/一多系列06-能力层-文字目录版-v19.md",
+      "platforms": [
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/171501349"
+        },
+        {
+          "name": "鸿蒙开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/blog/topic/03231208260136345"
+        }
+      ],
       "coverSrc": "10-工作区/10-技术博客/2026-11-21-一多系列-能力层/封面/封面-1200x675.png",
       "coverImage": "docs/一多适配/一多系列-能力层/封面.webp"
     },
@@ -607,6 +829,16 @@
       ],
       "srcHash": "78aa5b475e6a3e3968f78e4f0bca61559f146799",
       "src": "10-工作区/10-技术博客/2026-11-24-audio-dsp音频频谱/audio-dsp三方库鸿蒙化-v6.md",
+      "platforms": [
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/171327755"
+        },
+        {
+          "name": "鸿蒙开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/blog/topic/03230965120281201"
+        }
+      ],
       "coverSrc": "10-工作区/10-技术博客/2026-11-24-audio-dsp音频频谱/封面/封面-1200x675.png",
       "coverImage": "docs/开发提效/audio-dsp三方库鸿蒙化/封面.webp"
     },
@@ -631,6 +863,16 @@
       ],
       "srcHash": "97a57975f28bd76fd119a2aafaa85752c3783d6a",
       "src": "10-工作区/10-技术博客/2026-11-27-临境声场闪控窗/临境声场闪控窗接入-v9.md",
+      "platforms": [
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/171501252"
+        },
+        {
+          "name": "鸿蒙开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/blog/topic/03231206046017251"
+        }
+      ],
       "coverSrc": "10-工作区/10-技术博客/2026-11-27-临境声场闪控窗/封面/封面-1200x675.png",
       "coverImage": "docs/开发提效/临境声场闪控窗接入/封面.webp"
     },
@@ -654,6 +896,16 @@
       ],
       "srcHash": "e4b8166395cb1eb309c5ce9671e5b410bcc69e5e",
       "src": "10-工作区/10-技术博客/2026-12-01-HarmonyOS7闪控窗/鸿蒙开发实战·HarmonyOS7专题-闪控窗-v14-文字目录版.md",
+      "platforms": [
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/171728062"
+        },
+        {
+          "name": "鸿蒙开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/blog/topic/03231551047396316"
+        }
+      ],
       "coverSrc": "10-工作区/10-技术博客/2026-12-01-HarmonyOS7闪控窗/封面/封面-1200x675.png",
       "coverImage": "docs/鸿蒙特性/闪控窗HarmonyOS7/封面.webp"
     },
@@ -677,6 +929,16 @@
       ],
       "srcHash": "5b4bb4a71138b8d8c81215f81a368f59a2b5ea10",
       "src": "10-工作区/10-技术博客/2026-12-01-鸿蒙AI工具链接入工作流/正文-v8-文字目录版.md",
+      "platforms": [
+        {
+          "name": "CSDN",
+          "url": "https://blog.csdn.net/bagayalucaonima/article/details/171727900"
+        },
+        {
+          "name": "鸿蒙开发者社区",
+          "url": "https://developer.huawei.com/consumer/cn/blog/topic/03231548339056297"
+        }
+      ],
       "coverSrc": "10-工作区/10-技术博客/2026-12-01-鸿蒙AI工具链接入工作流/封面/封面-1200x675.png",
       "coverImage": "docs/开发提效/鸿蒙AI工具链接入工作流/封面.webp"
     }

@@ -168,6 +168,26 @@ function parseFrontMatter(raw) {
   if (status) meta.status = status[1].trim();
   const tags = /^tags:\s*\[([^\]]*)\]/m.exec(block);
   if (tags) meta.tags = tags[1].split(',').map((t) => t.trim()).filter(Boolean);
+  // 发布平台与链接：`platforms: [CSDN, 鸿蒙开发者社区]` +
+  // `platform_urls:\n  CSDN: https://...\n  鸿蒙开发者社区: https://...`
+  // App 内详情页右上角「发布版」面板要用（用户 2026-12-02 需求）。
+  const platforms = [];
+  const names = /^platforms:\s*\[([^\]]*)\]/m.exec(block);
+  if (names) {
+    const nameList = names[1].split(',').map((t) => t.trim()).filter(Boolean);
+    const urlsBlock = /\nplatform_urls:\s*\r?\n((?:\s{2,}\S+:\s*\S+\r?\n?)+)/.exec(block);
+    const urlMap = {};
+    if (urlsBlock) {
+      for (const line of urlsBlock[1].split(/\r?\n/)) {
+        const kv = /^\s{2,}([^:]+):\s*(\S+)\s*$/.exec(line);
+        if (kv) urlMap[kv[1].trim()] = kv[2].trim();
+      }
+    }
+    for (const n of nameList) {
+      if (urlMap[n]) platforms.push({ name: n, url: urlMap[n] });
+    }
+  }
+  if (platforms.length > 0) meta.platforms = platforms;
   return { meta, body: raw.slice(m[0].length) };
 }
 
@@ -489,6 +509,8 @@ function main() {
       publishedAt,
       status: meta.status ?? '',
       tags: meta.tags ?? [],
+      // 发布平台与链接（详情页「发布版」面板）
+      platforms: meta.platforms ?? [],
       summary: SUMMARY_OVERRIDE[item.slug] ?? makeSummary(finalBody),
       imageKept: kept,
       imageDropped: dropped,
@@ -556,6 +578,8 @@ function main() {
     tags: p.tags ?? [],
     srcHash: p.srcHash,
     src: relative(BRAIN, p.src).replace(/\\/g, '/'),
+    // 发布平台与链接（详情页右上角「发布版」面板用）
+    platforms: p.platforms ?? [],
     // 官方 16:9 封面源（BrainStorage 的 封面/封面-1200x675.png），给 gen-covers.mjs 用
     coverSrc: p.coverSrc && p.coverSrc.length > 0 ? relative(BRAIN, p.coverSrc).replace(/\\/g, '/') : '',
   }));

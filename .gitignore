@@ -92,3 +92,7 @@ replay_pid*
 *_private.json
 .connect-api-cli-token.json
 .certs/
+
+# PowerShell 重定向误产物（$null 会被当成文件名）
+$null
+hm_easystart/$null

@@ -35,6 +35,7 @@ import {
   HoverSplitView,
   LearnChapterView,
   DocImageParam,
+  DocPublishState,
   LearnView,
   LearnSearchState,
   ListStateView,
@@ -119,6 +120,8 @@ struct PcIndex {
   private tabController: HdsTabsController = new HdsTabsController();
   /** 当前根页签（0 示例 / 1 学习 / 2 开发工具）：titleBar 按它切换标题（与 pages/Index 同源策略）。 */
   @Local currentTab: number = 0;
+  /** 文章「发布版」信息（按钮在 LEARN_CHAPTER 的 titleBar 右上角）。 */
+  @Local publishState: DocPublishState = DocPublishState.get();
   /** 学习页搜索栏状态：收起时 titleBar 菜单槽补一个放大镜（与 pages/Index 同源）。 */
   @Local learnSearch: LearnSearchState = LearnSearchState.getInstance();
   /** 运行时主题：页签选中色跟随换肤（传 hex，见 TabsBarModel 注释）。 */

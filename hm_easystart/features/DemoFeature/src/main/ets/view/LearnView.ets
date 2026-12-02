@@ -1,6 +1,7 @@
 import { UiThemeManager } from '@quizzyjoy/vitalui';
 import { AppFontSize, AppFontWeight, AppRadius, AppSize, AppSpacing, DesignToken, Logger } from '@quizzyjoy/foundation';
 import { BreakpointManager, WindowAdapter } from '@quizzyjoy/platform';
+import { LengthMetrics } from '@kit.ArkUI';
 import { common } from '@kit.AbilityKit';
 import { DocMeta } from '../doc/DocTypes';
 import { DocRepository } from '../doc/DocRepository';
@@ -53,6 +54,17 @@ export struct LearnView {
 
   private bp(): string {
     return `${this.breakpoint.breakpoint}`;
+  }
+
+  /**
+   * 是否处在分栏窄栏（如 XL 下学习页作为左栏）。
+   * 判据：内容容器宽明显小于窗口宽（<70%）。此时页签栏在窄栏底部独立占高，
+   * 底部需额外让出页签高度，否则末张卡片被遮挡（B03-UI-010）。
+   */
+  private inNarrowPane(): boolean {
+    const win: number = this.breakpoint.windowWidthVp;
+    const w: number = this.containerW > 0 ? this.containerW : win;
+    return win > 0 && w > 0 && w < win * 0.7;
   }
 
   aboutToAppear(): void {
@@ -187,11 +199,6 @@ export struct LearnView {
 
   // —————————————— 文案 ——————————————
 
-  private indexLabel(index: number): string {
-    const n: number = index + 1;
-    return n < 10 ? ('0' + n.toString()) : n.toString();
-  }
-
   private metaLabel(doc: DocMeta): string {
     const minutes: string = doc.minutes > 0 ? (doc.minutes.toString() + ' 分钟') : '';
     const date: string = shortDate(doc.publishedAt);
@@ -207,23 +214,107 @@ export struct LearnView {
     return count.toString() + ' 篇 · 共 ' + minutes.toString() + ' 分钟';
   }
 
-  /** 两列判定：容器够宽就双列（手机单列）。 */
-  private isTwoColumn(): boolean {
-    return this.containerW >= 680;
+  /**
+   * 网格几何：全部由**容器实宽**推导，不再用固定阈值或百分比。
+   *
+   * 旧实现（≥680 两列 / ≥1024 三列 + `48.5%` + SpaceBetween）有三个问题：
+   * 1. 阈值与工程断点体系脱节，`contentMaxWidth` 把容器限到 1040/1200 后三列几乎不可达；
+   * 2. 百分比宽度 + SpaceBetween 的取整误差会让列间距随窗口漂移；
+   * 3. 卡片固定 `height(140)`，内容自适应 → 无封面卡底部大片留白、有封面卡文字被挤。
+   *
+   * 现在：列数走 `DesignToken.gridColumns`（工程既有基础设施），卡宽等于均分结果，
+   * 高度交给内容 + 同行 Flex stretch 对齐，不再写死。
+   */
+  private pagePadding(): number {
+    return DesignToken.pagePadding(this.bp());
+  }
+
+  private gridGap(): number {
+    return DesignToken.gridGap(this.bp());
+  }
+
+  /** 内容可用宽（容器宽扣掉左右页边距）。 */
+  private innerW(): number {
+    const w: number = this.containerW - this.pagePadding() * 2;
+    return w > 0 ? w : 0;
+  }
+
+  /** 列数：单卡最小可读宽 300vp（含封面时的文字区下限）。 */
+  private columns(): number {
+    return DesignToken.gridColumns(this.innerW(), 300, this.gridGap());
+  }
+
+  /** 卡片宽度（均分，最后一行不足列数时保持同宽，不拉伸）。 */
+  private cardW(): number {
+    const cols: number = this.columns();
+    const inner: number = this.innerW();
+    if (inner <= 0) {
+      return 0;
+    }
+    return (inner - this.gridGap() * (cols - 1)) / cols;
+  }
+
+  /** 卡片最小高度：按卡宽给下限，实际高度由内容决定（同行 Flex stretch 对齐）。 */
+  private cardMinH(): number {
+    const w: number = this.cardW();
+    if (w >= 340) {
+      return 132;
+    }
+    return w >= 300 ? 128 : 116;
   }
 
   /**
-   * 卡片宽度按容器宽分档：
-   * - ≥1024vp（2in1 全屏 / 平板横屏）：三列，避免两列时单卡过宽、摘要行被拉长；
-   * - 680~1024vp：两列；
-   * - 更窄：单列。
-   * 卡高给固定值，保证 Flex wrap 下同一行的卡等高，不出现右列下方空一块。
+   * 封面宽度（16:9，高度由 aspectRatio 推出）：宽卡 144（81 高）、中卡 120（67.5）、
+   * 窄卡 112（63）；不到 300vp 的卡不画封面，避免把文字区压成一条。
    */
-  private cardWidth(): string {
-    if (this.containerW >= 1024) {
-      return '31.8%';
+  private coverW(): number {
+    const w: number = this.cardW();
+    if (w >= 420) {
+      return 144;
     }
-    return this.containerW >= 680 ? '48.5%' : '100%';
+    return w >= 340 ? 120 : 112;
+  }
+
+  /**
+   * 是否显示封面：按**卡宽**判断，不按列数。
+   * 分栏左栏窄卡里塞大幅封面会把文字区压到放不下标题。
+   */
+  private showCover(): boolean {
+    return this.cardW() >= 300;
+  }
+
+  /** 这张卡实际是否画封面：没有封面图或卡太窄时都不画。 */
+  private cardHasCover(doc: DocMeta): boolean {
+    return doc.coverImage.length > 0 && this.showCover();
+  }
+
+  /**
+   * 把条目切分成行：系列卡独占整行（高度不定，不能和文章卡同排），
+   * 文章卡按当前列数收拢。行内用单行 Flex + stretch，让同行卡片背景等高。
+   */
+  private rowsOf(list: LearnItem[]): LearnItem[][] {
+    const cols: number = this.columns();
+    const rows: LearnItem[][] = [];
+    let cur: LearnItem[] = [];
+    list.forEach((item: LearnItem): void => {
+      if (item.kind === 'series') {
+        if (cur.length > 0) {
+          rows.push(cur);
+          cur = [];
+        }
+        rows.push([item]);
+      } else {
+        cur.push(item);
+        if (cur.length >= cols) {
+          rows.push(cur);
+          cur = [];
+        }
+      }
+    });
+    if (cur.length > 0) {
+      rows.push(cur);
+    }
+    return rows;
   }
 
   // —————————————— 视图 ——————————————
@@ -297,18 +388,17 @@ export struct LearnView {
     .width('100%')
   }
 
-  /** 单篇文章卡（自适应高度）。 */
+  /** 单篇文章卡：内容自适应 + 同行 stretch 等高，不再写死卡高。 */
   @Builder
-  articleCard(item: LearnItem, index: number) {
+  articleCard(item: LearnItem) {
     if (item.doc !== undefined) {
-      Column({ space: AppSpacing.XS }) {
+      Column({ space: 6 }) {
         Row({ space: AppSpacing.MD }) {
-          // ── 左侧封面缩略图（96×72 / 4:3）：只有 coverImage 非空时才占位，
-          //    没有封面的文章文字直接左对齐（用户 2026-12-01 裁定：无封面不显示占位图）。
-          if (item.doc.coverImage.length > 0) {
+          // 封面固定 16:9：宽度按卡宽分档（144 / 120 / 96），高度由 aspectRatio 推出，
+          // 不再用高度反算宽度——那样在最窄的分栏卡里会把文字区压成一条。
+          if (this.cardHasCover(item.doc)) {
             Image($rawfile(item.doc.coverImage))
-              // 只给高度 + aspectRatio：宽度按 16:9 自动算（76 → ≈135），避免 width/height 互相打架
-              .height(76)
+              .width(this.coverW())
               .aspectRatio(16 / 9)
               .objectFit(ImageFit.Cover)
               .borderRadius(AppRadius.MD)
@@ -317,66 +407,59 @@ export struct LearnView {
           }
 
           Column({ space: AppSpacing.XS }) {
-            Row({ space: AppSpacing.SM }) {
-              Text(this.indexLabel(index))
+            Text(item.title)
+              .fontSize(AppFontSize.BODY)
+              .fontWeight(AppFontWeight.MEDIUM)
+              .fontColor($r('app.color.app_text_primary'))
+              .width('100%')
+              .maxLines(2)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+
+            Text(item.doc.summary)
+              .fontSize(AppFontSize.CAPTION)
+              .fontColor($r('app.color.app_text_tertiary'))
+              .width('100%')
+              .maxLines(2)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+
+            // 元信息 + 标签用可换行 Flex：宽度不够时标签整体换到下一行，
+            // 而不是像固定 Row 那样把标签挤出卡片右边（Text 的 flexShrink 对中文长串不生效）。
+            Flex({ wrap: FlexWrap.Wrap, alignItems: ItemAlign.Center }) {
+              Text(this.metaLabel(item.doc))
                 .fontSize(AppFontSize.CAPTION)
-                .fontWeight(AppFontWeight.MEDIUM)
-                .fontColor(this.theme.brandColor())
-                .width(24)
-                .textAlign(TextAlign.Center)
-              Text(item.title)
-                .fontSize(AppFontSize.BODY)
-                .fontWeight(AppFontWeight.MEDIUM)
-                .fontColor($r('app.color.app_text_primary'))
-                .layoutWeight(1)
-                .maxLines(2)
-                .textOverflow({ overflow: TextOverflow.Ellipsis })
+                .fontColor($r('app.color.app_text_quaternary'))
+                .maxLines(1)
+                .margin({ right: AppSpacing.SM })
+              if (item.doc.tags.length > 0) {
+                ForEach(item.doc.tags.slice(0, 2), (tag: string) => {
+                  Text('#' + tag)
+                    .fontSize(AppFontSize.CAPTION)
+                    .fontColor(this.theme.brandColor())
+                    .padding({ left: 6, right: 6, top: 1, bottom: 1 })
+                    .backgroundColor(this.theme.brandSoftColor())
+                    .borderRadius(AppRadius.SM)
+                    .maxLines(1)
+                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+                    .constraintSize({ maxWidth: 120 })
+                    .margin({ right: AppSpacing.SM, top: 2, bottom: 2 })
+                }, (tag: string): string => item.key + '-' + tag)
+              }
             }
             .width('100%')
-            .alignItems(VerticalAlign.Top)
-
-        Text(item.doc.summary)
-          .fontSize(AppFontSize.CAPTION)
-          .fontColor($r('app.color.app_text_tertiary'))
-          .width('100%')
-          .maxLines(2)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-          .padding({ left: 24 + AppSpacing.SM })
-
-        Row({ space: AppSpacing.SM }) {
-          Text(this.metaLabel(item.doc))
-            .fontSize(AppFontSize.CAPTION)
-            .fontColor($r('app.color.app_text_quaternary'))
-          if (item.doc.tags.length > 0) {
-            ForEach(item.doc.tags.slice(0, 2), (tag: string) => {
-              Text('#' + tag)
-                .fontSize(AppFontSize.CAPTION)
-                .fontColor(this.theme.brandColor())
-                .padding({ left: 6, right: 6, top: 1, bottom: 1 })
-                .backgroundColor(this.theme.brandSoftColor())
-                .borderRadius(AppRadius.SM)
-            }, (tag: string): string => item.key + '-' + tag)
           }
-          Blank()
+          .layoutWeight(1)
+          .alignItems(HorizontalAlign.Start)
         }
         .width('100%')
-        .padding({ left: 24 + AppSpacing.SM })
-        .alignItems(VerticalAlign.Center)
+        .alignItems(VerticalAlign.Top)
       }
-      .layoutWeight(1)
-      .alignItems(HorizontalAlign.Start)
-        }
-        .width('100%')
-        .alignItems(VerticalAlign.Center)
-      }
-      .width(this.cardWidth())
-      // 固定卡高：Flex wrap 下同一行的卡自动等高，不会出现右列下方空一块
-      .height(140)
-      .padding(AppSpacing.MD)
+      .width(this.cardW())
+      .constraintSize({ minHeight: this.cardMinH() })
+      .padding(DesignToken.cardPadding())
       .borderRadius(AppRadius.XL)
       .backgroundColor($r('app.color.app_bg_card'))
-      .margin({ bottom: AppSpacing.SM })
       .alignItems(HorizontalAlign.Start)
+      .justifyContent(FlexAlign.Start)
       .onClick((): void => {
         this.onOpenChapter(item.key);
       })
@@ -385,15 +468,9 @@ export struct LearnView {
 
   /** 系列折叠卡。 */
   @Builder
-  seriesCard(item: LearnItem, index: number) {
+  seriesCard(item: LearnItem) {
     Column({ space: AppSpacing.SM }) {
       Row({ space: AppSpacing.MD }) {
-        Text(this.indexLabel(index))
-          .fontSize(AppFontSize.CAPTION)
-          .fontWeight(AppFontWeight.MEDIUM)
-          .fontColor(this.theme.brandColor())
-          .width(24)
-          .textAlign(TextAlign.Center)
         Column({ space: AppSpacing.XXS }) {
           Row({ space: AppSpacing.XS }) {
             SymbolGlyph($r('sys.symbol.square_grid_2x2'))
@@ -432,7 +509,7 @@ export struct LearnView {
         Column({ space: AppSpacing.XXS }) {
           ForEach(item.docs, (sub: DocMeta, subIndex: number) => {
             Row({ space: AppSpacing.SM }) {
-              Text(this.indexLabel(subIndex))
+              Text((subIndex + 1).toString())
                 .fontSize(AppFontSize.CAPTION)
                 .fontColor($r('app.color.app_text_tertiary'))
                 .width(20)
@@ -463,27 +540,39 @@ export struct LearnView {
         .padding({ left: AppSpacing.MD })
       }
     }
-    .width(this.cardWidth())
-    .padding(AppSpacing.MD)
+    .width(this.innerW() > 0 ? this.innerW() : '100%')
+    .padding(DesignToken.cardPadding())
     .borderRadius(AppRadius.XL)
     .backgroundColor($r('app.color.qj_brand_light'))
-    .margin({ bottom: AppSpacing.SM })
     .alignItems(HorizontalAlign.Start)
   }
 
-  /** 条目网格：两列时用 Flex wrap，单列时直接堆叠。 */
+  /**
+   * 条目网格：按行分组渲染。
+   *
+   * 每行是**单行 Flex + ItemAlign.Stretch**：行高取该行最高卡片，其余卡片拉满到同一高度，
+   * 所以背景等高、内容各自顶部对齐（不再靠写死 `height(140)` 制造等高假象）。
+   * 卡片宽度取均分值，最后一行不足列数时保持同宽、左对齐，不会被拉伸成宽卡。
+   */
   @Builder
   itemsGrid(list: LearnItem[]) {
-    Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.SpaceBetween }) {
-      ForEach(list, (item: LearnItem, index: number) => {
-        if (item.kind === 'series') {
-          this.seriesCard(item, index)
-        } else {
-          this.articleCard(item, index)
+    Column({ space: this.gridGap() }) {
+      ForEach(this.rowsOf(list), (row: LearnItem[], rowIndex: number) => {
+        Flex({ alignItems: ItemAlign.Stretch, justifyContent: FlexAlign.Start, space: { main: LengthMetrics.vp(this.gridGap()) } }) {
+          ForEach(row, (item: LearnItem) => {
+            if (item.kind === 'series') {
+              this.seriesCard(item)
+            } else {
+              this.articleCard(item)
+            }
+          }, (item: LearnItem): string => item.key)
         }
-      }, (item: LearnItem): string => item.key)
+        .width('100%')
+        .constraintSize({ minHeight: 0 })
+      }, (row: LearnItem[], rowIndex: number): string => 'row-' + rowIndex + '-' + row.map((i: LearnItem): string => i.key).join('|'))
     }
     .width('100%')
+    .alignItems(HorizontalAlign.Start)
   }
 
   build() {
@@ -574,14 +663,15 @@ export struct LearnView {
       }
       .width('100%')
       .alignItems(HorizontalAlign.Start)
-      .constraintSize({ maxWidth: DesignToken.contentMaxWidth(this.bp()) })
+      // 导航页是卡片网格，不该像正文那样限宽：列数由容器宽自动增加，宽屏才不浪费两侧空间。
+      // （旧实现给整块内容加 contentMaxWidth，lg/xl 被限到 1040/1200，三列阈值几乎不可达。）
       .padding({
         left: DesignToken.pagePadding(this.bp()),
         right: DesignToken.pagePadding(this.bp()),
         top: AppSpacing.LG,
         // 分栏窄栏里页签栏占独立高度（实测含底部安全区约 96vp），整窗算的 tabPageBottomPadding 不含它 → 额外补 104vp
         bottom: DesignToken.tabPageBottomPadding(this.bp(), this.windowAdapter.bottomAvoidVp) +
-          (this.paneWidthVp > 0 ? 104 : 0)
+          (this.paneWidthVp > 0 || this.inNarrowPane() ? 104 : 0)
       })
       .onAreaChange((_old: Area, area: Area): void => {
         this.containerW = Number(area.width);

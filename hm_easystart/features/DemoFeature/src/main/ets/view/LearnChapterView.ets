@@ -8,10 +8,11 @@ import { AppFontSize, AppFontWeight, AppRadius, AppSpacing, DesignToken, Logger 
 import { BreakpointManager, WindowAdapter } from '@quizzyjoy/platform';
 import { CommonToast } from '@easystart/app-component';
 import { DocMeta } from '../doc/DocTypes';
+import { DocPublishState } from '../doc/DocPublishState';
 import { DocRepository } from '../doc/DocRepository';
 import { DocTheme } from '../doc/DocTheme';
 import {
-  DOC_PREVIEW_CODE, DOC_PREVIEW_NONE, DOC_PREVIEW_TABLE,
+  DOC_PREVIEW_NONE, DOC_PREVIEW_TABLE,
   docPreviewPadding, docPreviewScale
 } from '../doc/DocPreview';
 
@@ -26,8 +27,9 @@ import {
  * 2. **表格用 Markdown 渲染**（`mode:'text'`），不是纯文本源码；
  * 3. **复制恢复为复制**（旧版重复注册 `setCodeCopyListener` 把复制劫持成打开预览，要两次点击才复制）。
  *
- * 结构上表格/代码视图必须写在本组件的 `@Builder` 里（与正文同一个渲染上下文），
- * 放进子组件的 `@Builder` 会渲染空白。
+ * 结构上表格视图必须写在本组件的 `@Builder` 里（与正文同一个渲染上下文），
+ * 放进子组件的 `@Builder` 会渲染空白。代码块不用自绘：lv-markdown 无「展开」拦截 API，
+ * 点右上展开固定进入库内置全屏代码页（已实测字号放大、可复制）。
  */
 @ComponentV2
 export struct LearnChapterView {
@@ -57,8 +59,6 @@ export struct LearnChapterView {
   /** 预览用图片文件 URI：photoview 的 Image 不吃 PixelMap，落盘后用 file:// 最稳。 */
   @Local previewUri: string = '';
   @Local tableMd: string = '';
-  @Local codeText: string = '';
-  @Local codeLang: string = '';
   /** 弹层可用尺寸（onAreaChange 回填），决定内容宽与图片舞台。 */
   @Local stageW: number = 0;
   @Local stageH: number = 0;
@@ -66,6 +66,8 @@ export struct LearnChapterView {
   private contentScroller: Scroller = new Scroller();
   /** Scroll 容器顶部的屏幕 Y（onAreaChange 回填），把锚点的屏幕坐标换算成内容坐标。 */
   @Local scrollTopY: number = 0;
+  /** 「发布版」面板状态：入口按钮在 titleBar（入口层），详情页只把平台数据写进这个单例。 */
+  @Local publishState: DocPublishState = DocPublishState.get();
 
   private bp(): string {
     return `${this.breakpoint.breakpoint}`;
@@ -94,6 +96,11 @@ export struct LearnChapterView {
     const cap: number = this.bp() === 'lg' || this.bp() === 'xl' ? 1080 : 760;
     const w: number = Math.min(cap, avail);
     return w > 240 ? w : 240;
+  }
+
+  aboutToDisappear(): void {
+    // 离开详情页清空，避免下一篇误用上一篇的平台列表
+    this.publishState.clear();
   }
 
   aboutToAppear(): void {
@@ -132,6 +139,10 @@ export struct LearnChapterView {
     const path: string = this.doc === undefined ? '<none>' : this.doc.path;
     Logger.error('0x1001', 'LearnChapter',
       'chapterId=[' + this.chapterId + '] hit=' + hit + ' docs=' + docs.length + ' path=[' + path + ']');
+    // 把发布平台信息交给全局状态：入口 titleBar 右上角的「发布版」按钮据此决定显隐
+    if (this.doc !== undefined) {
+      this.publishState.update(this.doc);
+    }
   }
 
   private toast(message: string): void {
@@ -261,8 +272,6 @@ export struct LearnChapterView {
     this.previewPixel = undefined;
     this.previewUri = '';
     this.tableMd = '';
-    this.codeText = '';
-    this.codeLang = '';
   }
 
   /**
@@ -327,113 +336,57 @@ export struct LearnChapterView {
     })
   }
 
-  /** 代码预览：等宽 + 行号 + 放大字号 + 横向滚动 + 复制。 */
-  @Builder
-  codeSheet() {
-    Column({ space: AppSpacing.SM }) {
-      this.sheetHeader(this.codeLang.length > 0 ? ('代码预览 · ' + this.codeLang) : '代码预览',
-        '正文放大 ' + Math.round(this.scaleValue() * 100).toString() + '% · 长行自动换行')
-      Scroll() {
-        Text(this.numberedCode())
-          .width(this.previewContentW())
-          .fontSize(AppFontSize.BODY * this.scaleValue())
-          .lineHeight(AppFontSize.BODY * this.scaleValue() * 1.55)
-          .fontFamily('HarmonyOS Sans Mono')
-          // 长行自动换行（不再靠横向滚动）：预览的意义是"看清整段"，不是左右拖
-          .wordBreak(WordBreak.BREAK_ALL)
-          .copyOption(CopyOptions.LocalDevice)
-          .padding({ right: AppSpacing.MD })
-      }
-      .scrollable(ScrollDirection.Vertical)
-      .scrollBar(BarState.Auto)
-      .align(Alignment.TopStart)
-      .layoutWeight(1)
-      .width('100%')
-      .padding({ left: this.padValue(), right: this.padValue() })
-
-      Button('复制这段代码')
-        .fontSize(AppFontSize.BODY_SM)
-        .height(40)
-        .width('100%')
-        .margin({ left: this.padValue(), right: this.padValue(), bottom: AppSpacing.MD })
-        .backgroundColor($r('app.color.qj_brand'))
-        .fontColor($r('app.color.app_text_on_brand'))
-        .borderRadius(AppRadius.FULL)
-        .onClick((): void => {
-          DocTheme.copyToClipboard(this.codeText).then((ok: boolean): void => {
-            this.toast(ok ? '代码已复制' : '复制失败');
-          });
-        })
-    }
-    .width('100%')
-    .height('100%')
-    .backgroundColor($r('app.color.app_bg_page'))
-    .onAreaChange((_old: Area, area: Area): void => {
-      this.stageW = Number(area.width);
-      this.stageH = Number(area.height);
-    })
-  }
-
-  /** 给代码加行号（等宽对齐）。 */
-  private numberedCode(): string {
-    const lines: string[] = this.codeText.split('\n');
-    const digits: number = (lines.length.toString()).length;
-    const out: string[] = [];
-    for (let i = 0; i < lines.length; i++) {
-      let no: string = (i + 1).toString();
-      while (no.length < digits) {
-        no = ' ' + no;
-      }
-      out.push(no + '  ' + lines[i]);
-    }
-    return out.join('\n');
-  }
-
-  /** 统一弹层：表格 / 代码（图片走入口层的 HdsNavDestination，链接走系统浏览器）。 */
+  /**
+   * 统一弹层：只处理表格。
+   *
+   * 代码块不走这里：lv-markdown 没有「代码展开」点击拦截 API（只有 setCodeCopyListener 和
+   * 自动折叠），点右上展开必定进入库内置全屏代码页。实测该内置页已放大字号、带复制与关闭，
+   * 满足「长行可见 + 可复制」，因此不再自研一份（自研版没有入口，等于死代码）。
+   */
   @Builder
   docSheet() {
     if (this.sheetKind === DOC_PREVIEW_TABLE) {
       this.tableSheet()
-    } else {
-      this.codeSheet()
     }
   }
 
   build() {
-    Scroll(this.contentScroller) {
-      Column({ space: DesignToken.sectionSpacing() }) {
-        if (this.doc === undefined) {
-          Text('未找到该文档，请返回学习 Tab 重新选择。')
-            .fontSize(AppFontSize.BODY)
-            .fontColor($r('app.color.app_text_secondary'))
-            .width('100%')
-        } else {
-          Markdown({
-            controller: this.controller,
-            mode: 'rawfile',
-            rawfilePath: this.doc.path,
-            context: this.hostContext()
-          })
-            .width('100%')
-            .padding(DocTheme.padding())
+    // Stack 只为承载右上角「发布版」悬浮按钮：正文仍是 Scroll 独占整页
+    Stack({ alignContent: Alignment.TopEnd }) {
+      Scroll(this.contentScroller) {
+        Column({ space: DesignToken.sectionSpacing() }) {
+          if (this.doc === undefined) {
+            Text('未找到该文档，请返回学习 Tab 重新选择。')
+              .fontSize(AppFontSize.BODY)
+              .fontColor($r('app.color.app_text_secondary'))
+              .width('100%')
+          } else {
+            Markdown({
+              controller: this.controller,
+              mode: 'rawfile',
+              rawfilePath: this.doc.path,
+              context: this.hostContext()
+            })
+              .width('100%')
+              .padding(DocTheme.padding())
+          }
         }
+        .width('100%')
+        .alignItems(HorizontalAlign.Start)
+        .constraintSize({ maxWidth: 720 })
+        .padding({
+          left: DesignToken.pagePadding(this.bp()),
+          right: DesignToken.pagePadding(this.bp()),
+          top: AppSpacing.LG,
+          bottom: Math.max(this.windowAdapter.bottomAvoidVp, 0) + AppSpacing.LG
+        })
       }
       .width('100%')
-      .alignItems(HorizontalAlign.Start)
-      .constraintSize({ maxWidth: 720 })
-      .padding({
-        left: DesignToken.pagePadding(this.bp()),
-        right: DesignToken.pagePadding(this.bp()),
-        top: AppSpacing.LG,
-        bottom: Math.max(this.windowAdapter.bottomAvoidVp, 0) + AppSpacing.LG
-      })
-    }
-    .width('100%')
-    .height('100%')
-    .align(Alignment.Top)
-    .backgroundColor($r('app.color.app_bg_page'))
-    .scrollBar(BarState.Off)
-    .edgeEffect(EdgeEffect.Spring)
+      .height('100%')
+      .align(Alignment.Top)
+      .backgroundColor($r('app.color.app_bg_page'))
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.Spring)
     // 记录 Scroll 容器顶部在屏幕上的 Y：目录内链的 anchorInfo.screenOffset 是屏幕坐标，
     // 要减掉这个基准才能换算成「内容坐标系里的偏移」。
     .onAreaChange((_old: Area, now: Area): void => {
@@ -450,5 +403,8 @@ export struct LearnChapterView {
         this.closePreview();
       }
     })
+    }
+    .width('100%')
+    .height('100%')
   }
 }

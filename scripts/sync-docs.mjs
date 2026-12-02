@@ -126,6 +126,8 @@ function parseDoc(file, meta) {
     series: m?.series || '',
     seriesIndex: m?.seriesIndex || 0,
     tags: m?.tags || [],
+    // 发布平台与链接（详情页「发布版」面板）
+    platforms: m?.platforms || [],
     // 封面优先级：①import 阶段生成的 320×240 缩略图（meta.coverImage）
     //              ②文章目录下的 封面.webp（手写文章如模板指南也走这条）
     //              ③正文首图；都没有则为空（卡片不显示封面区）

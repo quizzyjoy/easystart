@@ -1,7 +1,7 @@
 import { common } from '@kit.AbilityKit';
 import { util } from '@kit.ArkTS';
 import { Logger } from '@quizzyjoy/foundation';
-import { DocIndex, DocMeta } from './DocTypes';
+import { DocIndex, DocMeta, DocPlatformLink } from './DocTypes';
 
 const DOMAIN: string = '0x1001';
 const TAG: string = 'DocRepository';
@@ -62,10 +62,33 @@ export class DocRepository {
         DocRepository.str(r, 'series'),
         DocRepository.num(r, 'seriesIndex'),
         DocRepository.strArray(r, 'tags'),
-        DocRepository.str(r, 'coverImage')
+        DocRepository.str(r, 'coverImage'),
+        DocRepository.platformLinks(r)
       ));
     });
     return docs;
+  }
+
+  /**
+   * 取发布平台链接数组（front-matter 的 platforms + platform_urls 已由导入脚本解析成
+   * `[{name, url}]`）。弹层展示用，缺失回退空数组。
+   */
+  private static platformLinks(r: Record<string, Object>): DocPlatformLink[] {
+    const out: DocPlatformLink[] = [];
+    const raw: Object | undefined = r['platforms'];
+    if (raw === undefined || !Array.isArray(raw)) {
+      return out;
+    }
+    const arr: Object[] = raw as Object[];
+    for (let i = 0; i < arr.length; i++) {
+      const item: Record<string, Object> = arr[i] as Record<string, Object>;
+      const name: string = DocRepository.str(item, 'name');
+      const url: string = DocRepository.str(item, 'url');
+      if (name.length > 0 && url.length > 0) {
+        out.push(new DocPlatformLink(name, url));
+      }
+    }
+    return out;
   }
 
   /** Record 取字符串数组字段（缺失回退空数组）。 */

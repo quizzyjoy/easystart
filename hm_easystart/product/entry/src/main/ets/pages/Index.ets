@@ -35,6 +35,8 @@ import {
   HoverSplitView,
   LearnChapterView,
   DocImageParam,
+  DocPublishState,
+  DocPlatformLink,
   LearnView,
   LearnSearchState,
   ListStateView,
@@ -50,7 +52,7 @@ import {
   HomeItem,
   HomeTarget
 } from '@easystart/home-feature';
-import { AppFontSize, AppRadius, AppSize, AppSpacing } from '@quizzyjoy/foundation';
+import { AppFontSize, AppRadius, AppSize, AppSpacing, Logger } from '@quizzyjoy/foundation';
 import { UiThemeManager } from '@quizzyjoy/vitalui';
 import { TabsBarModel } from '../model/TabsBarModel';
 import { HomeCatalogView } from '../view/HomeCatalogView';
@@ -65,6 +67,7 @@ import {
   hdsMaterial
 } from '@kit.UIDesignKit';
 import { ComponentContent } from '@kit.ArkUI';
+import { common } from '@kit.AbilityKit';
 
 /**
  * lg+ Split 分栏右栏空态占位（B01-UI-005）。
@@ -129,6 +132,10 @@ struct Index {
    * 学习页/工具页没有自己的页头（用户 2026-11-27 要求解耦）。
    */
   @Local currentTab: number = 0;
+  /** 文章「发布版」信息（按钮在 LEARN_CHAPTER 的 titleBar 右上角）。 */
+  @Local publishState: DocPublishState = DocPublishState.get();
+  /** 「发布版」面板显隐：入口层自己管（详情页只负责把平台数据写进单例）。 */
+  @Local publishPanelOn: boolean = false;
   /** 学习页搜索栏状态：收起时 titleBar 菜单槽里多一个放大镜（与齿轮并排，EasyMath 同款结构）。 */
   @Local learnSearch: LearnSearchState = LearnSearchState.getInstance();
   /** Split 分栏右栏空态占位（aboutToAppear 中构建，getUIContext 就绪后可用） */
@@ -392,9 +399,6 @@ struct Index {
    */
   private titleBarMenu(): HdsNavigationMenuContentOptions {
     // 学习页搜索条收起时，顶栏补一个放大镜（与齿轮并排）——点它展开页面内搜索条。
-    // 结构对齐 EasyMath 学习空间页的 AppHeader（顶栏画图标、页面内画搜索条）。
-    // 注意：菜单项必须在返回值里内联（数组字面量靠返回类型推断），
-    // 抽成带类型标注的 const 会触发 arkts-no-untyped-obj-literals。
     if (this.currentTab === 1 && this.learnSearch.collapsed) {
       return {
         value: [
@@ -429,6 +433,129 @@ struct Index {
         }
       ]
     };
+  }
+
+  /**
+   * 文档详情页 titleBar 菜单：「发布版」入口。
+   *
+   * 文章有平台链接（front-matter 的 platforms）才出现，没有则返回空菜单——
+   * HdsNavDestination 的 menu.value 传空数组时不渲染按钮，标题栏保持原样。
+   * 点击只置 `show=true`，真正的内容由 LearnChapterView 里订阅同一单例的 bindSheet 呈现。
+   */
+  private learnChapterMenu(): HdsNavigationMenuContentOptions {
+    return {
+      value: [
+        {
+          content: {
+            icon: $r('sys.symbol.arrow_up_right'),
+            action: (): void => {
+              this.publishPanelOn = true;
+            }
+          }
+        }
+      ]
+    };
+  }
+
+  /**
+   * 「发布版」面板：列出当前文章发布过的平台与原文链接。
+   *
+   * 由入口层直接渲染（`if (this.publishPanelOn)`），不经过详情页的 bindSheet：
+   * titleBar 和详情页是两个组件，弹层状态只能由标题栏这一侧可靠驱动。
+   */
+  @Builder
+  publishPanel() {
+    Column() {
+      Blank()
+        .layoutWeight(1)
+        .width('100%')
+        .onClick((): void => {
+          this.publishPanelOn = false;
+        })
+
+      Scroll() {
+        Column({ space: AppSpacing.MD }) {
+          Row({ space: AppSpacing.XS }) {
+            SymbolGlyph($r('sys.symbol.info_circle'))
+              .fontSize(AppFontSize.BODY)
+              .fontColor([this.theme.brandColor()])
+            Text('发布版')
+              .fontSize(AppFontSize.TITLE_SM)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.app_text_primary'))
+            Blank()
+            SymbolGlyph($r('sys.symbol.xmark'))
+              .fontSize(AppFontSize.BODY_SM)
+              .fontColor([$r('app.color.app_text_secondary')])
+              .width(AppSize.ICON_SM)
+              .height(AppSize.ICON_SM)
+              .onClick((): void => {
+                this.publishPanelOn = false;
+              })
+          }
+          .width('100%')
+          .alignItems(VerticalAlign.Center)
+
+          Text(this.publishState.platforms.length > 0
+            ? '这篇文章同时发布在以下平台，点击可直接打开原文。'
+            : '这篇文章只在站内发布，暂无外部平台链接。')
+            .fontSize(AppFontSize.BODY_SM)
+            .fontColor($r('app.color.app_text_secondary'))
+            .width('100%')
+
+          ForEach(this.publishState.platforms, (p: DocPlatformLink) => {
+            Row({ space: AppSpacing.SM }) {
+              Column({ space: AppSpacing.XXS }) {
+                Text(p.name)
+                  .fontSize(AppFontSize.BODY)
+                  .fontColor($r('app.color.app_text_primary'))
+                Text(p.url)
+                  .fontSize(AppFontSize.CAPTION)
+                  .fontColor($r('app.color.app_text_secondary'))
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+              }
+              .layoutWeight(1)
+              .alignItems(HorizontalAlign.Start)
+              SymbolGlyph($r('sys.symbol.arrow_up_right'))
+                .fontSize(AppFontSize.BODY_SM)
+                .fontColor([this.theme.brandColor()])
+            }
+            .width('100%')
+            .padding(AppSpacing.MD)
+            .borderRadius(AppRadius.MD)
+            .backgroundColor($r('app.color.app_fill_subtle'))
+            .onClick((): void => {
+              this.openPublishLink(p.url);
+            })
+          }, (p: DocPlatformLink): string => p.url)
+        }
+        .width('100%')
+        .padding(AppSpacing.LG)
+        .alignItems(HorizontalAlign.Start)
+      }
+      .width(Math.min(480, this.breakpoint.windowWidthVp))
+      .constraintSize({ maxHeight: '70%' })
+      .padding({ bottom: Math.max(this.windowAdapter.bottomAvoidVp, 0) })
+      .borderRadius({ topLeft: AppRadius.XL, topRight: AppRadius.XL })
+      .backgroundColor($r('app.color.app_bg_page'))
+      .scrollBar(BarState.Off)
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor('rgba(0, 0, 0, 0.35)')
+  }
+
+  /** 用系统浏览器打开发布版链接（与详情页 openExternally 同款行为）。 */
+  private openPublishLink(url: string): void {
+    if (url.length === 0) {
+      return;
+    }
+    this.publishPanelOn = false;
+    const ctx: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    ctx.openLink(url, { appLinkingOnly: false }).catch((): void => {
+      Logger.error('0x1001', 'Index', 'open publish link failed: ' + url);
+    });
   }
 
   @Builder
@@ -899,7 +1026,10 @@ struct Index {
           title: {
             mainTitle: '学习',
             subTitle: '学习文档'
-          }
+          },
+          // 「发布版」入口：只在当前文章有平台链接时出现（LearnChapterView 加载完 doc 后
+          // 通过 DocPublishState 单例写入；点击置 show=true，由详情页的 bindSheet 弹面板）
+          menu: this.learnChapterMenu()
         },
         style: {
           systemMaterialEffect: {
@@ -1243,11 +1373,12 @@ struct Index {
   }
 
   build() {
-    Column() {
-      HdsNavigation(this.pathStack) {
-        this.tabArea()
-      }
-      .navDestination(this.pageMap)
+    Stack() {
+      Column() {
+        HdsNavigation(this.pathStack) {
+          this.tabArea()
+        }
+        .navDestination(this.pageMap)
       // 官方标题栏（沉浸光感材质）：标题栏按钮 ADAPTIVE 材质随系统算力自适应
       .titleBar({
         content: {
@@ -1285,10 +1416,19 @@ struct Index {
       .minContentWidth(360)
       .width('100%')
       .height('100%')
+      }
+      .width('100%')
+      .height('100%')
+      .backgroundColor($r('app.color.app_bg_page'))
+
+      // 「发布版」面板：入口层自己渲染（详情页只把平台数据写进单例）。
+      // 放在 HdsNavigation 之上，覆盖标题栏与内容区，点击遮罩或叉号关闭。
+      if (this.publishPanelOn) {
+        this.publishPanel()
+      }
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.app_bg_page'))
   }
 
   @Builder
