@@ -96,3 +96,6 @@ replay_pid*
 # PowerShell 重定向误产物（$null 会被当成文件名）
 $null
 hm_easystart/$null
+
+# hvigor 自动生成（按 buildMode 重写，入库会让工作区永远脏）
+**/BuildProfile.ets
