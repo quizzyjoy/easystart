@@ -843,6 +843,14 @@
     {
       "name": "settings_help_feedback_website_failed",
       "value": "Could not open a browser, try again later"
+    },
+    {
+      "name": "settings_terms_tip_title",
+      "value": "About this agreement"
+    },
+    {
+      "name": "settings_terms_tip_body",
+      "value": "This page is an offline copy of the User Agreement, provided for reading without network access.\n\nThe online version is authoritative; open it via the \"View online version\" entry below.\n\nQuestions or objections: 3014551329@qq.com"
     }
   ]
 }

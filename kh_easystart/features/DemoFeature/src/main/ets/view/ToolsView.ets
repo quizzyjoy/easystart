@@ -179,11 +179,7 @@ export struct ToolsView {
         this.groupBlock(devToolGroupTitle(DevToolGroup.ENV), this.envTools)
         this.groupBlock(devToolGroupTitle(DevToolGroup.DATA), this.dataTools)
 
-        // 尾部留白：barOverlap 下内容延伸到悬浮页签栏之下，滚到底时最后一项会被遮住。
-        // 按页签栏高度补一个 Blank，确保最后一项完整可见。
-        Blank()
-          .height(DesignToken.tabBarHeight())
-          .width('100%')
+        // 尾部留白只由下方 tabPageBottomPadding 统一承担，避免与 Blank 叠加成两倍页签高度（B03-UI-001）
 
       }
       .width('100%')

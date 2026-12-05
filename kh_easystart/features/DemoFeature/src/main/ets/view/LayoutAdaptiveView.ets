@@ -222,7 +222,8 @@ export struct LayoutAdaptiveView {
         .borderRadius(AppRadius.MD)
         .backgroundColor($r('app.color.app_bg_card'))
 
-        Row({ space: AppSpacing.SM }) {
+        // 四个 chip 合计约 356vp，窄屏 / 大字号下必须可换行（B02-UI-004）
+        Flex({ wrap: FlexWrap.Wrap, space: UiMetrics.uniformFlexSpace(AppSpacing.SM) }) {
           this.chip(this.priorityOn ? '按优先级砍级：开' : '关', this.priorityOn, (): void => {
             this.priorityOn = !this.priorityOn;
           })
@@ -236,6 +237,7 @@ export struct LayoutAdaptiveView {
             this.hideWidthPct = 35;
           })
         }
+        .width('100%')
         this.tip('displayPriority 只在 Row/Column/Flex 父容器内生效：空间不够时数字大的先消失。把容器收到 35% 就能看到「最次要」先消失、「主信息」最后消失。')
 
         // ⑦ 折行：FlexWrap.Wrap

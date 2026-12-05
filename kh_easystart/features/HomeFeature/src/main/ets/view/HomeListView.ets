@@ -41,6 +41,12 @@ export struct HomeListView {
   /** 点击卡片打开详情（入口注入跳转实现；feature 不感知导航）。 */
   @Event onOpenDetail: (item: HomeItem) => void = () => {
   };
+  /**
+   * 是否作为「底部页签 Tab 子页」使用（默认 true）。
+   * false 用于 HdsNavDestination 压栈的普通页（如模板能力目录）：那里没有悬浮页签栏，
+   * 再套 tabPageBottomPadding 会多留一个页签高度（B01-UI-003）。
+   */
+  @Param insideTabPage: boolean = true;
 
   aboutToAppear(): void {
     this.viewModel.load();
@@ -102,6 +108,24 @@ export struct HomeListView {
     return `${index}`;
   }
 
+  /** 列表底部内边距：Tab 子页要给悬浮页签留位；普通页只避手势条 + 呼吸间距（B01-UI-003）。 */
+  private bottomPadding(): number {
+    if (this.insideTabPage) {
+      return DesignToken.tabPageBottomPadding(this.bp(), this.windowAdapter.bottomAvoidVp);
+    }
+    return Math.max(this.windowAdapter.bottomAvoidVp, 0) + AppSpacing.LG;
+  }
+
+  /** 栅格行内补齐占位：末行不足列数时保持单卡宽度，避免被拉伸成整行（B01-UI-004）。 */
+  private spacerKeys(cardCount: number): string[] {
+    const gap: number = this.gridColumns() - cardCount;
+    const keys: string[] = [];
+    for (let i = 0; i < gap; i++) {
+      keys.push(`spacer-${i}`);
+    }
+    return keys;
+  }
+
   build() {
     Column() {
       Column() {
@@ -133,7 +157,7 @@ export struct HomeListView {
         left: DesignToken.pagePadding(this.bp()),
         right: DesignToken.pagePadding(this.bp()),
         top: AppSpacing.LG,
-        bottom: DesignToken.tabPageBottomPadding(this.bp(), this.windowAdapter.bottomAvoidVp)
+        bottom: this.bottomPadding()
       })
     }
     .width('100%')
@@ -159,6 +183,12 @@ export struct HomeListView {
           // ActionCard 内部令牌；触屏设备无 hover 事件，零副作用。
           .hoverEffect(HoverEffect.Highlight)
         }, (card: HomeItem) => card.id)
+        // 末行不足列数时补等宽占位，保证单卡宽度恒为 1/columns（B01-UI-004）
+        ForEach(this.spacerKeys(item.cards.length), (key: string) => {
+          Row()
+            .layoutWeight(1)
+            .height(1)
+        }, (key: string) => key)
       }
       .width('100%')
       .margin({ bottom: DesignToken.listItemSpacing() })

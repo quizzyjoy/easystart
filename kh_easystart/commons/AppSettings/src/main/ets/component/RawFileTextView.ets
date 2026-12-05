@@ -58,29 +58,8 @@ export struct RawFileTextView {
   build() {
     Scroll() {
       Column({ space: AppSpacing.SM }) {
-        if (this.infoTip.length > 0) {
-          Row({ space: AppSpacing.XS }) {
-            SymbolGlyph($r('sys.symbol.info_circle'))
-              .fontSize(AppFontSize.CAPTION)
-              .fontColor([$r('app.color.app_text_secondary')])
-            Text($r('app.string.settings_info_replace_hint'))
-              .fontSize(AppFontSize.CAPTION)
-              .fontColor($r('app.color.app_text_secondary'))
-              .layoutWeight(1)
-          }
-          .width('100%')
-          .padding({
-            left: AppSpacing.SM,
-            right: AppSpacing.SM,
-            top: AppSpacing.XS,
-            bottom: AppSpacing.XS
-          })
-          .borderRadius(AppRadius.SM)
-          .backgroundColor($r('app.color.app_bg_page_deep'))
-          .onClick((): void => {
-            this.showInfo();
-          })
-        }
+        // 「说明」不再在正文顶部占一条：入口已上移到 titleBar 右侧的 info 图标（点击弹小窗），
+        // 由承载页（SettingsDestination）负责渲染，见 showPolicyTip() / showForkTip()。
         if (this.onlineUrl.length > 0) {
           Row({ space: AppSpacing.XS }) {
             SymbolGlyph($r('sys.symbol.link'))

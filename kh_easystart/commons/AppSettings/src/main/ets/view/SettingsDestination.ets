@@ -118,16 +118,27 @@ export struct SettingsDestination {
     return this.env.deviceType === 'tv';
   }
 
-  /** 左栏宽度：md 50%，lg/xl 36%（参考官方 NavigationSettings 的 navBarWidth 断点策略）。 */
-  private navBarWidthValue(): string {
-    if (this.breakpoint.breakpoint === BreakpointType.XL || this.breakpoint.breakpoint === BreakpointType.LG) {
-      return '36%';
-    }
-    if (this.breakpoint.breakpoint === BreakpointType.MD) {
-      return '50%';
-    }
-    return '100%';
+  /** 共享容器是否有足够宽度分栏：仅 lg/xl 分栏（md 及以下整页列表，B04-UI-001）。 */
+  private isSplit(): boolean {
+    return this.breakpoint.breakpoint === BreakpointType.XL || this.breakpoint.breakpoint === BreakpointType.LG;
   }
+
+  /** 左栏宽度（vp）：按窗口宽 36% 并 clamp 到 300–420，与 navBarWidthRange 保持一致。 */
+  private navBarWidthValue(): Length {
+    if (!this.isSplit()) {
+      return '100%';
+    }
+    const w: number = this.breakpoint.windowWidthVp;
+    const pct: number = w > 0 ? Math.round(w * 0.36) : 340;
+    return Math.min(420, Math.max(300, pct));
+  }
+
+  /**
+   * 分栏左栏宽度上下限。
+   * [kh] OpenHarmony 23 的 `Navigation.navBarWidthRange` 只接受元组 `[Dimension, Dimension]`，
+   * 不接受主线那种 `{ minWidth, maxWidth }` 对象；用具名元组字段承载，避免字面量被推断成 number[]。
+   */
+  private navBarRange: [Dimension, Dimension] = [300, 420];
 
   /** 双层栈返回：先退内层，内层空才退外层。 */
   private handleBack(): void {
@@ -153,6 +164,28 @@ export struct SettingsDestination {
       try {
         title = host.resourceManager.getStringSync($r('app.string.settings_developer_fork_tip_title'));
         body = host.resourceManager.getStringSync($r('app.string.settings_developer_fork_tip_body'));
+      } catch (err) {
+        body = '';
+      }
+    }
+    AppDialog.open(uiCtx, DialogSemantic.CONFIRM, title, body, (): void => {
+    });
+  }
+
+  /**
+   * 用户协议页「说明」按钮回调：小弹窗说明本页是离线副本、在线版本为准。
+   * 与开发者页的 showForkTip 同构（[kh] 原为 HDS titleBar 的 menu 项，
+   * 原生导航无自定义菜单槽，改由页内右上角浮层按钮承担）。
+   */
+  private showPolicyTip(): void {
+    const uiCtx: UIContext = this.getUIContext();
+    const host = uiCtx.getHostContext();
+    let title: string = '用户协议说明';
+    let body: string = '';
+    if (host !== undefined) {
+      try {
+        title = host.resourceManager.getStringSync($r('app.string.settings_terms_tip_title'));
+        body = host.resourceManager.getStringSync($r('app.string.settings_terms_tip_body'));
       } catch (err) {
         body = '';
       }
@@ -217,7 +250,18 @@ export struct SettingsDestination {
     } else if (name === SettingsRoute.ABOUT) {
       AboutView()
     } else if (name === SettingsRoute.POLICY) {
-      PolicyView({ kind: param })
+      if (param === 'terms') {
+        // [kh] 用户协议页需要右上角「说明」入口（主线挂在 HDS titleBar 菜单槽），
+        // 原生导航无该能力，改为页内浮层按钮。
+        Stack({ alignContent: Alignment.TopEnd }) {
+          PolicyView({ kind: param })
+          this.infoTipButton(false)
+        }
+        .width('100%')
+        .height('100%')
+      } else {
+        PolicyView({ kind: param })
+      }
     } else if (name === SettingsRoute.LICENSE) {
       LicenseView()
     } else if (name === SettingsRoute.ANNOUNCEMENT) {
@@ -227,10 +271,10 @@ export struct SettingsDestination {
     } else if (name === SettingsRoute.HELP_FEEDBACK) {
       HelpFeedbackView()
     } else if (name === SettingsRoute.DEVELOPER) {
-      // 开发者页叠加 fork 说明浮层按钮（原入口在导航标题栏菜单，原生导航无该能力）
+      // 开发者页叠加 fork 说明浮层按钮（[kh] 原入口在 HDS 导航标题栏菜单，原生导航无该能力）
       Stack({ alignContent: Alignment.TopEnd }) {
         DeveloperView()
-        this.forkTipButton()
+        this.infoTipButton(true)
       }
       .width('100%')
       .height('100%')
@@ -246,9 +290,13 @@ export struct SettingsDestination {
     }
   }
 
-  /** 开发者页右上角 fork 说明入口（小号信息按钮浮层）。 */
+  /**
+   * 页面右上角「说明」入口（小号信息按钮浮层）。
+   * [kh] 主线由 HDS titleBar 菜单槽承载，原生导航无自定义菜单 → 页内浮层；
+   * 开发者页（forDeveloper=true）弹 fork 替换说明，用户协议页弹离线副本说明。
+   */
   @Builder
-  forkTipButton() {
+  infoTipButton(forDeveloper: boolean) {
     Column() {
       SymbolGlyph($r('sys.symbol.info_circle'))
         .fontSize(20)
@@ -262,7 +310,11 @@ export struct SettingsDestination {
     .alignItems(HorizontalAlign.Center)
     .margin({ top: 8, right: 12 })
     .onClick((): void => {
-      this.showForkTip();
+      if (forDeveloper) {
+        this.showForkTip();
+      } else {
+        this.showPolicyTip();
+      }
     })
   }
 
@@ -311,7 +363,6 @@ export struct SettingsDestination {
     }
     .title(this.titleOf(name, `${param}`))
     .backgroundColor($r('app.color.app_bg_page'))
-    .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP, LayoutSafeAreaEdge.BOTTOM])
   }
 
   build() {
@@ -320,13 +371,16 @@ export struct SettingsDestination {
         // 根内容 = 设置主页：Split 时即左栏，Stack 时即整页
         SettingsView({ settingsStack: this.settingStack })
       }
-      // TV 强制单栏；其余设备按宽度自动分栏（≤600vp Stack / >600vp Split）
-      .mode(this.isTv() ? NavigationMode.Stack : NavigationMode.Auto)
+      // TV 强制单栏；md 及以下也单栏，仅 lg/xl 显式分栏（B04-UI-001）
+      .mode(this.isTv() || !this.isSplit() ? NavigationMode.Stack : NavigationMode.Split)
       .hideToolBar(true)
       .hideBackButton(false)
       .navDestination(this.innerPageMap)
       .splitPlaceholder(this.getSplitPlaceholder())
       .navBarWidth(this.navBarWidthValue())
+      // 分栏宽度上下限与内容最小宽，避免窄右栏把设置行挤断（B04-UI-001）
+      .navBarWidthRange(this.navBarRange)
+      .minContentWidth(320)
       .backgroundColor($r('app.color.app_bg_page'))
       .ignoreLayoutSafeArea([LayoutSafeAreaType.SYSTEM], [LayoutSafeAreaEdge.TOP])
       .title(this.settingsTitleBar)

@@ -1,3 +1,4 @@
+import { KeyboardAvoidMode } from '@kit.ArkUI';
 import { CommonButton, ButtonVariant } from '@easystart/app-component';
 import { AppFontSize, AppFontWeight, AppRadius, AppSpacing, DesignToken } from '@quizzyjoy/foundation';
 import { BreakpointManager, WindowAdapter } from '@quizzyjoy/platform';
@@ -11,6 +12,15 @@ import { CodecMode, CodecResult, ToolCodec } from '../tools/ToolCodec';
  */
 @ComponentV2
 export struct CodecToolView {
+  /** 键盘弹起时压缩页面高度，让下方操作按钮可滚动到可见（B03-UI-003）。 */
+  aboutToAppear(): void {
+    this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
+  }
+
+  aboutToDisappear(): void {
+    this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.OFFSET);
+  }
+
   @Local theme: UiThemeManager = UiThemeManager.getInstance();
   @Local breakpoint: BreakpointManager = BreakpointManager.getInstance();
   @Local windowAdapter: WindowAdapter = WindowAdapter.getInstance();
@@ -171,6 +181,8 @@ export struct CodecToolView {
               .fontSize(AppFontSize.BODY_SM)
               .fontColor($r('app.color.app_text_primary'))
               .width('100%')
+              // Base64 / URL 编码结果是超长无空格串，必须允许任意位置断行（B03-UI-002）
+              .wordBreak(WordBreak.BREAK_ALL)
               .copyOption(CopyOptions.LocalDevice)
           }
           .width('100%')

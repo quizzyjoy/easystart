@@ -228,7 +228,8 @@ export struct RtlSampleView {
         .borderRadius(AppRadius.LG)
         .backgroundColor($r('app.color.app_bg_page_deep'))
         // 整个对比区跟随方向：RTL 下 start/end 那栏会跑到左边、left/right 那栏跑到右边，
-        // 而内部 padding 的落点差异保持不变 —— 这正是要让人看到的对比。
+        // 而内部 padding 的落点差异保持不变 —— 这正是要让人看到的对比（B02-UI-005）。
+        .direction(this.dir())
         .alignItems(VerticalAlign.Top)
 
         // margin 同样的对比（margin 也属于「必须用 start/end」的清单）

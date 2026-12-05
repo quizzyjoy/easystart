@@ -19,6 +19,8 @@ export struct SymbolView {
   @Local theme: UiThemeManager = UiThemeManager.getInstance();
   @Local breakpoint: BreakpointManager = BreakpointManager.getInstance();
   @Local windowAdapter: WindowAdapter = WindowAdapter.getInstance();
+  /** 内容容器实际宽度（vp），onAreaChange 回填，驱动符号网格列数（B03-UI-004）。 */
+  @Local containerW: number = 0;
 
   /** Pulse / Hierarchical / Appear 共用：isActive 重载，true 播放、false 停止。 */
   @Local playing: boolean = false;
@@ -36,6 +38,17 @@ export struct SymbolView {
 
   private bp(): string {
     return `${this.breakpoint.breakpoint}`;
+  }
+
+  /** 单元格宽度百分比：按容器宽算列数（最小可读宽 minItemVp，最多 maxCols 列），替代固定 25%/30%。 */
+  private cellPercent(minItemVp: number, maxCols: number): string {
+    const w: number = this.containerW > 0 ? this.containerW : this.breakpoint.windowWidthVp;
+    if (w <= 0) {
+      return `${Math.floor(100 / maxCols)}%`;
+    }
+    const count: number = Math.min(maxCols,
+      Math.max(1, Math.floor((w + AppSpacing.SM) / (minItemVp + AppSpacing.SM))));
+    return `${Math.floor(100 / count)}%`;
   }
 
   /** 三层调色板：第一个颜色被单色策略使用，二三色用于多色/分层。 */
@@ -218,6 +231,9 @@ export struct SymbolView {
         top: AppSpacing.LG,
         bottom: DesignToken.tabPageBottomPadding(this.bp(), this.windowAdapter.bottomAvoidVp)
       })
+      .onAreaChange((_old: Area, area: Area): void => {
+        this.containerW = Number(area.width);
+      })
     }
     .width('100%')
     .height('100%')
@@ -301,7 +317,7 @@ export struct SymbolView {
           onTap();
         })
     }
-    .width('30%')
+    .width(this.cellPercent(100, 3))
     .alignItems(HorizontalAlign.Center)
     .margin({ bottom: AppSpacing.MD })
   }
@@ -324,7 +340,7 @@ export struct SymbolView {
           this.togglePlaying();
         })
     }
-    .width('30%')
+    .width(this.cellPercent(100, 3))
     .alignItems(HorizontalAlign.Center)
     .margin({ bottom: AppSpacing.MD })
   }
@@ -434,10 +450,12 @@ export struct SymbolView {
       Text(name)
         .fontSize(AppFontSize.CAPTION)
         .fontColor($r('app.color.app_text_tertiary'))
-        .maxLines(1)
+        // 长符号名（如 person_crop_circle_fill）允许折到第二行，避免省略号截断（B03-UI-004）
+        .maxLines(2)
+        .textAlign(TextAlign.Center)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
     }
-    .width('25%')
+    .width(this.cellPercent(110, 5))
     .alignItems(HorizontalAlign.Center)
     .margin({ bottom: AppSpacing.MD })
   }

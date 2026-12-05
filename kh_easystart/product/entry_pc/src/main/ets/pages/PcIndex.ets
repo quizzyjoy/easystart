@@ -1,4 +1,11 @@
-import { BreakpointManager, BreakpointType, CapabilityManager, HoverStore, RouterManager } from '@quizzyjoy/platform';
+import {
+  BreakpointManager,
+  BreakpointType,
+  CapabilityManager,
+  HoverStore,
+  RouterManager,
+  WindowAdapter
+} from '@quizzyjoy/platform';
 import { AppRoute } from '@easystart/app-routes';
 import { isSettingsRoute, SettingsDestination } from '@easystart/app-settings';
 import {
@@ -34,7 +41,11 @@ import {
   FormSampleView,
   HoverSplitView,
   LearnChapterView,
+  DocImageParam,
+  DocPublishState,
+  DocPlatformLink,
   LearnView,
+  LearnSearchState,
   ListStateView,
   SearchView,
   TemplateAboutView,
@@ -42,17 +53,19 @@ import {
   galleryGroupTitle,
   sectionNavTitle,
 } from '@easystart/demo-feature';
+import { CommonImagePreview } from '@easystart/app-component';
 import {
   HomeDetailView,
   HomeItem,
   HomeListView,
   HomeTarget
 } from '@easystart/home-feature';
-import { AppFontSize, AppRadius, AppSize, AppSpacing } from '@quizzyjoy/foundation';
+import { AppFontSize, AppRadius, AppSize, AppSpacing, Logger } from '@quizzyjoy/foundation';
 import { UiThemeManager } from '@quizzyjoy/vitalui';
 import { TabsBarModel } from '../model/TabsBarModel';
 import { CardLaunchTarget } from '../model/CardLaunchTarget';
 import { ComponentContent } from '@kit.ArkUI';
+import { common } from '@kit.AbilityKit';
 
 /**
  * lg+ Split 分栏右栏空态占位（B01-UI-005）。
@@ -93,14 +106,27 @@ function splitPlaceholderBuilder() {
  * 差异定位：PC 自由窗口可任意调整大小，断点逻辑必须保留（窗口拉窄即回 sm/md 布局）；
  * PC 专属交互（键鼠 hover、右键菜单、快捷键）在业务视图内按 CapabilityManager 分支扩展。
  */
+/** 图片预览路由名（入口 pageMap 的 docImage destination）。 */
+const DOC_IMAGE_ROUTE: string = 'learndoc.image';
+
 @Entry
 @ComponentV2
 struct PcIndex {
   @Local breakpoint: BreakpointManager = BreakpointManager.getInstance();
+  /** 底部安全区数值（「发布版」面板贴底时避让手势条）。 */
+  @Local windowAdapter: WindowAdapter = WindowAdapter.getInstance();
   /** 悬停态全局信号（鼠标是否在页面内）；元素级高亮走 hoverEffect，见 HomeListView。 */
   @Local hoverStore: HoverStore = HoverStore.getInstance();
   @Local pathStack: NavPathStack = new NavPathStack();
   private tabController: TabsController = new TabsController();
+  /** 当前根页签（0 示例 / 1 学习 / 2 开发工具）：顶层标题按它切换（与 pages/Index 同源策略）。 */
+  @Local currentTab: number = 0;
+  /** 文章「发布版」信息（按钮在 LEARN_CHAPTER 的 menus 右上角）。 */
+  @Local publishState: DocPublishState = DocPublishState.get();
+  /** 「发布版」面板显隐：入口层自己管（详情页只负责把平台数据写进单例）。 */
+  @Local publishPanelOn: boolean = false;
+  /** 学习页搜索栏状态：收起时顶层 menus 多一个放大镜（与齿轮并排，与 pages/Index 同源）。 */
+  @Local learnSearch: LearnSearchState = LearnSearchState.getInstance();
   /** 运行时主题：页签选中色跟随换肤（传 hex，见 TabsBarModel 注释）。 */
   @Local theme: UiThemeManager = UiThemeManager.getInstance();
   /** 页签样式（BottomTabBarStyle 不响应状态，主题变化时用新颜色重建）。 */
@@ -108,10 +134,14 @@ struct PcIndex {
   /** Split 分栏右栏空态占位（aboutToAppear 中构建，getUIContext 就绪后可用） */
   private splitPlaceholder: ComponentContent<Object> | undefined = undefined;
   /**
-   * 分栏宽度约束（xl 分栏生效）：左栏 ≥320vp、右栏 ≥360vp，避免系统按窗口比例把左栏压到
-   * 约 152vp（bp_2in1 lg 实测值）导致内容逐字竖排。显式标元组类型，避免字面量推断成 number[]。
+   * 分栏宽度约束（xl 分栏生效）：左栏 600~720vp。
+   *
+   * hm 2026-12-01 实测裁定：左栏不能太窄（早先 320~440 时学习页只能单列、右侧大片空态），
+   * 加宽后学习页能在左栏排三列、右栏仍留 300vp 以上给详情。
+   * [kh] 原生 Navigation 的 `navBarWidthRange` 只接受 `[Dimension, Dimension]` 元组，
+   * 故仍用元组并显式标类型，避免字面量被推断成 number[]。
    */
-  private navBarRange: [Dimension, Dimension] = [320, 440];
+  private navBarRange: [Dimension, Dimension] = [600, 720];
 
   /**
    * PC 分栏阈值（v3.31 实测裁定）：**仅 xl（≥1440vp）分栏**。
@@ -363,8 +393,30 @@ struct PcIndex {
    * 标题栏菜单槽：设置齿轮，所有 tab 常显（v3.12.1 用户裁定）。
    * 开鸿线改用 Navigation 原生 menus（NavigationMenuItem）：value 只作可读标签，
    * 点击仍走 openSettings()，行为与改造前一致。
+   *
+   * [kh] 原为 HDS titleBar 菜单，改原生 menus：hm 新版在学习页搜索条收起时，
+   * 菜单槽里多一个放大镜（点它展开页面内搜索条）。这里同样用原生菜单项追加，
+   * 排在齿轮之前，位置语义与 hm 的 titleBar 菜单槽一致。
    */
   private navMenus(): Array<NavigationMenuItem> {
+    if (this.currentTab === 1 && this.learnSearch.collapsed) {
+      return [
+        {
+          value: '搜索',
+          icon: $r('sys.symbol.magnifyingglass'),
+          action: (): void => {
+            this.learnSearch.requestExpand();
+          }
+        },
+        {
+          value: '设置',
+          icon: $r('sys.symbol.gearshape_fill'),
+          action: (): void => {
+            this.openSettings();
+          }
+        }
+      ];
+    }
     return [
       {
         value: '设置',
@@ -374,6 +426,129 @@ struct PcIndex {
         }
       }
     ];
+  }
+
+  /**
+   * 文档详情页菜单：「发布版」入口。
+   *
+   * 点击只置 `publishPanelOn = true`，面板内容由入口层 `publishPanel()` 渲染
+   * （详情页只负责把 platforms 写进 DocPublishState 单例）。
+   *
+   * [kh] 原为 HDS titleBar 菜单，改原生 menus（NavigationMenuItem）：
+   * 原生 `value` 必填，这里只作可读标签用。
+   */
+  private learnChapterMenus(): Array<NavigationMenuItem> {
+    return [
+      {
+        value: '发布版',
+        icon: $r('sys.symbol.arrow_up_right'),
+        action: (): void => {
+          this.publishPanelOn = true;
+        }
+      }
+    ];
+  }
+
+  /**
+   * 「发布版」面板：列出当前文章发布过的平台与原文链接。
+   *
+   * 由入口层直接渲染（`if (this.publishPanelOn)`），不经过详情页的 bindSheet：
+   * 顶栏菜单与详情页是两个组件，弹层状态只能由菜单这一侧可靠驱动。
+   */
+  @Builder
+  publishPanel() {
+    Column() {
+      // 遮罩区（点空白关闭）
+      Blank()
+        .layoutWeight(1)
+        .width('100%')
+        .onClick((): void => {
+          this.publishPanelOn = false;
+        })
+
+      Scroll() {
+        Column({ space: AppSpacing.MD }) {
+          Row({ space: AppSpacing.XS }) {
+            SymbolGlyph($r('sys.symbol.info_circle'))
+              .fontSize(AppFontSize.BODY)
+              .fontColor([this.theme.brandColor()])
+            Text('发布版')
+              .fontSize(AppFontSize.TITLE_SM)
+              .fontWeight(FontWeight.Medium)
+              .fontColor($r('app.color.app_text_primary'))
+            Blank()
+            SymbolGlyph($r('sys.symbol.xmark'))
+              .fontSize(AppFontSize.BODY_SM)
+              .fontColor([$r('app.color.app_text_secondary')])
+              .width(AppSize.ICON_SM)
+              .height(AppSize.ICON_SM)
+              .onClick((): void => {
+                this.publishPanelOn = false;
+              })
+          }
+          .width('100%')
+          .alignItems(VerticalAlign.Center)
+
+          Text(this.publishState.platforms.length > 0
+            ? '这篇文章同时发布在以下平台，点击可直接打开原文。'
+            : '这篇文章只在站内发布，暂无外部平台链接。')
+            .fontSize(AppFontSize.BODY_SM)
+            .fontColor($r('app.color.app_text_secondary'))
+            .width('100%')
+
+          ForEach(this.publishState.platforms, (p: DocPlatformLink) => {
+            Row({ space: AppSpacing.SM }) {
+              Column({ space: AppSpacing.XXS }) {
+                Text(p.name)
+                  .fontSize(AppFontSize.BODY)
+                  .fontColor($r('app.color.app_text_primary'))
+                Text(p.url)
+                  .fontSize(AppFontSize.CAPTION)
+                  .fontColor($r('app.color.app_text_secondary'))
+                  .maxLines(1)
+                  .textOverflow({ overflow: TextOverflow.Ellipsis })
+              }
+              .layoutWeight(1)
+              .alignItems(HorizontalAlign.Start)
+              SymbolGlyph($r('sys.symbol.arrow_up_right'))
+                .fontSize(AppFontSize.BODY_SM)
+                .fontColor([this.theme.brandColor()])
+            }
+            .width('100%')
+            .padding(AppSpacing.MD)
+            .borderRadius(AppRadius.MD)
+            .backgroundColor($r('app.color.app_fill_subtle'))
+            .onClick((): void => {
+              this.openPublishLink(p.url);
+            })
+          }, (p: DocPlatformLink): string => p.url)
+        }
+        .width('100%')
+        .padding(AppSpacing.LG)
+        .alignItems(HorizontalAlign.Start)
+      }
+      .width(Math.min(480, this.breakpoint.windowWidthVp))
+      .constraintSize({ maxHeight: '70%' })
+      .padding({ bottom: Math.max(this.windowAdapter.bottomAvoidVp, 0) })
+      .borderRadius({ topLeft: AppRadius.XL, topRight: AppRadius.XL })
+      .backgroundColor($r('app.color.app_bg_page'))
+      .scrollBar(BarState.Off)
+    }
+    .width('100%')
+    .height('100%')
+    .backgroundColor('rgba(0, 0, 0, 0.35)')
+  }
+
+  /** 用系统浏览器打开发布版链接（与详情页 openExternally 同款行为）。 */
+  private openPublishLink(url: string): void {
+    if (url.length === 0) {
+      return;
+    }
+    this.publishPanelOn = false;
+    const ctx: common.UIAbilityContext = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    ctx.openLink(url, { appLinkingOnly: false }).catch((): void => {
+      Logger.error('0x1001', 'PcIndex', 'open publish link failed: ' + url);
+    });
   }
 
   @Builder
@@ -521,9 +696,29 @@ struct PcIndex {
       .title(galleryGroupTitle(`${param}`))
     } else if (name === AppRoute.LEARN_CHAPTER) {
       NavDestination() {
-        LearnChapterView({ chapterId: `${param}` })
+        LearnChapterView({
+          chapterId: `${param}`,
+          onOpenImage: (uri: string, caption: string): void => {
+            this.pathStack.pushPath({ name: DOC_IMAGE_ROUTE, param: new DocImageParam(uri, caption) });
+          }
+        })
       }
+      // [kh] 原为 HDS 的 titleBar（含系统材质 / 安全区避让），
+      // 改用 NavDestination 原生标题 + 原生 menus（发布版入口，见 learnChapterMenus）。
       .title({ main: '学习', sub: '学习文档' })
+      .menus(this.learnChapterMenus())
+    } else if (name === DOC_IMAGE_ROUTE) {
+      // 图片预览：独立 NavDestination 页（自带返回箭头与转场），不再走 bindSheet
+      NavDestination() {
+        CommonImagePreview({
+          uri: param instanceof DocImageParam ? param.uri : '',
+          caption: param instanceof DocImageParam ? param.caption : '',
+          onClose: (): void => {
+            this.pathStack.pop();
+          }
+        })
+      }
+      .title('图片预览')
     } else if (name === AppRoute.ACCOUNT_SAMPLE) {
       // 账号登录页范式（v3.40 从设置域迁出）
       NavDestination() {
@@ -628,41 +823,74 @@ struct PcIndex {
     }
   }
 
+  /** 页签级页头：2in1 入口的示例页保留应用名 + 设备信息，学习/工具页给内容语义标题。 */
+  private titleMain(): ResourceStr {
+    if (this.currentTab === 1) {
+      return '跟着模板学鸿蒙';
+    }
+    if (this.currentTab === 2) {
+      return '开发工具';
+    }
+    return $r('app.string.app_name');
+  }
+
+  /** 与 titleMain 配套的副标题：学习/工具页给一句话说明，示例页仍展示运行形态。 */
+  private titleSub(): string {
+    if (this.currentTab === 1) {
+      return '从安装配置查到多端适配，每篇都能照做';
+    }
+    if (this.currentTab === 2) {
+      return '设备检测 / 图标处理 / 转场动效 / Symbol / 数据处理，共 9 项';
+    }
+    return `2in1 入口 · device=${CapabilityManager.getDeviceType()} · bp=${this.breakpoint.breakpoint} · grid=${this.breakpoint.gridColumns()}`;
+  }
+
   build() {
-    Column() {
-      Navigation(this.pathStack) {
-        this.tabArea()
+    Stack() {
+      Column() {
+        Navigation(this.pathStack) {
+          this.tabArea()
+        }
+        .navDestination(this.pageMap)
+        // 开鸿线：华为独占的标题栏配置整块删除（scrollEffectOpts / 系统材质 / 安全区避让均为
+        // 该 Kit 专有能力），改用 Navigation 原生标题栏 + 原生 menus 菜单槽；
+        // 标题按当前页签切换（main/sub 由 titleMain()/titleSub() 给）。
+        .title({
+          main: this.titleMain(),
+          sub: this.titleSub()
+        })
+        .hideBackButton(true)
+        .hideToolBar(true)
+        // 菜单槽：学习页搜索放大镜（搜索条收起时）+ 设置齿轮。
+        // [kh] 原为 HDS titleBar 菜单，改原生 menus（见 navMenus 注释）
+        .menus(this.navMenus())
+        // 仅 xl 分栏（见 isPcSplit 注释）：lg 及以下走 Stack，页签落到底部，交互与手机同构
+        .mode(this.isPcSplit() ? NavigationMode.Split : NavigationMode.Stack)
+        // 分栏宽度约束（xl 分栏时生效，取值见 navBarRange）
+        .navBarWidthRange(this.navBarRange)
+        .minContentWidth(360)
+        // Split 分栏右栏空态占位（PC 恒为 wide，占位在 2in1 上最常驻；B01-UI-005）
+        .splitPlaceholder(this.getSplitPlaceholder())
+        .width('100%')
+        .height('100%')
       }
-      .navDestination(this.pageMap)
-      // 开鸿线：华为独占的标题栏配置整块删除（scrollEffectOpts / 系统材质 / 安全区避让均为
-      // 该 Kit 专有能力），改用 Navigation 原生标题栏 + 原生 menus 菜单槽。
-      .title({
-        main: $r('app.string.app_name'),
-        sub: `2in1 入口 · device=${CapabilityManager.getDeviceType()} · bp=${this.breakpoint.breakpoint} · grid=${this.breakpoint.gridColumns()}`
-      })
-      .hideBackButton(true)
-      .hideToolBar(true)
-      // 设置齿轮：所有 tab 常显（原标题栏菜单槽，点击进 SETTINGS 独立子页）
-      .menus(this.navMenus())
-      // 仅 xl 分栏（见 isPcSplit 注释）：lg 及以下走 Stack，页签落到底部，交互与手机同构
-      .mode(this.isPcSplit() ? NavigationMode.Split : NavigationMode.Stack)
-      // 分栏宽度约束（xl 分栏时生效）：左栏 ≥320vp、右栏 ≥360vp，避免系统按窗口比例
-      // 把左栏压到约 152vp（bp_2in1 lg 实测值），导致内容逐字竖排。
-      .navBarWidthRange(this.navBarRange)
-      .minContentWidth(360)
-      // Split 分栏右栏空态占位（PC 恒为 wide，占位在 2in1 上最常驻；B01-UI-005）
-      .splitPlaceholder(this.getSplitPlaceholder())
       .width('100%')
       .height('100%')
+      .backgroundColor($r('app.color.app_bg_page'))
+      // 鼠标悬停全局信号（v3.31）：HoverStore.isHover 从此有真实来源，
+      // 供 PC 专属交互（悬浮控制条 / 快捷键提示等）按需消费。
+      .onHover((isHover: boolean) => {
+        this.hoverStore.reportHover(isHover);
+      })
+
+      // 「发布版」面板：入口层自己渲染（详情页只把平台数据写进单例）。
+      // 放在 Navigation 之上，覆盖标题栏与内容区，点击遮罩或叉号关闭。
+      if (this.publishPanelOn) {
+        this.publishPanel()
+      }
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('app.color.app_bg_page'))
-    // 鼠标悬停全局信号（v3.31）：HoverStore.isHover 从此有真实来源，
-    // 供 PC 专属交互（悬浮控制条 / 快捷键提示等）按需消费。
-    .onHover((isHover: boolean) => {
-      this.hoverStore.reportHover(isHover);
-    })
   }
 
   @Builder
@@ -691,15 +919,23 @@ struct PcIndex {
         })
       }
       .tabBar(this.tabsBar[0])
+      // 页签切到前台时更新 currentTab：顶层标题（titleMain/titleSub）与菜单槽跟着变
+      .onWillShow((): void => {
+        this.currentTab = 0;
+      })
 
       TabContent() {
         LearnView({
+          paneWidthVp: this.navPaneWidthVp(),
           onOpenChapter: (chapterId: string): void => {
             RouterManager.getInstance().push(AppRoute.LEARN_CHAPTER, chapterId);
           }
         })
       }
       .tabBar(this.tabsBar[1])
+      .onWillShow((): void => {
+        this.currentTab = 1;
+      })
 
       TabContent() {
         ToolsView({
@@ -710,12 +946,18 @@ struct PcIndex {
         })
       }
       .tabBar(this.tabsBar[2])
+      .onWillShow((): void => {
+        this.currentTab = 2;
+      })
     }
     .layoutWeight(1)
-    .barPosition(this.isPcSplit() ? BarPosition.Start : BarPosition.End)
-    // 开鸿线：华为独占的悬浮页签栏配置整块删除——adaptToHandedness / barBottomMargin /
-    // 系统材质三项（沉浸光感 / 智感握姿）在 OpenHarmony 原生 Tabs 无对应属性；
-    // 保留 barOverlap（内容延伸至 bar 之下），视觉降级为普通底/侧页签栏。
-    .barOverlap(true)
+    // 页签恒在底部：分栏时若用 BarPosition.Start，页签栏会压在内容区顶部、
+    // 与学习页的搜索框重叠（用户 2026-12-01 实测反馈）。
+    .barPosition(BarPosition.End)
+    // 分栏时页签栏**独立占位**（不悬浮、不覆盖内容）：barOverlap(true) 会把页签栏压在
+    // 列表最后一张卡片上（用户 2026-12-01 全屏实测）。非分栏仍保留沉浸悬浮观感。
+    // 开鸿线：华为独占的悬浮页签栏配置（跟随交互手切换左右 / 底部边距 / 沉浸材质）
+    // 整块删除——OpenHarmony 原生 Tabs 无对应属性，视觉降级为普通底/侧页签栏。
+    .barOverlap(!this.isPcSplit())
   }
 }

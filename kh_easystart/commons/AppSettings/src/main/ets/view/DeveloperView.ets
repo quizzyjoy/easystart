@@ -33,6 +33,8 @@ export struct DeveloperView {
   );
   @Local emptyText: string = '';
   @Local breakpoint: BreakpointManager = BreakpointManager.getInstance();
+  /** 内容容器实际宽度（vp），onAreaChange 回填，驱动链接网格列数（B04-UI-005）。 */
+  @Local containerW: number = 0;
   @Local env: AppEnvSnapshot = AppEnvManager.get();
   /** 手表二维码覆盖层（v3.34）：显示态 / 位图 / 标题 / 原链接（生成失败时展示）。 */
   @Local qrVisible: boolean = false;
@@ -71,16 +73,14 @@ export struct DeveloperView {
     return this.env.deviceType === 'wearable';
   }
 
-  /** 按钮网格列数：xs 单列 / sm 两列 / md 及以上三列。 */
+  /** 链接网格列数：按容器实际宽度计算，单格至少约 200vp，最多 3 列（B04-UI-005）。 */
   private columnsTemplate(): string {
-    const bp: string = this.bp();
-    if (this.isWearable() || bp === 'xs' || bp === 'sm') {
+    if (this.isWearable()) {
       return '1fr';
     }
-    if (bp === 'md') {
-      return '1fr 1fr';
-    }
-    return '1fr 1fr 1fr';
+    const w: number = this.containerW > 0 ? this.containerW : this.breakpoint.windowWidthVp;
+    const count: number = Math.min(3, Math.max(1, Math.floor((w + AppSpacing.MD) / (200 + AppSpacing.MD))));
+    return '1fr '.repeat(count).trim();
   }
 
   /**
@@ -625,9 +625,13 @@ export struct DeveloperView {
         top: AppSpacing.LG,
         bottom: AppSpacing.XXXL
       })
+      .onAreaChange((_old: Area, area: Area): void => {
+        this.containerW = Number(area.width);
+      })
       }
       .width('100%')
       .height('100%')
+      .align(Alignment.Top)
       .backgroundColor($r('app.color.app_bg_page'))
       .scrollBar(BarState.Off)
       .edgeEffect(EdgeEffect.Spring)

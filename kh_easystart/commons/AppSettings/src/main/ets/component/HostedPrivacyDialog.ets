@@ -121,7 +121,7 @@ export struct HostedPrivacyDialog {
           .fontSize(AppFontSize.BODY_SM)
           .fontColor($r('app.color.qj_brand'))
           .backgroundColor(Color.Transparent)
-          .height(36)
+          .height(40)
           .padding({ left: AppSpacing.MD, right: AppSpacing.MD })
           .onClick((): void => {
             this.close();
@@ -160,7 +160,7 @@ export struct HostedPrivacyDialog {
           Column({ space: AppSpacing.SM }) {
             LoadingProgress()
               .width(36)
-              .height(36)
+              .height(40)
               .color($r('app.color.qj_brand'))
             Text(this.loadingText)
               .fontSize(AppFontSize.CAPTION)
@@ -184,7 +184,7 @@ export struct HostedPrivacyDialog {
             Row({ space: AppSpacing.SM }) {
               Button(this.retryText)
                 .fontSize(AppFontSize.BODY_SM)
-                .height(36)
+                .height(40)
                 .layoutWeight(1)
                 .backgroundColor($r('app.color.app_bg_card'))
                 .fontColor($r('app.color.app_text_primary'))
@@ -194,7 +194,7 @@ export struct HostedPrivacyDialog {
                 })
               Button(this.browserText)
                 .fontSize(AppFontSize.BODY_SM)
-                .height(36)
+                .height(40)
                 .layoutWeight(1)
                 .backgroundColor($r('app.color.qj_brand'))
                 .fontColor($r('app.color.app_text_on_brand'))
@@ -217,6 +217,8 @@ export struct HostedPrivacyDialog {
     }
     .width('92%')
     .height('82%')
+    // 平板/折叠展开时限宽、短窗口下限高，避免正文行宽过长或按钮被系统栏压住（B04-UI-004）
+    .constraintSize({ maxWidth: 720, maxHeight: '86%' })
     .backgroundColor($r('app.color.app_bg_page'))
     .borderRadius(AppRadius.XL)
     .clip(true)

@@ -78,17 +78,22 @@ export class WearScreenUtil {
     return 'standard';
   }
 
-  /** 安全边距（vp）：圆形屏需避开弧形裁切区，故更大。 */
+  /**
+   * 安全边距（vp）：圆形屏要落进**内接正方形**，否则上下贴边处会被圆弧裁掉。
+   * 内接正方形边长 = 直径 / √2，上下各让出 (直径 − 边长) / 2：
+   *   233vp → 165，让 34；≈300vp → 212，让 44；466vp → 330，让 68。
+   * （旧值 18/24/28 只按"圆角"估算，实测标题会压到弧线上。）
+   */
   static safePadding(): number {
     const bucket: string = WearScreenUtil.sizeBucket();
     if (WearScreenUtil.isRound()) {
       if (bucket === 'small') {
-        return 18;
+        return 34;
       }
       if (bucket === 'large') {
-        return 28;
+        return 68;
       }
-      return 24;
+      return 44;
     }
     if (bucket === 'small') {
       return 8;

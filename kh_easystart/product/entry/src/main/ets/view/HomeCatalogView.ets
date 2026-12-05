@@ -18,6 +18,8 @@ export struct HomeCatalogView {
 
   build() {
     HomeListView({
+      // 本页是 HdsNavDestination 压栈的普通页，没有底部悬浮页签栏（B01-UI-003）
+      insideTabPage: false,
       onOpenDetail: (item: HomeItem): void => {
         this.onOpenItem(item);
       }

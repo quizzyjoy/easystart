@@ -37,6 +37,10 @@ export struct LayoutWaterFlowView {
   @Local windowAdapter: WindowAdapter = WindowAdapter.getInstance();
   /** 列数（2 / 3 / 4，按容器宽度切换） */
   @Local columns: number = 2;
+  /** 列表容器实际宽度（vp），onAreaChange 回填（B02-UI-001）。 */
+  @Local containerW: number = 0;
+  /** 用户手动点过列数按钮后，容器宽变化不再覆盖其选择。 */
+  @Local manualColumns: boolean = false;
   /** 数据条数 */
   @Local count: number = 40;
   /** 是否开启 SLIDING_WINDOW（切列不重建，滚动更顺） */
@@ -47,10 +51,26 @@ export struct LayoutWaterFlowView {
   private cards: FlowCard[] = [];
 
   aboutToAppear(): void {
-    // 初始列数按断点定（sm=2 / md=3 / lg 及以上=4）；
-    // 之后**只由按钮改**，不再被容器宽覆盖——否则「4 列」按钮会失效。
-    this.columns = this.columnsForWidth(this.breakpoint.windowWidthVp);
+    // 初始列数按**容器可用宽**定（列表尚未布局时回落窗口宽）；
+    // 之后容器宽变化且用户未手动选择时自动跟随，手动选择则保留（B02-UI-001）。
+    this.columns = this.columnsForWidth(this.currentWidth());
     this.refill(this.count);
+  }
+
+  /** 当前可用宽度：优先用 onAreaChange 回填的容器宽，未布局时回落窗口宽。 */
+  private currentWidth(): number {
+    return this.containerW > 0 ? this.containerW : this.breakpoint.windowWidthVp;
+  }
+
+  /** 容器宽变化：回填宽度，未手动选择时重算列数（旋转 / 折叠 / 分屏都会走到）。 */
+  private onContainerResize(width: number): void {
+    if (width <= 0 || Math.abs(width - this.containerW) < 0.5) {
+      return;
+    }
+    this.containerW = width;
+    if (!this.manualColumns) {
+      this.columns = this.columnsForWidth(width);
+    }
   }
 
   private bp(): string {
@@ -82,6 +102,7 @@ export struct LayoutWaterFlowView {
 
   /** 切换列数（同时演示"切列不重建数据源"）。 */
   private setColumns(n: number): void {
+    this.manualColumns = true;
     this.columns = n;
   }
 
@@ -228,9 +249,8 @@ export struct LayoutWaterFlowView {
         .height(520)
         .borderRadius(AppRadius.MD)
         .backgroundColor($r('app.color.app_bg_page_deep'))
-        // 注意：这里**不要**用 onAreaChange 回填 columns。
-        // 容器宽会把「手动选 4 列」覆盖回自动算出的 3 列（右栏约 700vp → columnsForWidth 判 3），
-        // 表现为「点了 4 列按钮没反应」。列数只由按钮与断点初值决定（官方示例同此）。
+        // 列数由容器宽驱动（B02-UI-001）：用户手动点过列数按钮后置 manualColumns，
+        // 容器宽变化不再覆盖其选择，避免“点了 4 列没反应”。
 
         this.sectionTitle('照抄要点')
 
@@ -247,6 +267,9 @@ export struct LayoutWaterFlowView {
         right: DesignToken.pagePadding(this.bp()),
         top: AppSpacing.LG,
         bottom: DesignToken.tabPageBottomPadding(this.bp(), this.windowAdapter.bottomAvoidVp)
+      })
+      .onAreaChange((_old: Area, area: Area): void => {
+        this.onContainerResize(Number(area.width));
       })
     }
     .width('100%')

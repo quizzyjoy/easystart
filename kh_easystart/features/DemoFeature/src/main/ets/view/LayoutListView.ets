@@ -27,20 +27,37 @@ export struct LayoutListView {
 
   /** 当前列数（唯一决定源）。 */
   @Local lanes: number = 1;
+  /** 列表容器实际宽度（vp），onAreaChange 回填（B02-UI-002）。 */
+  @Local containerW: number = 0;
+  /** 用户手动点过列数按钮后，容器宽变化不再覆盖其选择。 */
+  @Local manualLanes: boolean = false;
 
   aboutToAppear(): void {
-    this.lanes = this.lanesForBreakpoint(this.breakpoint.breakpoint);
+    this.lanes = this.lanesForWidth(this.currentWidth());
   }
 
-  /** 初始列数按断点定，之后只由按钮改。 */
-  private lanesForBreakpoint(bp: string): number {
-    if (bp === 'sm') {
+  /** 当前可用宽度：优先容器宽，未布局时回落窗口宽。 */
+  private currentWidth(): number {
+    return this.containerW > 0 ? this.containerW : this.breakpoint.windowWidthVp;
+  }
+
+  /** 按容器宽算列数：单列至少 180vp 才可读，最多 3 列（B02-UI-002）。 */
+  private lanesForWidth(widthVp: number): number {
+    if (widthVp <= 0) {
       return 1;
     }
-    if (bp === 'md') {
-      return 2;
+    const count: number = Math.floor((widthVp + AppSpacing.SM) / (180 + AppSpacing.SM));
+    return Math.min(3, Math.max(1, count));
+  }
+
+  private onContainerResize(width: number): void {
+    if (width <= 0 || Math.abs(width - this.containerW) < 0.5) {
+      return;
     }
-    return 3;
+    this.containerW = width;
+    if (!this.manualLanes) {
+      this.lanes = this.lanesForWidth(width);
+    }
   }
 
   private bp(): string {
@@ -96,6 +113,7 @@ export struct LayoutListView {
               text: `${n} 列`,
               variant: this.lanes === n ? ButtonVariant.PRIMARY : ButtonVariant.SECONDARY,
               onAction: (): void => {
+                this.manualLanes = true;
                 this.lanes = n;
               }
             })
@@ -167,6 +185,9 @@ export struct LayoutListView {
         right: DesignToken.pagePadding(this.bp()),
         top: AppSpacing.MD,
         bottom: DesignToken.tabPageBottomPadding(this.bp(), this.windowAdapter.bottomAvoidVp)
+      })
+      .onAreaChange((_old: Area, area: Area): void => {
+        this.onContainerResize(Number(area.width));
       })
     }
     .width('100%')

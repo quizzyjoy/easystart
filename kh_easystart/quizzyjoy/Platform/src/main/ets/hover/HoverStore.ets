@@ -18,10 +18,16 @@ export enum AppFoldStatus {
 /** 悬停/折痕数据载荷（字段集对齐官方 MultiDeviceLibrary HoverDataStore）。 */
 export class HoverData {
   isHover: boolean = false;
-  /** 折叠屏折痕上沿（vp，未折叠/非折叠屏为 0） */
+  /** 折叠屏折痕上沿（vp，屏幕坐标；未折叠/非折叠屏为 0） */
   creaseTopVp: number = 0;
   /** 折叠屏折痕高度（vp） */
   creaseHeightVp: number = 0;
+  /** 折叠屏折痕左沿（vp，屏幕坐标；竖向折痕时用于左右分区） */
+  creaseLeftVp: number = 0;
+  /** 折叠屏折痕宽度（vp） */
+  creaseWidthVp: number = 0;
+  /** 折痕方向是否为竖向（宽 > 高） */
+  creaseVertical: boolean = false;
 }
 
 /** 订阅回调签名。 */
@@ -52,10 +58,17 @@ export class HoverStore {
   @Trace creaseTopVp: number = 0;
   /** 折痕高度（vp，非折叠屏为 0） */
   @Trace creaseHeightVp: number = 0;
+  /** 折痕左沿（vp，屏幕坐标） */
+  @Trace creaseLeftVp: number = 0;
+  /** 折痕宽度（vp） */
+  @Trace creaseWidthVp: number = 0;
+  /** 折痕是否竖向（宽 > 高）；竖向时页面应按左右分区 */
+  @Trace creaseVertical: boolean = false;
 
   private listeners: HoverListener[] = [];
   private attached: boolean = false;
   private foldListener: ((status: display.FoldStatus) => void) | undefined = undefined;
+  private displayListener: (() => void) | undefined = undefined;
 
   private constructor() {
   }
@@ -96,6 +109,15 @@ export class HoverStore {
     } catch (err) {
       Logger.warn(DOMAIN, TAG, `listenFoldStatus failed: ${ErrorMapper.from(err, DOMAIN, 'attach').toLog()}`);
     }
+    // 半折叠状态下旋转 / 分屏 / resize 不触发 foldStatusChange，折痕几何会过期（B01-UI-002）
+    this.displayListener = (): void => {
+      this.refreshFold();
+    };
+    try {
+      display.on('change', this.displayListener);
+    } catch (err) {
+      Logger.warn(DOMAIN, TAG, `listenDisplayChange failed: ${ErrorMapper.from(err, DOMAIN, 'attach').toLog()}`);
+    }
     Logger.info(DOMAIN, TAG, 'attached');
   }
 
@@ -109,11 +131,22 @@ export class HoverStore {
       }
     }
     this.foldListener = undefined;
+    if (this.displayListener !== undefined) {
+      try {
+        display.off('change', this.displayListener);
+      } catch (err) {
+        Logger.warn(DOMAIN, TAG, `unlistenDisplayChange failed: ${ErrorMapper.from(err, DOMAIN, 'detach').toLog()}`);
+      }
+    }
+    this.displayListener = undefined;
     this.attached = false;
     this.isFoldable = false;
     this.foldStatus = AppFoldStatus.UNKNOWN;
     this.creaseTopVp = 0;
     this.creaseHeightVp = 0;
+    this.creaseLeftVp = 0;
+    this.creaseWidthVp = 0;
+    this.creaseVertical = false;
     Logger.info(DOMAIN, TAG, 'detached');
   }
 
@@ -146,6 +179,9 @@ export class HoverStore {
     data.isHover = isHover;
     data.creaseTopVp = this.creaseTopVp;
     data.creaseHeightVp = this.creaseHeightVp;
+    data.creaseLeftVp = this.creaseLeftVp;
+    data.creaseWidthVp = this.creaseWidthVp;
+    data.creaseVertical = this.creaseVertical;
     for (let i = 0; i < this.listeners.length; i++) {
       this.listeners[i](data);
     }
@@ -160,6 +196,13 @@ export class HoverStore {
     }
   }
 
+  /**
+   * 读取折痕矩形（屏幕坐标，px → vp）。
+   *
+   * 保留 left/width 并给出方向判定：竖向折痕（width > height）时页面应按左右分区，
+   * 不能沿用“上沿 + 高度”的上下分区语义（B01-UI-002）。
+   * 坐标仍是屏幕绝对坐标，消费端需减去自身容器在窗口内的偏移后再分区。
+   */
   private readCrease(): void {
     try {
       const region: display.FoldCreaseRegion = display.getCurrentFoldCreaseRegion();
@@ -167,16 +210,27 @@ export class HoverStore {
       if (rects.length === 0) {
         this.creaseTopVp = 0;
         this.creaseHeightVp = 0;
+        this.creaseLeftVp = 0;
+        this.creaseWidthVp = 0;
+        this.creaseVertical = false;
         return;
       }
       const density: number = display.getDefaultDisplaySync().densityPixels;
       const rect: display.Rect = rects[0];
       this.creaseTopVp = density > 0 ? Math.round(rect.top / density) : 0;
       this.creaseHeightVp = density > 0 ? Math.round(rect.height / density) : 0;
+      this.creaseLeftVp = density > 0 ? Math.round(rect.left / density) : 0;
+      this.creaseWidthVp = density > 0 ? Math.round(rect.width / density) : 0;
+      // 折痕带沿哪个轴延伸决定分区方向：纵向延伸(height>width)=竖折痕→左右分区；
+      // 横向延伸(width>height)=水平折痕→上下分区（B01-UI-002 修正）
+      this.creaseVertical = rect.height > rect.width;
     } catch (err) {
       // 非折叠设备 / 折痕区读取失败时归零（refreshFold 上层已有日志）
       this.creaseTopVp = 0;
       this.creaseHeightVp = 0;
+      this.creaseLeftVp = 0;
+      this.creaseWidthVp = 0;
+      this.creaseVertical = false;
     }
   }
 

@@ -1,6 +1,8 @@
 # quizzyjoy/ —— 跨 App 共享三库（@quizzyjoy/*）
 
-本目录是 **quizzyjoy 组织级、跨 app 复用的三个 HAR**，与应用私有层 `commons/`（`@easystart/*`）物理隔离：
+本目录是**上游通用 HAR**：作者为名下多个应用复用而单独维护的三个包，与具体产品无关。本仓把它与应用私有层 `commons/`（`@easystart/*`）分开放，便于跨仓同步时一眼可辨。
+
+> **对参考 / fork 本模板的人**：这一层不是必须独立存在。可以视情况把三库并入 `commons/`，也可以整体改名（目录名与 `@quizzyjoy/` 前缀都不带强制性）；收敛或改名后同步改 `oh-package.json5` 包名、全量 import 与 `build-profile.json5` 的 `srcPath`。下方「修改权纪律」只约束作者名下的下游应用（要跟上游的前提），对 fork 者不适用。
 
 | 模块 | 包名 | 职责 | 边界 |
 |---|---|---|---|
