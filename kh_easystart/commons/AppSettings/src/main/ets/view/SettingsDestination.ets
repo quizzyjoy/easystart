@@ -318,25 +318,21 @@ export struct SettingsDestination {
     })
   }
 
-  /** 设置根页标题栏：返回 + 标题（原生标题栏无自定义返回图标位，故用自定义 title）。 */
+  /**
+   * 设置根页标题栏：只提供标题文本。
+   *
+   * [kh] 返回箭头交给原生 `Navigation` 的 BackButton（`.hideBackButton(false)`）：
+   * 早先为了「内层栈为空时也能退出」在这里自绘了一个 chevron，结果与原生返回键
+   * **同时出现两个箭头**（实测布局树里 `BackButton` 与自绘 `Row` 并存）。
+   * 原生返回键在设置根页可用（点击即可退回上一级，已实测），故自绘箭头移除；
+   * 系统返回键（onBackPressed）仍走 `handleBack()` 的双层栈回收逻辑。
+   */
   @Builder
   settingsTitleBar() {
-    Row({ space: 8 }) {
-      Row() {
-        SymbolGlyph($r('sys.symbol.chevron_left'))
-          .fontSize(20)
-          .fontColor([$r('app.color.app_text_primary')])
-      }
-      .padding({ right: 4 })
-      .onClick((): void => {
-        this.handleBack();
-      })
-      Text($r('app.string.settings_title'))
-        .fontSize(20)
-        .fontWeight(FontWeight.Bold)
-        .fontColor($r('app.color.app_text_primary'))
-    }
-    .alignItems(VerticalAlign.Center)
+    Text($r('app.string.settings_title'))
+      .fontSize(20)
+      .fontWeight(FontWeight.Bold)
+      .fontColor($r('app.color.app_text_primary'))
   }
 
   /** 设置根页标题栏右侧分享入口（原生标题栏无菜单项类型，改用自定义 Builder）。 */
