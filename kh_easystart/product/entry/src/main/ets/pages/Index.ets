@@ -57,7 +57,7 @@ import { UiThemeManager } from '@quizzyjoy/vitalui';
 import { TabsBarModel } from '../model/TabsBarModel';
 import { HomeCatalogView } from '../view/HomeCatalogView';
 import { CardLaunchTarget } from '../model/CardLaunchTarget';
-import { ComponentContent } from '@kit.ArkUI';
+import { ComponentContent, SymbolGlyphModifier } from '@kit.ArkUI';
 import { common } from '@kit.AbilityKit';
 
 /**
@@ -516,9 +516,12 @@ struct Index {
    * 面板内展示「只在站内发布」的空态文案（比按钮时隐时现更可预期）。
    */
   private learnChapterMenus(): NavigationMenuItem[] {
+    // [kh] 图标必须走 `symbolIcon`（SymbolGlyphModifier）：`NavigationMenuItem.icon` 只接受
+    // 图片资源，传 `sys.symbol.*` 会渲染成空白（OH 23 的 navigation.d.ts: icon?: string|Resource
+    // 与 symbolIcon?: SymbolGlyphModifier since 12）。value 给空串保持「纯图标」观感。
     const item: NavigationMenuItem = {
-      value: '发布版',
-      icon: $r('sys.symbol.arrow_up_right'),
+      value: '',
+      symbolIcon: new SymbolGlyphModifier($r('sys.symbol.arrow_up_right')),
       action: (): void => {
         this.publishPanelOn = true;
       }

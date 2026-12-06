@@ -64,7 +64,7 @@ import { AppFontSize, AppRadius, AppSize, AppSpacing, Logger } from '@quizzyjoy/
 import { UiThemeManager } from '@quizzyjoy/vitalui';
 import { TabsBarModel } from '../model/TabsBarModel';
 import { CardLaunchTarget } from '../model/CardLaunchTarget';
-import { ComponentContent } from '@kit.ArkUI';
+import { ComponentContent, SymbolGlyphModifier } from '@kit.ArkUI';
 import { common } from '@kit.AbilityKit';
 
 /**
@@ -391,8 +391,8 @@ struct PcIndex {
 
   /**
    * 标题栏菜单槽：设置齿轮，所有 tab 常显（v3.12.1 用户裁定）。
-   * 开鸿线改用 Navigation 原生 menus（NavigationMenuItem）：value 只作可读标签，
-   * 点击仍走 openSettings()，行为与改造前一致。
+   * 开鸿线改用 Navigation 原生 menus（NavigationMenuItem）：图标必须走 `symbolIcon`
+   * （`icon` 只接受图片资源，传 sys.symbol 会空白），value 给空串保持纯图标观感。
    *
    * [kh] 原为 HDS titleBar 菜单，改原生 menus：hm 新版在学习页搜索条收起时，
    * 菜单槽里多一个放大镜（点它展开页面内搜索条）。这里同样用原生菜单项追加，
@@ -402,15 +402,15 @@ struct PcIndex {
     if (this.currentTab === 1 && this.learnSearch.collapsed) {
       return [
         {
-          value: '搜索',
-          icon: $r('sys.symbol.magnifyingglass'),
+          value: '',
+          symbolIcon: new SymbolGlyphModifier($r('sys.symbol.magnifyingglass')),
           action: (): void => {
             this.learnSearch.requestExpand();
           }
         },
         {
-          value: '设置',
-          icon: $r('sys.symbol.gearshape_fill'),
+          value: '',
+          symbolIcon: new SymbolGlyphModifier($r('sys.symbol.gearshape_fill')),
           action: (): void => {
             this.openSettings();
           }
@@ -419,8 +419,8 @@ struct PcIndex {
     }
     return [
       {
-        value: '设置',
-        icon: $r('sys.symbol.gearshape_fill'),
+        value: '',
+        symbolIcon: new SymbolGlyphModifier($r('sys.symbol.gearshape_fill')),
         action: (): void => {
           this.openSettings();
         }
@@ -435,13 +435,13 @@ struct PcIndex {
    * （详情页只负责把 platforms 写进 DocPublishState 单例）。
    *
    * [kh] 原为 HDS titleBar 菜单，改原生 menus（NavigationMenuItem）：
-   * 原生 `value` 必填，这里只作可读标签用。
+   * 图标走 `symbolIcon`（SymbolGlyphModifier），value 空串 = 纯图标。
    */
   private learnChapterMenus(): Array<NavigationMenuItem> {
     return [
       {
-        value: '发布版',
-        icon: $r('sys.symbol.arrow_up_right'),
+        value: '',
+        symbolIcon: new SymbolGlyphModifier($r('sys.symbol.arrow_up_right')),
         action: (): void => {
           this.publishPanelOn = true;
         }
