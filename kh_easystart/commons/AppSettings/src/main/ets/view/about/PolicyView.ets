@@ -14,6 +14,7 @@
  */
 import { RawFileTextView } from '../../component/RawFileTextView';
 import { HostedPrivacyDialog } from '../../component/HostedPrivacyDialog';
+import { PrivacyLedger, SELF_PRIVACY_URL } from '../../privacy/PrivacyLedger';
 import { AppDialog, ButtonVariant, CommonButton, CommonToast, DialogSemantic } from '@easystart/app-component';
 import { AppFontSize, AppFontWeight, AppRadius, AppSpacing, DesignToken } from '@quizzyjoy/foundation';
 import { BreakpointManager, WindowAdapter } from '@quizzyjoy/platform';
@@ -111,8 +112,28 @@ export struct PolicyView {
    *
    * 五种态各有独立文案：不把"查不到"说成"没同意"。
    */
+  /**
+   * 是否走**本地台账**（开鸿端）。
+   *
+   * 判据来自能力层：`AppGalleryHelper.getPrivacySnapshot()` 在 kh 分支恒为 `UNSUPPORTED`
+   * （没有应用市场 / 没有 AGC）。此时 AGC 的三件套（授权 / 在线版 / 撤回）全部不可用，
+   * 统一改走 `PrivacyLedger` 的本地三态台账，页面文案与按钮也据此切换。
+   *
+   * 不用 `isSupported(skill)` 是因为隐私能力没有单独的 StoreSkill 枚举，
+   * 而 snapshot 的 UNSUPPORTED 就是「本机没有隐私托管能力」的权威信号。
+   */
+  private useLocalLedger(): boolean {
+    return AppGalleryHelper.getInstance().getPrivacySnapshot().state === StorePrivacyState.UNSUPPORTED;
+  }
+
   private refreshPrivacyState(): void {
     if (this.kind !== 'privacy') {
+      return;
+    }
+    // 开鸿：本地台账三态（未签署 / 已同意 vN / 已撤回 vN）
+    if (this.useLocalLedger()) {
+      this.privacyStateText = PrivacyLedger.summary();
+      this.privacyAgreed = PrivacyLedger.hasAgreed();
       return;
     }
     const snapshot: StorePrivacySnapshot = AppGalleryHelper.getInstance().getPrivacySnapshot();
@@ -155,6 +176,15 @@ export struct PolicyView {
       return;
     }
     this.privacyBusy = true;
+    // 开鸿：页面已内置完整正文（见 privacyPanel 的 RawFileTextView），
+    // 用户点「授权」就是明示同意，直接落本地台账，不再依赖 AGC 弹窗
+    if (this.useLocalLedger()) {
+      PrivacyLedger.agree();
+      this.privacyBusy = false;
+      this.refreshPrivacyState();
+      CommonToast.info(('app.string.settings_privacy_agree_done'));
+      return;
+    }
     let outcome: ConsentOutcome = ConsentOutcome.FAILED;
     try {
       outcome = await AppGalleryHelper.getInstance().requestPrivacyConsent();
@@ -218,6 +248,12 @@ export struct PolicyView {
   }
 
   private doRevoke(): void {
+    if (this.useLocalLedger()) {
+      PrivacyLedger.revoke();
+      this.refreshPrivacyState();
+      CommonToast.info(('app.string.settings_privacy_revoked_done'));
+      return;
+    }
     const result: StoreCapabilityResult = AppGalleryHelper.getInstance().revokePrivacyConsent();
     const ok: boolean = result === StoreCapabilityResult.OK;
     this.refreshPrivacyState();
@@ -273,6 +309,24 @@ export struct PolicyView {
     Column({ space: AppSpacing.MD }) {
       this.statusCard()
 
+      // 内置正文（《开鸿上架流程》§2.3）：开鸿端没有 AGC 弹窗，正文必须画在页面里，
+      // 否则用户点「授权」时屏幕上没有任何可读内容，不构成明示同意。
+      // 高度给固定值而不是 layoutWeight：外层是 Scroll，正文自己再滚会出双滚动条。
+      if (this.useLocalLedger()) {
+        Column() {
+          RawFileTextView({
+            fileName: 'policy_privacy.txt',
+            infoTip: '',
+            onlineUrl: SELF_PRIVACY_URL
+          })
+        }
+        .width('100%')
+        .height(420)
+        .borderRadius(AppRadius.MD)
+        .backgroundColor($r('app.color.app_bg_card'))
+        .clip(true)
+      }
+
       if (``.length > 0) {
         Text(this.feedbackText)
           .fontSize(AppFontSize.CAPTION)
@@ -283,25 +337,31 @@ export struct PolicyView {
           .backgroundColor($r('app.color.app_warning_container'))
       }
 
-      // ① 授权（系统标准化弹窗）
-      CommonButton({
-        text: $r('app.string.settings_privacy_authorize'),
-        variant: ButtonVariant.PRIMARY,
-        disabled: this.privacyBusy,
-        onAction: (): void => {
-          this.authorize();
-        }
-      })
+      // ① 授权（系统标准化弹窗）——《开鸿上架流程》§2.4：已同意就隐藏，
+      //    否则状态显示「已同意」但按钮还在，用户会以为没生效
+      if (!this.privacyAgreed) {
+        CommonButton({
+          text: $r('app.string.settings_privacy_authorize'),
+          variant: ButtonVariant.PRIMARY,
+          disabled: this.privacyBusy,
+          onAction: (): void => {
+            this.authorize();
+          }
+        })
+      }
 
-      // ② 在线版（应用内 Web 弹窗）
-      CommonButton({
-        text: $r('app.string.settings_privacy_online_link'),
-        variant: ButtonVariant.SECONDARY,
-        disabled: this.privacyBusy,
-        onAction: (): void => {
-          this.openOnline();
-        }
-      })
+      // ② 在线版（应用内 Web 弹窗）——开鸿端隐藏：正文已在上面内置，
+      //    再给一个打不开的 AGC 链接只会让用户困惑
+      if (!this.useLocalLedger()) {
+        CommonButton({
+          text: $r('app.string.settings_privacy_online_link'),
+          variant: ButtonVariant.SECONDARY,
+          disabled: this.privacyBusy,
+          onAction: (): void => {
+            this.openOnline();
+          }
+        })
+      }
 
       // ③ 撤销（仅已签署）
       if (this.privacyAgreed) {
