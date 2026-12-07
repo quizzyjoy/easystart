@@ -278,22 +278,6 @@
               "builtin": "accentColor",
               "title": "$r:settings_appearance",
               "subtitleNote": "块型 builtin：渲染 AccentColorSetting（自带标题文案），title 仅作 schema 校验占位"
-            },
-            {
-              "id": "dynamic_icon",
-              "type": "builtin",
-              "builtin": "dynamicIcon",
-              "icon": {
-                "symbol": "square_grid_2x2",
-                "tint": "c04"
-              },
-              "title": "$r:settings_icon_title",
-              "subtitle": "$r:settings_icon_desc",
-              "deviceTypes": [
-                "phone",
-                "tablet",
-                "2in1"
-              ]
             }
           ]
         }

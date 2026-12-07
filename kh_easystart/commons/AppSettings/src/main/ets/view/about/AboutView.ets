@@ -3,6 +3,7 @@ import {
   AppEnvManager,
   AppEnvSnapshot,
   AppGalleryHelper,
+  StoreSkill,
   BreakpointManager,
   MarketHelper,
   StoreCapabilityResult
@@ -45,6 +46,21 @@ export struct AboutView {
 
   private bp(): string {
     return `${this.breakpoint.breakpoint}`;
+  }
+
+  /**
+   * 应用市场能力是否可用（《开鸿上架流程》§3 的统一判据）。
+   *
+   * 开鸿（KaihongOS）没有应用市场：appmarket:// / store://appgallery 深链必失败，
+   * 而失败分支只会弹「应用市场不可用」。入口本身不该出现在这种设备上。
+   * 判据收敛在能力层（usable(StoreSkill)），页面里不再散落平台判断。
+   */
+  private checkUpdateUsable(): boolean {
+    return AppGalleryHelper.getInstance().usable(StoreSkill.UPDATE);
+  }
+
+  private rateUsable(): boolean {
+    return AppGalleryHelper.getInstance().usable(StoreSkill.COMMENT);
   }
 
   /** 检查更新：官方接口优先 → 有新版拉起系统升级框 → 其余降级到市场详情页。 */
@@ -146,24 +162,28 @@ export struct AboutView {
         .borderRadius(AppRadius.XL)
         .backgroundColor($r('app.color.app_bg_card'))
 
-        // —— 市场操作 ——
+        // —— 市场操作（开鸿端整块不渲染：点了只会提示「应用市场不可用」后静默失败）——
         Column({ space: AppSpacing.MD }) {
-          CommonButton({
-            text: $r('app.string.settings_check_update'),
-            variant: ButtonVariant.PRIMARY,
-            fullWidth: true,
-            onAction: (): void => {
-              this.checkUpdate();
-            }
-          })
-          CommonButton({
-            text: $r('app.string.settings_rate'),
-            variant: ButtonVariant.SECONDARY,
-            fullWidth: true,
-            onAction: (): void => {
-              this.rateApp();
-            }
-          })
+          if (this.checkUpdateUsable()) {
+            CommonButton({
+              text: $r('app.string.settings_check_update'),
+              variant: ButtonVariant.PRIMARY,
+              fullWidth: true,
+              onAction: (): void => {
+                this.checkUpdate();
+              }
+            })
+          }
+          if (this.rateUsable()) {
+            CommonButton({
+              text: $r('app.string.settings_rate'),
+              variant: ButtonVariant.SECONDARY,
+              fullWidth: true,
+              onAction: (): void => {
+                this.rateApp();
+              }
+            })
+          }
           if (``.length > 0) {
             Text(this.feedbackText)
               .fontSize(AppFontSize.CAPTION)
