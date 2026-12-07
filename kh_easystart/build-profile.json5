@@ -23,8 +23,12 @@
           keyAlias: 'QuizzyJoy',
           keyPassword: '0000001C769E5C8DF4718F235061793F848E25F446062FA6DB35AE8FD73ABAA250FBD4813ED730A181D8B8E2',
           signAlg: 'SHA256withECDSA',
-          profile: 'D:/Project/EasyStart/Profile/签名/hm/EasyStartProfileRelease.p7b',
-          certpath: 'D:/Project/QuizzyJoy/Profile/hm/QuizzyJoy发布证书.cer',
+          // 开鸿（KaihongOS）专属发布 Profile 与证书（2026-12-07 补）
+          // 台账：Profile/签名/签名台账.md「开鸿（kh）」一节
+          // - Profile 由开鸿账号签发，签名证书 CA 为 Kaihong Application Sub CA
+          // - 私钥复用公司通用 QuizzyJoy.p12（keyAlias=QuizzyJoy），不另建 p12
+          profile: 'D:/Project/EasyStart/Profile/签名/kh/趣开发开鸿发布ProfileRelease.p7b',
+          certpath: 'D:/Project/QuizzyJoy/Profile/hm/QuizzyJoy开鸿发布证书.cer',
         },
       },
     ],
