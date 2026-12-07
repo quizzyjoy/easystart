@@ -5,6 +5,7 @@ import { Logger } from '@quizzyjoy/foundation';
 import { ColorModeManager } from '@quizzyjoy/platform';
 import { AppBootstrap, AppThemeState } from '@easystart/app-common';
 import { AppThemeApplier, CommonToast } from '@easystart/app-component';
+import { PrivacyLedger } from '@easystart/app-settings';
 import { CardLaunchTarget } from '../model/CardLaunchTarget';
 import { WidgetRefresher } from '../model/WidgetRefresher';
 
@@ -22,6 +23,11 @@ export default class EntryAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     Logger.info(DOMAIN, TAG, 'onCreate');
     AppBootstrap.prepare(this.context);
+    // 开鸿端隐私台账：这里能拿到 UIAbilityContext，页面里再取会多一层异步
+    // （AGC 托管的 AppGalleryHelper 在开鸿上不可用，改走本地台账，见 PrivacyLedger）
+    PrivacyLedger.init(this.context).catch((err: BusinessError): void => {
+      Logger.error(DOMAIN, TAG, 'privacy ledger init failed: ' + err.code);
+    });
     // 表现层装配：启动恢复「主题包 + 强调色」，一次铺满 L3（组件）+ L4（系统组件默认色）
     // AppCommon 只读不注入（手表要可用），落地在 Ability（与 CommonToast.attach 同范式）
     AppBootstrap.restoreTheme().then((state: AppThemeState): void => {

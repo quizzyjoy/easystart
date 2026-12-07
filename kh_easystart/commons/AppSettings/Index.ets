@@ -22,3 +22,6 @@ export { DeveloperView } from './src/main/ets/view/DeveloperView';
 export { AboutView } from './src/main/ets/view/about/AboutView';
 export { PolicyView } from './src/main/ets/view/about/PolicyView';
 export { LicenseView } from './src/main/ets/view/about/LicenseView';
+
+export { PrivacyLedger, PRIVACY_POLICY_VERSION, SELF_PRIVACY_URL } from './src/main/ets/privacy/PrivacyLedger';
+export { PrivacyGate } from './src/main/ets/privacy/PrivacyGate';

@@ -15,8 +15,9 @@
         },
       },
       {
-        name: 'release',
-        type: 'HarmonyOS',
+        // 开鸿（KaihongOS）发布签名：文档 §1 的 kaihong 配置
+        name: 'kaihong',
+        type: 'OpenHarmony',
         material: {
           storeFile: 'D:/Project/QuizzyJoy/Profile/hm/QuizzyJoy.p12',
           storePassword: '0000001C6CF5A65E95C323C486F6D6297550F498949B3116C64F37D44B9F5A6FBFF1FE503428C949E99B8EA7',
@@ -35,7 +36,8 @@
     products: [
       {
         name: 'default',
-        signingConfig: 'default',
+        // 发布签名走开鸿证书（文档 §1：product 的 signingConfig 指向 kaihong）
+        signingConfig: 'kaihong',
         compileSdkVersion: '6.1.0(23)',
         targetSdkVersion: '6.1.0(23)',
         compatibleSdkVersion: '6.1.0(23)',

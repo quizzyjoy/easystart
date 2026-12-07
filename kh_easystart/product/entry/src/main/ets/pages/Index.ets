@@ -1,6 +1,6 @@
 import { BreakpointManager, BreakpointType, CapabilityManager, RouterManager, WindowAdapter } from '@quizzyjoy/platform';
 import { AppRoute } from '@easystart/app-routes';
-import { isSettingsRoute, SettingsDestination } from '@easystart/app-settings';
+import { isSettingsRoute, SettingsDestination, PrivacyGate, PrivacyLedger } from '@easystart/app-settings';
 import {
   AccountSampleView,
   CodecToolView,
@@ -125,6 +125,8 @@ struct Index {
   @Local breakpoint: BreakpointManager = BreakpointManager.getInstance();
   @Local windowAdapter: WindowAdapter = WindowAdapter.getInstance();
   @Local pathStack: NavPathStack = new NavPathStack();
+  /** 首启隐私同意门：未同意时压在引导页之上（开鸿审核必查，见 PrivacyGate 注释）。 */
+  @Local showPrivacyGate: boolean = false;
   private tabController: TabsController = new TabsController();
   /** 运行时主题：页签选中色跟随换肤（传 hex，见 TabsBarModel 注释）。 */
   @Local theme: UiThemeManager = UiThemeManager.getInstance();
@@ -152,6 +154,8 @@ struct Index {
   }
 
   aboutToAppear(): void {
+    // 首启门判定：本地台账三态里只有「已同意当前版本」才放行（不开 AGC → 本地台账）
+    this.showPrivacyGate = !PrivacyLedger.hasAgreed();
     RouterManager.getInstance().attach(this.pathStack);
     this.splitPlaceholder = new ComponentContent<Object>(
       this.getUIContext(), wrapBuilder(splitPlaceholderBuilder));
@@ -968,6 +972,20 @@ struct Index {
       // 放在导航之上，覆盖顶栏与内容区，点击遮罩或叉号关闭。
       if (this.publishPanelOn) {
         this.publishPanel()
+      }
+
+      // 首启隐私同意门（开鸿必做）：压在整页最上层，含顶栏与页签 —— 未同意不可用
+      // 判定在 aboutToAppear（PrivacyLedger.hasAgreed()），同意后置 false 收起
+      if (this.showPrivacyGate) {
+        PrivacyGate({
+          onAgreed: (): void => {
+            this.showPrivacyGate = false;
+          },
+          onOpenPolicy: (): void => {
+            // 打开内置隐私正文（PolicyView，kind='privacy'）——开鸿端该页已改为离线正文
+            RouterManager.getInstance().push(AppRoute.POLICY, 'privacy');
+          }
+        })
       }
     }
     .width('100%')
